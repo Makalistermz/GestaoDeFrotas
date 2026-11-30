@@ -1,0 +1,210 @@
+.usuarios {
+    --azul: #26547c;
+    --titulo: #1a3d5c;
+    --texto-azul: #2f6593;
+    --borda: #bfd5ea;
+    --divisor: #e3e9ef;
+
+    width: 100%;
+    color: var(--titulo);
+}
+
+.usuarios *,
+.usuarios *::before,
+.usuarios *::after {
+    box-sizing: border-box;
+}
+
+.usuarios-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.usuarios-header h1 {
+    margin: 0 0 4px;
+    color: var(--titulo);
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.usuarios-header p {
+    margin: 0;
+    color: var(--texto-azul);
+    font-size: 14px;
+}
+
+.usuarios button {
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.usuarios button:focus-visible,
+.usuarios-busca:focus-visible {
+    outline: 2px solid var(--azul);
+    outline-offset: 2px;
+}
+
+/* Mesmo botão principal da Home */
+.usuarios .usuarios-criar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b7cb8, var(--azul));
+    color: #fff;
+    font-weight: 600;
+}
+
+.usuarios .usuarios-criar:hover {
+    background: var(--azul);
+}
+
+.usuarios-card {
+    padding: 8px 22px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background: #fcfcfc;
+}
+
+.usuarios-toolbar {
+    padding: 14px 0;
+}
+
+.usuarios-busca {
+    width: min(100%, 340px);
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+}
+
+.usuarios-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.usuarios-tabela th,
+.usuarios-tabela td {
+    padding: 13px 8px;
+    border-bottom: 1px solid var(--divisor);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.usuarios-tabela th {
+    border-bottom-color: var(--borda);
+    color: var(--texto-azul);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.usuarios-nome {
+    font-weight: 600;
+}
+
+.usuarios-inativo {
+    color: #6b7885;
+}
+
+.usuarios-tabela .usuarios-col-acoes {
+    text-align: right;
+}
+
+.usuarios-acoes {
+    display: inline-flex;
+    gap: 20px;
+}
+
+/* Ações como links, iguais ao "Ver todos" da Home */
+.usuarios .usuarios-acoes button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--texto-azul);
+    font-weight: 600;
+}
+
+.usuarios .usuarios-acoes button:hover {
+    text-decoration: underline;
+}
+
+.usuarios .usuarios-acoes button.perigo {
+    color: #b8321f;
+}
+
+/* Largura fixa para "Ativar" e "Desativar" alinharem */
+.usuarios .usuarios-acoes button:last-child {
+    min-width: 70px;
+    text-align: left;
+}
+
+.usuarios-tabela .usuarios-vazio {
+    padding: 32px 8px;
+    color: var(--texto-azul);
+    text-align: center;
+}
+
+.usuarios-rodape {
+    margin: 0;
+    padding: 12px 8px 8px;
+    color: var(--texto-azul);
+    font-size: 13px;
+}
+
+/* Celular: cada linha vira um bloco */
+@media (max-width: 720px) {
+    .usuarios-card {
+        padding: 4px 16px 8px;
+    }
+
+    .usuarios-busca {
+        width: 100%;
+    }
+
+    .usuarios-tabela,
+    .usuarios-tabela tbody,
+    .usuarios-tabela tr,
+    .usuarios-tabela td {
+        display: block;
+    }
+
+    .usuarios-tabela thead {
+        display: none;
+    }
+
+    .usuarios-tabela tr {
+        padding: 10px 0;
+        border-top: 1px solid var(--divisor);
+    }
+
+    .usuarios-tabela td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+        border: 0;
+    }
+
+    .usuarios-tabela td[data-label]::before {
+        color: var(--texto-azul);
+        font-weight: 400;
+        content: attr(data-label);
+    }
+
+    .usuarios-tabela .usuarios-vazio {
+        display: block;
+    }
+}
