@@ -1,3 +1,33 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import Icone, { type NomeIcone } from '../components/icone';
+import '../css/home.css';
+
+type Indicador = {
+    rotulo: string;
+    valor: string;
+    detalhe: string;
+    icone: NomeIcone;
+    seta?: 'cima' | 'baixo';
+    alerta?: boolean;
+};
+
+const indicadores: Indicador[] = [
+    { rotulo: 'Veículos na frota', valor: '48', detalhe: '+2 neste mês', icone: 'caminhao', seta: 'cima' },
+    { rotulo: 'Em viagem agora', valor: '17', detalhe: '35% da frota', icone: 'viagem' },
+    { rotulo: 'Em manutenção', valor: '6', detalhe: '2 com atraso', icone: 'manutencao', alerta: true },
+    { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
+];
+
+type Acao = { titulo: string; descricao: string; para: string; icone: NomeIcone };
+
+const acoes: Acao[] = [
+    { titulo: 'Registrar abastecimento', descricao: 'Lançar um novo abastecimento', para: '/abastecimentos/novo', icone: 'combustivel' },
+    { titulo: 'Agendar manutenção', descricao: 'Marcar revisão ou reparo', para: '/manutencoes/nova', icone: 'manutencao' },
+    { titulo: 'Iniciar viagem', descricao: 'Registrar a saída de um veículo', para: '/viagens/nova', icone: 'viagem' },
+    { titulo: 'Cadastrar motorista', descricao: 'Adicionar um novo condutor', para: '/motoristas/novo', icone: 'motorista' },
+];
+
 // Valores em milhares de reais
 const consumoMensal = [
     { mes: 'Jun', nomeMes: 'Junho', valor: 61.2 },
@@ -13,6 +43,46 @@ const situacao = [
     { nome: 'Disponíveis', total: 25, cor: 'var(--blue-300)' },
     { nome: 'Em manutenção', total: 6, cor: 'var(--blue-900)' },
 ];
+
+type Alerta = { titulo: string; detalhe: string; nivel: 'critico' | 'atencao' };
+
+const alertas: Alerta[] = [
+    { titulo: 'Revisão atrasada', detalhe: 'Caminhão-baú · ABC-1D23', nivel: 'critico' },
+    { titulo: 'Troca de óleo atrasada', detalhe: 'Pick-up · DEF-2G34', nivel: 'critico' },
+    { titulo: 'CNH vence em 12 dias', detalhe: 'Carlos Souza', nivel: 'atencao' },
+    { titulo: 'Seguro vence em 20 dias', detalhe: 'Van escolar · RTS-4F56', nivel: 'atencao' },
+];
+
+type StatusManutencao = 'atrasada' | 'andamento' | 'agendada';
+
+const rotuloStatus: Record<StatusManutencao, string> = {
+    atrasada: 'Atrasada',
+    andamento: 'Em andamento',
+    agendada: 'Agendada',
+};
+
+const manutencoes: { placa: string; modelo: string; servico: string; data: string; status: StatusManutencao }[] = [
+    { placa: 'ABC-1D23', modelo: 'Caminhão-baú', servico: 'Revisão geral', data: '25/11', status: 'atrasada' },
+    { placa: 'DEF-2G34', modelo: 'Pick-up', servico: 'Troca de óleo', data: '28/11', status: 'atrasada' },
+    { placa: 'JKL-5H67', modelo: 'Ambulância', servico: 'Revisão preventiva', data: '30/11', status: 'andamento' },
+    { placa: 'RTS-4F56', modelo: 'Van escolar', servico: 'Freios', data: '02/12', status: 'agendada' },
+    { placa: 'QWE-7G89', modelo: 'Ônibus', servico: 'Pneus', data: '04/12', status: 'agendada' },
+];
+
+/* Formatação */
+
+const numero1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
+
+function variacao(atual: number, anterior: number) {
+    const v = ((atual - anterior) / anterior) * 100;
+    const sinal = v > 0 ? '+' : v < 0 ? '−' : '';
+    return `${sinal}${Math.abs(v).toFixed(1).replace('.', ',')}%`;
+}
+
+/* Gráfico de gasto mensal (com visão em tabela) */
+
 function GraficoConsumo() {
     const [modo, setModo] = useState<'grafico' | 'tabela'>('grafico');
 
@@ -166,5 +236,153 @@ function SituacaoFrota() {
                 Ver todos os veículos
             </Link>
         </section>
+    );
+}
+
+export default function Home() {
+    const hoje = new Intl.DateTimeFormat('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    }).format(new Date());
+
+    return (
+        <div className="dash">
+            <header className="dash-cabecalho">
+                <div>
+                    <h1>Visão geral</h1>
+                    <p>Resumo da frota · {hoje}</p>
+                </div>
+
+                <div className="dash-cabecalho-acoes">
+                    <button type="button" className="dash-btn dash-btn-secundario">
+                        <Icone nome="baixar" />
+                        Exportar relatório
+                    </button>
+                    <Link to="/veiculos/novo" className="dash-btn dash-btn-primario">
+                        <Icone nome="mais" />
+                        Novo veículo
+                    </Link>
+                </div>
+            </header>
+
+            <section className="dash-kpis" aria-label="Indicadores da frota">
+                {indicadores.map((item) => (
+                    <article className="dash-kpi" key={item.rotulo}>
+                        <div className="dash-kpi-topo">
+                            <span className="dash-kpi-rotulo">{item.rotulo}</span>
+                            <span className="dash-kpi-icone">
+                                <Icone nome={item.icone} tamanho={20} />
+                            </span>
+                        </div>
+
+                        <strong className="dash-kpi-valor">{item.valor}</strong>
+
+                        <span className={`dash-kpi-detalhe${item.alerta ? ' alerta' : ''}`}>
+                            {item.alerta && <Icone nome="alerta" tamanho={14} />}
+                            {item.seta === 'cima' && <Icone nome="setaCima" tamanho={14} />}
+                            {item.seta === 'baixo' && <Icone nome="setaBaixo" tamanho={14} />}
+                            {item.detalhe}
+                        </span>
+                    </article>
+                ))}
+            </section>
+
+            <section aria-labelledby="titulo-acoes">
+                <h2 id="titulo-acoes" className="dash-titulo-secao">
+                    O que você quer fazer?
+                </h2>
+
+                <div className="dash-acoes">
+                    {acoes.map((acao) => (
+                        <Link to={acao.para} className="dash-acao" key={acao.titulo}>
+                            <span className="dash-acao-icone">
+                                <Icone nome={acao.icone} tamanho={22} />
+                            </span>
+                            <span className="dash-acao-texto">
+                                <strong>{acao.titulo}</strong>
+                                <small>{acao.descricao}</small>
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
+            <div className="dash-linha dash-linha-1">
+                <GraficoConsumo />
+                <SituacaoFrota />
+            </div>
+
+            <div className="dash-linha dash-linha-2">
+                <section className="dash-card" aria-labelledby="titulo-alertas">
+                    <header className="dash-card-cabecalho">
+                        <div>
+                            <h2 id="titulo-alertas">Alertas</h2>
+                            <p>O que precisa de atenção</p>
+                        </div>
+                    </header>
+
+                    <ul className="alertas">
+                        {alertas.map((alerta) => (
+                            <li key={alerta.titulo + alerta.detalhe}>
+                                <span className={`alerta-icone ${alerta.nivel}`}>
+                                    <Icone nome="alerta" tamanho={18} />
+                                </span>
+                                <span className="alerta-texto">
+                                    <strong>{alerta.titulo}</strong>
+                                    <small>{alerta.detalhe}</small>
+                                </span>
+                                <span className={`etiqueta ${alerta.nivel}`}>
+                                    {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section className="dash-card" aria-labelledby="titulo-manutencoes">
+                    <header className="dash-card-cabecalho">
+                        <div>
+                            <h2 id="titulo-manutencoes">Manutenções programadas</h2>
+                            <p>Próximos serviços da frota</p>
+                        </div>
+                        <Link to="/manutencoes" className="dash-link dash-link-topo">
+                            Ver todas
+                        </Link>
+                    </header>
+
+                    <div className="dash-tabela-rolagem">
+                        <table className="dash-tabela">
+                            <thead>
+                                <tr>
+                                    <th>Veículo</th>
+                                    <th className="coluna-servico">Serviço</th>
+                                    <th>Data</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {manutencoes.map((item) => (
+                                    <tr key={item.placa}>
+                                        <td>
+                                            <strong className="celula-titulo">{item.placa}</strong>
+                                            <span className="celula-sub">
+                                                {item.modelo}
+                                                <span className="so-celular"> · {item.servico}</span>
+                                            </span>
+                                        </td>
+                                        <td className="coluna-servico">{item.servico}</td>
+                                        <td className="numerico-esq">{item.data}</td>
+                                        <td>
+                                            <span className={`etiqueta ${item.status}`}>{rotuloStatus[item.status]}</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
     );
 }
