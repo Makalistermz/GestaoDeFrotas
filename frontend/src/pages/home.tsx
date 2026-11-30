@@ -22,10 +22,8 @@ const indicadores: Indicador[] = [
 type Acao = { titulo: string; descricao: string; para: string; icone: NomeIcone };
 
 const acoes: Acao[] = [
-    { titulo: 'Registrar abastecimento', descricao: 'Lançar um novo abastecimento', para: '/abastecimentos/novo', icone: 'combustivel' },
     { titulo: 'Agendar manutenção', descricao: 'Marcar revisão ou reparo', para: '/manutencoes/nova', icone: 'manutencao' },
-    { titulo: 'Iniciar viagem', descricao: 'Registrar a saída de um veículo', para: '/viagens/nova', icone: 'viagem' },
-    { titulo: 'Cadastrar motorista', descricao: 'Adicionar um novo condutor', para: '/motoristas/novo', icone: 'motorista' },
+    { titulo: 'Cadastrar usuário', descricao: 'Adicionar um novo usuário', para: '/usuarios', icone: 'motorista' },
 ];
 
 // Valores em milhares de reais
