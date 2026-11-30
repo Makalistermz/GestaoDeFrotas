@@ -6,6 +6,7 @@ import AlterarSenha from './pages/alterarSenha'
 import RotaProtegida from './components/rotaProtegida'
 import Home from './pages/home'
 import MenuLateral from './components/menuLateral'
+import Usuarios from './pages/usuarios'
 
 function App() {
   return(
@@ -18,6 +19,11 @@ function App() {
         <Route element={<RotaProtegida />}>
           <Route element={<MenuLateral />}>
             <Route path='/home' element={<Home />} />
+          </Route>
+
+          {/*permitir só admins*/}
+          <Route element={<MenuLateral />}>
+            <Route path='/usuarios' element={<Usuarios />} />
           </Route>
         </Route>
 
