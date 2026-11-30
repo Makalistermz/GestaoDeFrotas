@@ -141,6 +141,7 @@ export class AuthService {
                 telefone: true,
                 email: true,
                 matricula: true,
+                tipo_usuario: true,
             },
         });
 
