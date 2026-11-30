@@ -46,7 +46,7 @@ export default function ModalFeedback({
         : "Tudo certo";
 
     return (
-        <div className="modal-fundo" onClick={aoFechar}>
+        <div className="modal-fundo display-flex" onClick={aoFechar}>
             <div
                 className={`modal-feedback modal-${tipo}`}
                 role="alertdialog"
@@ -55,7 +55,7 @@ export default function ModalFeedback({
                 aria-describedby="modal-mensagem"
                 onClick={(evento) => evento.stopPropagation()}
             >
-                <div className="modal-icone">
+                <div className="modal-icone display-grid">
                     {tipo === "erro" ? (
                         <svg {...icon} width={30} height={30}>
                             <circle cx="12" cy="12" r="9" />

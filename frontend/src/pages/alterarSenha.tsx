@@ -29,9 +29,9 @@ export default function AlterarSenha() {
 
     if (!token) {
         return (
-            <main className="redefine invalid--redefine">
+            <main className="redefine invalid--redefine display-grid">
             <section className="invalid__message" role="alert" aria-labelledby="invalid-titulo">
-                <div className="redefine__icon-error">
+                <div className="redefine__icon-error display-grid">
                     <svg {...icon} width={30} height={30}>
                         <path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1l-1 1" />
                         <path d="M14 11a5 5 0 0 0-7.1 0l-2.4 2.4a5 5 0 0 0 7.1 7.1l1-1" />
@@ -45,7 +45,7 @@ export default function AlterarSenha() {
                     Não encontramos um link válido neste endereço. Isso geralmente acontece quando o link é copiado pela metade ou cortado.
                 </p>
 
-                <div className="invalid__hint">
+                <div className="invalid__hint display-flex">
                     <svg {...icon} width={16} height={16}>
                         <circle cx="12" cy="12" r="9" />
                         <path d="M12 8h.01M11 12h1v5h1" />
@@ -55,8 +55,8 @@ export default function AlterarSenha() {
                     </span>
                 </div>
 
-                <div className="invalid__actions">
-                    <Link to="/solicitar/troca-senha" className="invalid__primary">
+                <div className="invalid__actions display-grid">
+                    <Link to="/solicitar/troca-senha" className="invalid__primary display-flex">
                         Solicitar novo link
                     </Link>
 

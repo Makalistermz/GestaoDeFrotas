@@ -92,7 +92,7 @@ function GraficoConsumo() {
 
     return (
         <section className="dash-card" aria-labelledby="titulo-consumo">
-            <header className="dash-card-cabecalho">
+            <header className="dash-card-cabecalho display-flex">
                 <div>
                     <h2 id="titulo-consumo">Gasto com combustível</h2>
                     <p>Últimos 6 meses, em reais (R$)</p>
@@ -109,39 +109,39 @@ function GraficoConsumo() {
             </header>
 
             {modo === 'grafico' ? (
-                <div className="grafico" role="group" aria-label={resumo}>
-                    <div className="grafico-eixo" aria-hidden="true">
+                <div className="grafico display-grid" role="group" aria-label={resumo}>
+                    <div className="grafico-eixo position-relative" aria-hidden="true">
                         {marcas.map((m) => (
-                            <span key={m} style={{ bottom: `${m}%` }}>
+                            <span className="position-absolute" key={m} style={{ bottom: `${m}%` }}>
                                 {m === 0 ? '0' : `${m} mil`}
                             </span>
                         ))}
                     </div>
 
                     <div className="grafico-area">
-                        <div className="grafico-plot">
+                        <div className="grafico-plot position-relative">
                             {marcas.map((m) => (
-                                <i key={m} className="grafico-linha" style={{ bottom: `${m}%` }} aria-hidden="true" />
+                                <i key={m} className="grafico-linha position-absolute" style={{ bottom: `${m}%` }} aria-hidden="true" />
                             ))}
 
-                            <div className="grafico-colunas">
+                            <div className="grafico-colunas display-grid position-absolute">
                                 {consumoMensal.map((d, i) => {
                                     const atual = i === ultimo;
 
                                     return (
                                         <div
                                             key={d.mes}
-                                            className={`coluna${atual ? ' atual' : ''}`}
+                                            className={`coluna display-flex position-relative${atual ? ' atual' : ''}`}
                                             tabIndex={0}
                                             role="img"
                                             aria-label={`${d.nomeMes}: ${reais.format(d.valor * 1000)}`}
                                         >
-                                            <div className="coluna-barra" style={{ height: `${d.valor}%` }}>
-                                                {atual && <span className="coluna-valor">{numero1.format(d.valor)} mil</span>}
+                                            <div className="coluna-barra position-relative" style={{ height: `${d.valor}%` }}>
+                                                {atual && <span className="coluna-valor position-absolute">{numero1.format(d.valor)} mil</span>}
                                             </div>
 
                                             <div
-                                                className="dica"
+                                                className="dica display-flex position-absolute"
                                                 style={{ bottom: `calc(${d.valor}% + ${atual ? 38 : 12}px)` }}
                                             >
                                                 <strong>{reais.format(d.valor * 1000)}</strong>
@@ -153,7 +153,7 @@ function GraficoConsumo() {
                             </div>
                         </div>
 
-                        <div className="grafico-meses" aria-hidden="true">
+                        <div className="grafico-meses display-grid" aria-hidden="true">
                             {consumoMensal.map((d) => (
                                 <span key={d.mes}>{d.mes}</span>
                             ))}
@@ -196,19 +196,19 @@ function SituacaoFrota() {
 
     return (
         <section className="dash-card" aria-labelledby="titulo-situacao">
-            <header className="dash-card-cabecalho">
+            <header className="dash-card-cabecalho display-flex">
                 <div>
                     <h2 id="titulo-situacao">Situação da frota</h2>
                     <p>Veículos por status hoje</p>
                 </div>
             </header>
 
-            <div className="situacao-total">
+            <div className="situacao-total display-flex">
                 <strong>{total}</strong>
                 <span>veículos na frota</span>
             </div>
 
-            <div className="barra-segmentada" role="img" aria-label={`${resumo}, de ${total} veículos`}>
+            <div className="barra-segmentada display-flex" role="img" aria-label={`${resumo}, de ${total} veículos`}>
                 {situacao.map((item) => (
                     <span
                         key={item.nome}
@@ -221,7 +221,7 @@ function SituacaoFrota() {
 
             <ul className="situacao-lista">
                 {situacao.map((item) => (
-                    <li key={item.nome}>
+                    <li className="display-flex" key={item.nome}>
                         <span className="situacao-marca" style={{ background: item.cor }} aria-hidden="true" />
                         <span className="situacao-nome">{item.nome}</span>
                         <strong>{item.total}</strong>
@@ -245,14 +245,14 @@ export default function Home() {
     }).format(new Date());
 
     return (
-        <div className="dash">
-            <header className="dash-cabecalho">
+        <div className="dash display-grid">
+            <header className="dash-cabecalho display-flex">
                 <div>
                     <h1>Visão geral</h1>
                     <p>Resumo da frota · {hoje}</p>
                 </div>
 
-                <div className="dash-cabecalho-acoes">
+                <div className="dash-cabecalho-acoes display-flex">
                     <button type="button" className="dash-btn dash-btn-secundario">
                         <Icone nome="baixar" />
                         Exportar relatório
@@ -264,12 +264,12 @@ export default function Home() {
                 </div>
             </header>
 
-            <section className="dash-kpis" aria-label="Indicadores da frota">
+            <section className="dash-kpis display-grid" aria-label="Indicadores da frota">
                 {indicadores.map((item) => (
-                    <article className="dash-kpi" key={item.rotulo}>
-                        <div className="dash-kpi-topo">
+                    <article className="dash-kpi display-flex" key={item.rotulo}>
+                        <div className="dash-kpi-topo display-flex">
                             <span className="dash-kpi-rotulo">{item.rotulo}</span>
-                            <span className="dash-kpi-icone">
+                            <span className="dash-kpi-icone display-grid">
                                 <Icone nome={item.icone} tamanho={20} />
                             </span>
                         </div>
@@ -291,29 +291,29 @@ export default function Home() {
                     O que você quer fazer?
                 </h2>
 
-                <div className="dash-acoes">
+                <div className="dash-acoes display-grid">
                     {acoes.map((acao) => (
-                        <Link to={acao.para} className="dash-acao" key={acao.titulo}>
-                            <span className="dash-acao-icone">
+                        <Link to={acao.para} className="dash-acao display-flex" key={acao.titulo}>
+                            <span className="dash-acao-icone display-grid">
                                 <Icone nome={acao.icone} tamanho={22} />
                             </span>
                             <span className="dash-acao-texto">
-                                <strong>{acao.titulo}</strong>
-                                <small>{acao.descricao}</small>
+                                <strong className="display-block">{acao.titulo}</strong>
+                                <small className="display-block">{acao.descricao}</small>
                             </span>
                         </Link>
                     ))}
                 </div>
             </section>
 
-            <div className="dash-linha dash-linha-1">
+            <div className="dash-linha dash-linha-1 display-grid">
                 <GraficoConsumo />
                 <SituacaoFrota />
             </div>
 
-            <div className="dash-linha dash-linha-2">
+            <div className="dash-linha dash-linha-2 display-grid">
                 <section className="dash-card" aria-labelledby="titulo-alertas">
-                    <header className="dash-card-cabecalho">
+                    <header className="dash-card-cabecalho display-flex">
                         <div>
                             <h2 id="titulo-alertas">Alertas</h2>
                             <p>O que precisa de atenção</p>
@@ -322,13 +322,13 @@ export default function Home() {
 
                     <ul className="alertas">
                         {alertas.map((alerta) => (
-                            <li key={alerta.titulo + alerta.detalhe}>
-                                <span className={`alerta-icone ${alerta.nivel}`}>
+                            <li className="display-flex" key={alerta.titulo + alerta.detalhe}>
+                                <span className={`alerta-icone display-grid ${alerta.nivel}`}>
                                     <Icone nome="alerta" tamanho={18} />
                                 </span>
                                 <span className="alerta-texto">
-                                    <strong>{alerta.titulo}</strong>
-                                    <small>{alerta.detalhe}</small>
+                                    <strong className="display-block">{alerta.titulo}</strong>
+                                    <small className="display-block">{alerta.detalhe}</small>
                                 </span>
                                 <span className={`etiqueta ${alerta.nivel}`}>
                                     {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
@@ -339,7 +339,7 @@ export default function Home() {
                 </section>
 
                 <section className="dash-card" aria-labelledby="titulo-manutencoes">
-                    <header className="dash-card-cabecalho">
+                    <header className="dash-card-cabecalho display-flex">
                         <div>
                             <h2 id="titulo-manutencoes">Manutenções programadas</h2>
                             <p>Próximos serviços da frota</p>
@@ -363,8 +363,8 @@ export default function Home() {
                                 {manutencoes.map((item) => (
                                     <tr key={item.placa}>
                                         <td>
-                                            <strong className="celula-titulo">{item.placa}</strong>
-                                            <span className="celula-sub">
+                                            <strong className="celula-titulo display-block">{item.placa}</strong>
+                                            <span className="celula-sub display-block">
                                                 {item.modelo}
                                                 <span className="so-celular"> · {item.servico}</span>
                                             </span>

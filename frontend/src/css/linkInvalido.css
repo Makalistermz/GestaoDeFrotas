@@ -3,7 +3,6 @@
     box-sizing: border-box;
     padding: 24px;
 
-    display: grid;
     place-items: center;
 
     background: var(--blue-50);
@@ -29,7 +28,6 @@
     height: 64px;
     margin: 0 auto 22px;
 
-    display: grid;
     place-items: center;
 
     border-radius: 18px;
@@ -57,7 +55,6 @@
     margin: 0 0 28px;
     padding: 12px 14px;
 
-    display: flex;
     align-items: flex-start;
     gap: 10px;
 
@@ -77,14 +74,12 @@
 }
 
 .invalid__actions {
-    display: grid;
     gap: 6px;
 }
 
 .invalid__primary {
     height: 50px;
 
-    display: flex;
     align-items: center;
     justify-content: center;
 

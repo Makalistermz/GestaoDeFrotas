@@ -2,13 +2,11 @@
    Usa as variáveis de cor (:root) definidas no login.css */
 
 .dash {
-    display: grid;
     gap: 24px;
 }
 
 /* ---------- Cabeçalho da página ---------- */
 .dash-cabecalho {
-    display: flex;
     align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
@@ -29,7 +27,6 @@
 }
 
 .dash-cabecalho-acoes {
-    display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
@@ -89,7 +86,6 @@
 
 /* ---------- Indicadores ---------- */
 .dash-kpis {
-    display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
@@ -103,13 +99,11 @@
 
 .dash-kpi {
     padding: 20px;
-    display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
 .dash-kpi-topo {
-    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -126,7 +120,6 @@
     width: 36px;
     height: 36px;
 
-    display: grid;
     place-items: center;
 
     border-radius: 10px;
@@ -157,7 +150,6 @@
 
 /* ---------- Ações rápidas ---------- */
 .dash-acoes {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
@@ -165,7 +157,6 @@
 .dash-acao {
     padding: 16px;
 
-    display: flex;
     align-items: center;
     gap: 14px;
 
@@ -194,7 +185,6 @@
     width: 44px;
     height: 44px;
 
-    display: grid;
     place-items: center;
 
     border-radius: 12px;
@@ -203,13 +193,11 @@
 }
 
 .dash-acao-texto strong {
-    display: block;
     color: var(--blue-800);
     font-size: 14px;
 }
 
 .dash-acao-texto small {
-    display: block;
     margin-top: 2px;
     color: var(--blue-600);
     font-size: 12px;
@@ -218,7 +206,6 @@
 
 /* ---------- Cartões e linhas ---------- */
 .dash-linha {
-    display: grid;
     gap: 20px;
 }
 
@@ -236,7 +223,6 @@
 
 .dash-card-cabecalho {
     margin-bottom: 20px;
-    display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
@@ -312,18 +298,15 @@
 
 /* ---------- Gráfico de colunas ---------- */
 .grafico {
-    display: grid;
     grid-template-columns: 48px minmax(0, 1fr);
     gap: 8px;
 }
 
 .grafico-eixo {
-    position: relative;
     height: 240px;
 }
 
 .grafico-eixo span {
-    position: absolute;
     right: 0;
     transform: translateY(50%);
     color: var(--blue-600);
@@ -331,12 +314,10 @@
 }
 
 .grafico-plot {
-    position: relative;
     height: 240px;
 }
 
 .grafico-linha {
-    position: absolute;
     left: 0;
     right: 0;
     height: 0;
@@ -344,15 +325,11 @@
 }
 
 .grafico-colunas {
-    position: absolute;
     inset: 0;
-    display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .coluna {
-    position: relative;
-    display: flex;
     align-items: flex-end;
     justify-content: center;
     border-radius: 8px;
@@ -364,7 +341,6 @@
 }
 
 .coluna-barra {
-    position: relative;
     width: min(60%, 24px);
     border-radius: 4px 4px 0 0;
     background: var(--blue-200);
@@ -381,7 +357,6 @@
 }
 
 .coluna-valor {
-    position: absolute;
     top: -24px;
     left: 50%;
     transform: translateX(-50%);
@@ -392,12 +367,10 @@
 }
 
 .dica {
-    position: absolute;
     left: 50%;
     z-index: 5;
     padding: 8px 12px;
 
-    display: flex;
     flex-direction: column;
     gap: 2px;
 
@@ -425,7 +398,6 @@
 
 .grafico-meses {
     margin-top: 10px;
-    display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     color: var(--blue-600);
     font-size: 12px;
@@ -435,7 +407,6 @@
 /* ---------- Situação da frota ---------- */
 .situacao-total {
     margin-bottom: 14px;
-    display: flex;
     align-items: baseline;
     gap: 8px;
 }
@@ -455,7 +426,6 @@
 .barra-segmentada {
     height: 8px;
     margin-bottom: 18px;
-    display: flex;
     gap: 2px;
     overflow: hidden;
     border-radius: 999px;
@@ -474,7 +444,6 @@
 .situacao-lista li {
     padding: 11px 0;
 
-    display: flex;
     align-items: center;
     gap: 10px;
 
@@ -519,7 +488,6 @@
 .alertas li {
     padding: 14px 0;
 
-    display: flex;
     align-items: center;
     gap: 12px;
 
@@ -540,7 +508,6 @@
     width: 38px;
     height: 38px;
 
-    display: grid;
     place-items: center;
 
     border-radius: 10px;
@@ -562,13 +529,11 @@
 }
 
 .alerta-texto strong {
-    display: block;
     color: var(--blue-800);
     font-size: 14px;
 }
 
 .alerta-texto small {
-    display: block;
     margin-top: 2px;
     color: var(--blue-600);
     font-size: 12px;
@@ -663,12 +628,10 @@
 }
 
 .celula-titulo {
-    display: block;
     color: var(--blue-800);
 }
 
 .celula-sub {
-    display: block;
     margin-top: 2px;
     color: var(--blue-600);
     font-size: 12px;

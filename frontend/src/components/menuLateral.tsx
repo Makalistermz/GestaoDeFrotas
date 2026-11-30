@@ -121,18 +121,18 @@ export default function MenuLateral() {
     }, [navegar]);
 
     return (
-        <div className="adm">
+        <div className="adm display-grid">
             <aside
                 id="menu-lateral"
-                className={`adm-menu${menuAberto ? ' aberto' : ''}`}
+                className={`adm-menu display-flex${menuAberto ? ' aberto' : ''}`}
                 aria-label="Menu principal"
             >
-                <div className="adm-marca">
-                    <div className="adm-logo">
+                <div className="adm-marca display-flex">
+                    <div className="adm-logo display-grid">
                         <img src={brasao} alt="Brasão da prefeitura" />
                     </div>
                     <div className="adm-marca-texto">
-                        <strong>Gestão de Frotas</strong>
+                        <strong className="display-block">Gestão de Frotas</strong>
                         <span>SECTRAN</span>
                     </div>
                     <button
@@ -154,7 +154,7 @@ export default function MenuLateral() {
                                 <NavLink
                                     key={item.para}
                                     to={item.para}
-                                    className={({ isActive }) => `adm-item${isActive ? ' ativo' : ''}`}
+                                    className={({ isActive }) => `adm-item display-flex position-relative${isActive ? ' ativo' : ''}`}
                                 >
                                     <Icone nome={item.icone} />
                                     <span>{item.rotulo}</span>
@@ -164,18 +164,18 @@ export default function MenuLateral() {
                     ))}
                 </nav>
 
-                <div className="adm-usuario">
-                    <div className="adm-avatar">
+                <div className="adm-usuario display-flex">
+                    <div className="adm-avatar display-grid">
                         <Icone nome="motorista" tamanho={20} />
                     </div>
                     <div className="adm-usuario-texto">
-                        <strong>{usuarioLogado?.nome}</strong>
+                        <strong className="display-block">{usuarioLogado?.nome}</strong>
                         <span>{usuarioLogado?.tipo_usuario === "admin" 
                             ? "Administrador" 
                             : "Usuário"
                         }</span>
                     </div>
-                    <button type="button" className="adm-sair" onClick={sair} aria-label="Sair" title="Sair">
+                    <button type="button" className="adm-sair display-grid" onClick={sair} aria-label="Sair" title="Sair">
                         <Icone nome="sair" tamanho={20} />
                     </button>
                 </div>
@@ -183,8 +183,8 @@ export default function MenuLateral() {
 
             {menuAberto && <div className="adm-sombra" onClick={() => setMenuAberto(false)} />}
 
-            <div className="adm-conteudo">
-                <header className="adm-topo">
+            <div className="adm-conteudo display-flex">
+                <header className="adm-topo display-flex">
                     <button
                         type="button"
                         className="adm-icone-botao adm-hamburguer"
@@ -196,7 +196,7 @@ export default function MenuLateral() {
                         <Icone nome="menu" tamanho={22} />
                     </button>
 
-                    <label className="adm-busca">
+                    <label className="adm-busca position-relative">
                         <Icone nome="busca" />
                         <input
                             type="search"
@@ -205,10 +205,10 @@ export default function MenuLateral() {
                         />
                     </label>
 
-                    <div className="adm-topo-acoes">
-                        <button type="button" className="adm-icone-botao adm-sino" aria-label="Notificações: 4 novas">
+                    <div className="adm-topo-acoes display-flex">
+                        <button type="button" className="adm-icone-botao adm-sino display-grid position-relative" aria-label="Notificações: 4 novas">
                             <Icone nome="sino" tamanho={20} />
-                            <span className="adm-sino-ponto" aria-hidden="true" />
+                            <span className="adm-sino-ponto position-absolute" aria-hidden="true" />
                         </button>
                     </div>
                 </header>
