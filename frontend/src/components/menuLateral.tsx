@@ -3,6 +3,16 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import brasao from '../assets/brasao.webp';
 import Icone, { type NomeIcone } from './icone';
 import './css/menuLateral.css';
+import { apiFetch } from '../service/api';
+
+type UsuarioLogado = {
+    id: number,
+    nome: string,
+    telefone: string,
+    email: string,
+    matricula: number,
+    tipo_usuario: "user" | "admin",
+};
 
 type ItemMenu = {
     rotulo: string;
@@ -43,10 +53,8 @@ const grupos: GrupoMenu[] = [
     },
 ];
 
-// TODO: trocar pelos dados do usuário logado
-const usuario = { nome: 'Administrador', perfil: 'Acesso total' };
-
 export default function MenuLateral() {
+    const [usuarioLogado, setUsuarioLogado] = useState<UsuarioLogado | null>(null);
     const [menuAberto, setMenuAberto] = useState(false);
     const [telaPequena, setTelaPequena] = useState(
         () => window.matchMedia('(max-width: 520px)').matches
@@ -84,6 +92,35 @@ export default function MenuLateral() {
         navegar('/');
         localStorage.removeItem('access_token')
     }
+
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarUsuarioLogado() {
+            try {
+                const resposta = await apiFetch("/auth/profile");
+
+                if (!resposta.ok) {
+                    localStorage.removeItem('access_token');
+                    navegar('/');
+                    throw new Error("Não foi possivel buscar o usuário logado");
+                };
+
+                const dados: UsuarioLogado = await resposta.json();
+
+                if (ativo) setUsuarioLogado(dados);
+
+            } catch (error) {
+                console.error("Erro:", error);
+            };
+        };
+
+        carregarUsuarioLogado();
+
+        return () => {
+            ativo = false; // evita atualizar o estado se o componente sair da tela
+        };
+    }, [navegar]);
 
     return (
         <div className="adm">
@@ -134,8 +171,11 @@ export default function MenuLateral() {
                         <Icone nome="motorista" tamanho={20} />
                     </div>
                     <div className="adm-usuario-texto">
-                        <strong>{usuario.nome}</strong>
-                        <span>{usuario.perfil}</span>
+                        <strong>{usuarioLogado?.nome}</strong>
+                        <span>{usuarioLogado?.tipo_usuario === "admin" 
+                            ? "Administrador" 
+                            : "Usuário"
+                        }</span>
                     </div>
                     <button type="button" className="adm-sair" onClick={sair} aria-label="Sair" title="Sair">
                         <Icone nome="sair" tamanho={20} />
