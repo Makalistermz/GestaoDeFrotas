@@ -5,6 +5,7 @@ import SolicitarAlteracaoSenha from './pages/solicitarAlteracaoSenha'
 import AlterarSenha from './pages/alterarSenha'
 import RotaProtegida from './components/rotaProtegida'
 import Home from './pages/home'
+import MenuLateral from './components/menuLateral'
 
 function App() {
   return(
@@ -15,7 +16,9 @@ function App() {
         <Route path='/trocar-senha' element={<AlterarSenha />} />
 
         <Route element={<RotaProtegida />}>
-          <Route path='/home' element={<Home />} />
+          <Route element={<MenuLateral />}>
+            <Route path='/home' element={<Home />} />
+          </Route>
         </Route>
 
       </Routes>
