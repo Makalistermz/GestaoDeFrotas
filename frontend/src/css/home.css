@@ -1,0 +1,752 @@
+/* Dashboard inicial do administrador.
+   Usa as variáveis de cor (:root) definidas no login.css */
+
+.dash {
+    display: grid;
+    gap: 24px;
+}
+
+/* ---------- Cabeçalho da página ---------- */
+.dash-cabecalho {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dash-cabecalho h1 {
+    margin: 0 0 4px;
+    color: var(--blue-800);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.dash-cabecalho p {
+    margin: 0;
+    color: var(--blue-600);
+    font-size: 14px;
+}
+
+.dash-cabecalho-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dash-btn {
+    height: 42px;
+    padding: 0 18px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: transform .15s, box-shadow .2s, filter .2s, background .2s, border-color .2s;
+}
+
+.dash-btn:focus-visible {
+    outline: 3px solid var(--blue-200);
+    outline-offset: 2px;
+}
+
+.dash-btn-primario {
+    border: 0;
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+    box-shadow: 0 8px 16px -10px rgba(38, 84, 124, .8);
+    color: var(--white);
+}
+
+.dash-btn-primario:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.dash-btn-secundario {
+    border: 1.5px solid var(--blue-100);
+    background: var(--white);
+    color: var(--blue-700);
+}
+
+.dash-btn-secundario:hover {
+    border-color: var(--blue-200);
+    background: var(--blue-50);
+}
+
+.dash-titulo-secao {
+    margin: 0 0 12px;
+    color: var(--blue-800);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ---------- Indicadores ---------- */
+.dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-kpi,
+.dash-card {
+    background: var(--white);
+    border: 1px solid var(--blue-100);
+    border-radius: 16px;
+}
+
+.dash-kpi {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dash-kpi-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dash-kpi-rotulo {
+    color: var(--blue-600);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dash-kpi-icone {
+    flex: none;
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: var(--blue-50);
+    color: var(--blue-700);
+}
+
+.dash-kpi-valor {
+    margin-top: 6px;
+    color: var(--blue-800);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.dash-kpi-detalhe {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--blue-600);
+    font-size: 13px;
+}
+
+.dash-kpi-detalhe.alerta {
+    color: var(--error);
+    font-weight: 600;
+}
+
+/* ---------- Ações rápidas ---------- */
+.dash-acoes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-acao {
+    padding: 16px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    border: 1.5px solid var(--blue-100);
+    border-radius: 14px;
+    background: var(--white);
+    color: inherit;
+    text-decoration: none;
+
+    transition: border-color .2s, transform .15s, box-shadow .2s;
+}
+
+.dash-acao:hover {
+    border-color: var(--blue-300);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -16px rgba(19, 42, 62, .45);
+}
+
+.dash-acao:focus-visible {
+    outline: 3px solid var(--blue-200);
+    outline-offset: 2px;
+}
+
+.dash-acao-icone {
+    flex: none;
+    width: 44px;
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+    background: var(--blue-700);
+    color: var(--white);
+}
+
+.dash-acao-texto strong {
+    display: block;
+    color: var(--blue-800);
+    font-size: 14px;
+}
+
+.dash-acao-texto small {
+    display: block;
+    margin-top: 2px;
+    color: var(--blue-600);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* ---------- Cartões e linhas ---------- */
+.dash-linha {
+    display: grid;
+    gap: 20px;
+}
+
+.dash-linha-1 {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+
+.dash-linha-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+.dash-card {
+    padding: 22px;
+}
+
+.dash-card-cabecalho {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dash-card-cabecalho h2 {
+    margin: 0 0 2px;
+    color: var(--blue-800);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.dash-card-cabecalho p {
+    margin: 0;
+    color: var(--blue-600);
+    font-size: 13px;
+}
+
+.dash-link {
+    color: var(--blue-500);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dash-link:hover {
+    color: var(--blue-700);
+    text-decoration: underline;
+}
+
+.dash-link:focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.dash-link-topo {
+    flex: none;
+    padding-top: 2px;
+}
+
+.dash-alternar {
+    flex: none;
+    padding: 3px;
+    display: inline-flex;
+    border-radius: 10px;
+    background: var(--blue-50);
+}
+
+.dash-alternar button {
+    padding: 6px 12px;
+
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--blue-600);
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dash-alternar button[aria-pressed="true"] {
+    background: var(--white);
+    color: var(--blue-800);
+    box-shadow: 0 1px 3px rgba(19, 42, 62, .15);
+}
+
+.dash-alternar button:focus-visible {
+    outline: 2px solid var(--blue-500);
+}
+
+/* ---------- Gráfico de colunas ---------- */
+.grafico {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+}
+
+.grafico-eixo {
+    position: relative;
+    height: 240px;
+}
+
+.grafico-eixo span {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+    color: var(--blue-600);
+    font-size: 12px;
+}
+
+.grafico-plot {
+    position: relative;
+    height: 240px;
+}
+
+.grafico-linha {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--blue-100);
+}
+
+.grafico-colunas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.coluna {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.coluna:focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: -2px;
+}
+
+.coluna-barra {
+    position: relative;
+    width: min(60%, 24px);
+    border-radius: 4px 4px 0 0;
+    background: var(--blue-200);
+    transition: filter .15s;
+}
+
+.coluna.atual .coluna-barra {
+    background: var(--blue-700);
+}
+
+.coluna:hover .coluna-barra,
+.coluna:focus-visible .coluna-barra {
+    filter: brightness(.9);
+}
+
+.coluna-valor {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--blue-800);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dica {
+    position: absolute;
+    left: 50%;
+    z-index: 5;
+    padding: 8px 12px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    border-radius: 8px;
+    background: var(--blue-900);
+    color: var(--blue-200);
+    font-size: 12px;
+    white-space: nowrap;
+
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+}
+
+.dica strong {
+    color: var(--white);
+    font-size: 14px;
+}
+
+.coluna:hover .dica,
+.coluna:focus-visible .dica {
+    opacity: 1;
+}
+
+.grafico-meses {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    color: var(--blue-600);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ---------- Situação da frota ---------- */
+.situacao-total {
+    margin-bottom: 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.situacao-total strong {
+    color: var(--blue-800);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.situacao-total span {
+    color: var(--blue-600);
+    font-size: 13px;
+}
+
+.barra-segmentada {
+    height: 8px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+.barra-segmento {
+    min-width: 0;
+}
+
+.situacao-lista {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+.situacao-lista li {
+    padding: 11px 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    border-bottom: 1px solid var(--blue-50);
+    font-size: 14px;
+}
+
+.situacao-lista li:last-child {
+    border-bottom: 0;
+}
+
+.situacao-marca {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.situacao-nome {
+    flex: 1;
+    color: var(--blue-800);
+}
+
+.situacao-lista strong {
+    color: var(--blue-800);
+}
+
+.situacao-pct {
+    min-width: 40px;
+    color: var(--blue-600);
+    font-size: 13px;
+    text-align: right;
+}
+
+/* ---------- Alertas ---------- */
+.alertas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alertas li {
+    padding: 14px 0;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    border-bottom: 1px solid var(--blue-50);
+}
+
+.alertas li:first-child {
+    padding-top: 0;
+}
+
+.alertas li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.alerta-icone {
+    flex: none;
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+}
+
+.alerta-icone.critico {
+    background: #FBEAE9;
+    color: var(--error);
+}
+
+.alerta-icone.atencao {
+    background: var(--blue-50);
+    color: var(--blue-700);
+}
+
+.alerta-texto {
+    min-width: 0;
+    flex: 1;
+}
+
+.alerta-texto strong {
+    display: block;
+    color: var(--blue-800);
+    font-size: 14px;
+}
+
+.alerta-texto small {
+    display: block;
+    margin-top: 2px;
+    color: var(--blue-600);
+    font-size: 12px;
+}
+
+/* ---------- Etiquetas de status ---------- */
+.etiqueta {
+    flex: none;
+    padding: 4px 10px;
+
+    display: inline-flex;
+    align-items: center;
+
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.etiqueta.critico,
+.etiqueta.atrasada {
+    background: #FBEAE9;
+    color: var(--error);
+}
+
+.etiqueta.atencao {
+    border: 1px solid var(--blue-200);
+    background: var(--white);
+    color: var(--blue-700);
+}
+
+.etiqueta.andamento {
+    background: var(--blue-700);
+    color: var(--white);
+}
+
+.etiqueta.agendada {
+    background: var(--blue-50);
+    color: var(--blue-700);
+}
+
+/* ---------- Tabelas ---------- */
+.dash-tabela-rolagem {
+    overflow-x: auto;
+}
+
+.dash-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.dash-tabela th {
+    padding: 10px 12px;
+
+    border-bottom: 1px solid var(--blue-100);
+    color: var(--blue-600);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.dash-tabela td {
+    padding: 12px;
+    border-bottom: 1px solid var(--blue-50);
+    color: var(--blue-900);
+    white-space: nowrap;
+}
+
+.dash-tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.dash-tabela th:first-child,
+.dash-tabela td:first-child {
+    padding-left: 0;
+}
+
+.dash-tabela th:last-child,
+.dash-tabela td:last-child {
+    padding-right: 0;
+}
+
+.dash-tabela .numerico {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-tabela .numerico-esq {
+    font-variant-numeric: tabular-nums;
+}
+
+.celula-titulo {
+    display: block;
+    color: var(--blue-800);
+}
+
+.celula-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--blue-600);
+    font-size: 12px;
+}
+
+.so-celular {
+    display: none;
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 640px) {
+    /* No celular o serviço vai para baixo da placa, e a coluna de status continua visível */
+    .coluna-servico {
+        display: none;
+    }
+
+    .so-celular {
+        display: inline;
+    }
+
+    .celula-sub {
+        white-space: normal;
+    }
+
+    .dash-tabela td:first-child {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 1180px) {
+    .dash-kpis,
+    .dash-acoes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-linha-1,
+    .dash-linha-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .dash-cabecalho h1 {
+        font-size: 24px;
+    }
+
+    .dash-kpis {
+        gap: 12px;
+    }
+
+    .dash-kpi {
+        padding: 16px;
+    }
+
+    .dash-kpi-valor {
+        font-size: 24px;
+    }
+
+    .dash-card {
+        padding: 18px;
+    }
+
+    .grafico {
+        grid-template-columns: 40px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 420px) {
+    .dash-acoes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-btn,
+    .dash-acao,
+    .coluna-barra,
+    .dica {
+        transition: none;
+    }
+}
