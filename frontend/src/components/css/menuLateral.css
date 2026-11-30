@@ -1,0 +1,409 @@
+/* Estrutura das telas do administrador: menu lateral + barra superior.
+   Usa as variáveis de cor (:root) definidas no login.css */
+
+.adm {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    min-height: 100vh;
+
+    background: var(--blue-50);
+    color: var(--blue-900);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.adm *,
+.adm *::before,
+.adm *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Menu lateral ---------- */
+.adm-menu {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 20px 14px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--blue-900);
+    color: var(--blue-100);
+    overflow-y: auto;
+}
+
+.adm-marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid rgba(189, 213, 235, .14);
+}
+
+.adm-logo {
+    flex: none;
+    width: 44px;
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+    background: rgba(252, 252, 252, .12);
+    border: 1px solid rgba(252, 252, 252, .25);
+}
+
+.adm-logo img {
+    width: 30px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.adm-marca-texto strong {
+    display: block;
+    color: var(--white);
+    font-size: 15px;
+    letter-spacing: .02em;
+}
+
+.adm-marca-texto span {
+    color: var(--blue-200);
+    font-size: 12px;
+}
+
+.adm-fechar {
+    display: none;
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--blue-100);
+    cursor: pointer;
+}
+
+.adm-fechar:hover {
+    background: rgba(252, 252, 252, .1);
+}
+
+.adm-nav {
+    flex: 1;
+    padding: 8px 0 16px;
+}
+
+.adm-grupo-titulo {
+    margin: 0;
+    padding: 16px 12px 8px;
+
+    color: var(--blue-300);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.adm-item {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+
+    border-radius: 10px;
+    color: var(--blue-100);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: background .2s, color .2s;
+}
+
+.adm-item:hover {
+    background: rgba(252, 252, 252, .07);
+    color: var(--white);
+}
+
+.adm-item:focus-visible {
+    outline: 2px solid var(--blue-300);
+    outline-offset: 2px;
+}
+
+.adm-item.ativo {
+    background: rgba(252, 252, 252, .12);
+    color: var(--white);
+    font-weight: 600;
+}
+
+.adm-item.ativo::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    width: 4px;
+    height: 20px;
+    transform: translateY(-50%);
+
+    border-radius: 0 4px 4px 0;
+    background: var(--blue-300);
+}
+
+.adm-usuario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 8px 0;
+    border-top: 1px solid rgba(189, 213, 235, .14);
+}
+
+.adm-avatar {
+    flex: none;
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: var(--blue-700);
+    color: var(--white);
+}
+
+.adm-usuario-texto {
+    min-width: 0;
+    flex: 1;
+}
+
+.adm-usuario-texto strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--white);
+    font-size: 14px;
+}
+
+.adm-usuario-texto span {
+    color: var(--blue-200);
+    font-size: 12px;
+}
+
+.adm-sair {
+    flex: none;
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--blue-200);
+    cursor: pointer;
+
+    transition: background .2s, color .2s;
+}
+
+.adm-sair:hover {
+    background: rgba(252, 252, 252, .1);
+    color: var(--white);
+}
+
+.adm-sair:focus-visible,
+.adm-fechar:focus-visible {
+    outline: 2px solid var(--blue-300);
+}
+
+.adm-sombra {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(10, 21, 31, .6);
+    animation: adm-aparecer .25s ease;
+}
+
+/* ---------- Área de conteúdo ---------- */
+.adm-conteudo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.adm-topo {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 64px;
+    padding: 0 28px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    background: var(--white);
+    border-bottom: 1px solid var(--blue-100);
+}
+
+.adm-busca {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+}
+
+.adm-busca svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--blue-400);
+    pointer-events: none;
+}
+
+.adm-busca input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 42px;
+
+    border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--blue-900);
+
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.adm-busca input::placeholder {
+    color: var(--blue-400);
+}
+
+.adm-busca input:hover {
+    border-color: var(--blue-200);
+}
+
+.adm-busca input:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 4px rgba(59, 129, 191, .18);
+}
+
+.adm-topo-acoes {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-icone-botao {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--blue-700);
+    cursor: pointer;
+
+    transition: background .2s;
+}
+
+.adm-icone-botao:hover {
+    background: var(--blue-50);
+}
+
+.adm-icone-botao:focus-visible {
+    outline: 2px solid var(--blue-500);
+}
+
+.adm-hamburguer {
+    display: none;
+}
+
+.adm-sino-ponto {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+    background: var(--error);
+    border: 2px solid var(--white);
+}
+
+.adm-main {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+@keyframes adm-aparecer {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ---------- Celular e tablet: o menu vira uma gaveta ---------- */
+@media (max-width: 960px) {
+    .adm {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .adm-menu {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: 280px;
+        max-width: 86vw;
+
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s;
+    }
+
+    .adm-menu.aberto {
+        transform: none;
+        visibility: visible;
+        transition-delay: 0s;
+        box-shadow: 24px 0 48px -24px rgba(10, 21, 31, .6);
+    }
+
+    .adm-item.ativo::before {
+        left: -14px;
+    }
+
+    .adm-fechar {
+        display: grid;
+    }
+
+    .adm-hamburguer {
+        display: grid;
+    }
+
+    .adm-topo {
+        padding: 0 16px;
+    }
+
+    .adm-main {
+        padding: 20px 16px 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-menu,
+    .adm-sombra {
+        transition: none;
+        animation: none;
+    }
+}
