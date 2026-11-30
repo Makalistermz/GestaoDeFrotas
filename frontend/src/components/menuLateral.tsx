@@ -38,9 +38,6 @@ const grupos: GrupoMenu[] = [
         itens: [
             { rotulo: 'Veículos', para: '/veiculos', icone: 'caminhao' },
             { rotulo: 'Motoristas', para: '/motoristas', icone: 'motorista' },
-            { rotulo: 'Viagens', para: '/viagens', icone: 'viagem' },
-            { rotulo: 'Abastecimentos', para: '/abastecimentos', icone: 'combustivel' },
-            { rotulo: 'Manutenções', para: '/manutencoes', icone: 'manutencao' },
         ],
     },
     {
@@ -93,6 +90,7 @@ export default function MenuLateral() {
         localStorage.removeItem('access_token')
     }
 
+    // carrega informações do usuario logado
     useEffect(() => {
         let ativo = true;
 
