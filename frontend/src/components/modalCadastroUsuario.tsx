@@ -1,5 +1,7 @@
-import type { SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import './css/modalCadastroUsuario.css';
+import ModalFeedback from './modalFeedback';
+import { apiFetch } from '../service/api';
 
 type ModalCadastroUsuarioProps = {
     aberto?: boolean;
@@ -20,8 +22,56 @@ export default function ModalCadastroUsuario({
     aberto = true,
     aoFechar = () => undefined,
 }: ModalCadastroUsuarioProps) {
-    function enviarFormulario(evento: SubmitEvent<HTMLFormElement>) {
+    const [feedBack, setFeedback] = useState({
+        aberto: false,
+        tipo: "erro" as "erro" | "sucesso",
+        mensagem: ""
+    });
+    
+    async function enviarFormulario(evento: SubmitEvent<HTMLFormElement>) {
         evento.preventDefault();
+
+        const formulario = evento.currentTarget
+
+        const dadosFormulario = new FormData(formulario);
+
+        try {
+            const resposta = await apiFetch("/auth/sing-up", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nome: dadosFormulario.get("nome"),
+                    cpf: dadosFormulario.get("cpf"),
+                    telefone: dadosFormulario.get("telefone"),
+                    email: dadosFormulario.get("email"),
+                    matricula: dadosFormulario.get("matricula"),
+                    senha: dadosFormulario.get("senha"),
+                }),
+            });
+
+            const resultado = await resposta.json()
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.message ||
+                    resultado.error ||
+                    "Não foi possivel cadastrar o usuário"
+                );
+            }
+
+            formulario.reset();
+            setFeedback({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Usuário cadastrado com sucesso"
+            });
+        } catch (error) {
+            setFeedback({
+                aberto: true,
+                tipo: "erro",
+                mensagem: `${error}`
+            });
+        }
     }
 
     if (!aberto) return null;
@@ -136,31 +186,16 @@ export default function ModalCadastroUsuario({
                         </div>
                     </div>
 
-                    <div className="modal-cadastro-campos-duplos display-grid">
-                        <div className="modal-cadastro-campo">
-                            <label className="display-block" htmlFor="novo-usuario-senha">Senha provisória</label>
-                            <div className="modal-cadastro-input position-relative">
-                                <span className="modal-cadastro-icone position-absolute" aria-hidden="true">
-                                    <svg {...icone} width={18} height={18}>
-                                        <rect x="4" y="10" width="16" height="11" rx="2" />
-                                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                                    </svg>
-                                </span>
-                                <input id="novo-usuario-senha" name="senha" type="password" placeholder="Mínimo de 8 caracteres" minLength={8} required />
-                            </div>
-                        </div>
-
-                        <div className="modal-cadastro-campo">
-                            <label className="display-block" htmlFor="novo-usuario-confirmar-senha">Confirmar senha</label>
-                            <div className="modal-cadastro-input position-relative">
-                                <span className="modal-cadastro-icone position-absolute" aria-hidden="true">
-                                    <svg {...icone} width={18} height={18}>
-                                        <rect x="4" y="10" width="16" height="11" rx="2" />
-                                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                                    </svg>
-                                </span>
-                                <input id="novo-usuario-confirmar-senha" name="confirmarSenha" type="password" placeholder="Repita a senha" minLength={8} required />
-                            </div>
+                    <div className="modal-cadastro-campo">
+                        <label className="display-block" htmlFor="novo-usuario-senha">Senha provisória</label>
+                        <div className="modal-cadastro-input position-relative">
+                            <span className="modal-cadastro-icone position-absolute" aria-hidden="true">
+                                <svg {...icone} width={18} height={18}>
+                                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                                </svg>
+                            </span>
+                            <input id="novo-usuario-senha" name="senha" type="password" placeholder="Mínimo de 8 caracteres" minLength={8} required />
                         </div>
                     </div>
 
@@ -181,6 +216,17 @@ export default function ModalCadastroUsuario({
                     </footer>
                 </form>
             </section>
+            <ModalFeedback
+                aberto={feedBack.aberto}
+                tipo={feedBack.tipo}
+                mensagem={feedBack.mensagem}
+                aoFechar={() => {
+                    setFeedback((estadoAtual) => ({
+                        ...estadoAtual,
+                        aberto: false
+                    }))
+                }}
+            />
         </div>
     );
 }
