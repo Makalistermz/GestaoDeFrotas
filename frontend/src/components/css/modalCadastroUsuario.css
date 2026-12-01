@@ -111,6 +111,21 @@
     box-shadow: 0 0 0 4px rgba(59, 129, 191, .16);
 }
 
+.modal-cadastro-input input[aria-invalid="true"] {
+    border-color: #c93c3c;
+}
+
+.modal-cadastro-input input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px rgba(201, 60, 60, .16);
+}
+
+.modal-cadastro-erro {
+    margin: 6px 0 0;
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
 .modal-cadastro-icone {
     top: 50%;
     left: 14px;
