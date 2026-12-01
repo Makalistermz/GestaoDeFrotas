@@ -41,4 +41,13 @@ export class AuthController {
     ) {
         return this.authService.listarPerfil(usuario.sub);
     }
+
+    @Get('list-users')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(200)
+    listarUsuarios(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.listarUsuarios(usuario.sub);
+    }
 }
