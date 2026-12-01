@@ -21,12 +21,15 @@ export class AuthController {
     }
 
     @Post('sing-up')
+    @UseGuards(JwtAuthGuard)
     @HttpCode(201)
     cadastrarUsuario(
-        @Body() dados: CadastrarUsuarioDto
+        @Body() dados: CadastrarUsuarioDto,
+        @UsuarioAtual() usuario: JwtPayload
     ) {
         return this.authService.cadastrarUsuario(
-            dados
+            dados,
+            usuario.sub
         );
     };
 
