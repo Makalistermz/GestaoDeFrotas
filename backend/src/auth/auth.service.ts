@@ -162,4 +162,39 @@ export class AuthService {
 
         return usuario;
     };
+
+    async listarUsuarios(usuarioLogado: number) {
+        const usuarioAtual = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioLogado,
+            },
+            select: { 
+                tipo_usuario: true, 
+                ativo: true 
+            },
+        });
+
+        if (!usuarioAtual || !usuarioAtual.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        }
+
+        if (usuarioAtual?.tipo_usuario !== "admin") {
+            throw new ForbiddenException("Você não tem permissão de ver os usuários do sistema.");
+        };
+
+        return await this.prisma.pessoas.findMany({
+            select: {
+                id: true,
+                nome: true,
+                email: true,
+                telefone: true,
+                matricula: true,
+                tipo_usuario: true,
+                ativo: true,
+            },
+            orderBy: {
+                nome: 'asc',
+            },
+        });
+    }
 }
