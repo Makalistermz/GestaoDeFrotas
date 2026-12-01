@@ -1,37 +1,72 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../css/usuarios.css";
 import ModalCadastroUsuario from "../components/modalCadastroUsuario";
+import { apiFetch } from "../service/api";
 
-type Perfil = "Administrador" | "Gestor" | "Motorista";
+type Perfil = "user" | "admin";
 
 interface Usuario {
     id: number;
     nome: string;
     email: string;
-    perfil: Perfil;
+    telefone: string;
+    matricula: string;
+    tipo_usuario: Perfil;
     ativo: boolean;
 }
-
-// Dados de exemplo: substitua pela resposta da sua API
-const USUARIOS_EXEMPLO: Usuario[] = [
-    { id: 1, nome: "Usuário Exemplo Um", email: "usuario1@exemplo.com", perfil: "Administrador", ativo: true },
-    { id: 2, nome: "Usuário Exemplo Dois", email: "usuario2@exemplo.com", perfil: "Gestor", ativo: true },
-    { id: 3, nome: "Usuário Exemplo Três", email: "usuario3@exemplo.com", perfil: "Motorista", ativo: false },
-];
 
 // Remove acentos para a busca encontrar "tres" em "Três"
 const normalizar = (texto: string) =>
     texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+const formatarTelefone = (telefone: string) => {
+    const numeros = telefone.replace(/\D/g, "");
+
+    if (numeros.length === 11) {
+        return numeros.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    }
+
+    if (numeros.length === 10) {
+        return numeros.replace(/^(\d{2})(\d{4})(\d{4})$/, "($1) $2-$3");
+    }
+
+    return telefone;
+};
+
 export default function Usuarios() {
-    const [usuarios, setUsuarios] = useState<Usuario[]>(USUARIOS_EXEMPLO);
+    const [usuarios, setUsuarios] = useState<Usuario[]>([]);
     const [busca, setBusca] = useState("");
     const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
 
     const termo = normalizar(busca.trim());
     const filtrados = usuarios.filter((u) =>
-        normalizar(`${u.nome} ${u.email} ${u.perfil}`).includes(termo)
+        normalizar(`${u.nome} ${u.email} ${u.tipo_usuario}`).includes(termo)
     );
+
+    useEffect(() => {
+        async function listarUsuarios() {
+            try {
+                const resposta = await apiFetch("/auth/list-users");
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.message ||
+                        resultado.error ||
+                        "Não foi possivel listar os usuários do sistema"
+                    );
+                };
+
+                setUsuarios(resultado);
+
+            } catch (error) {
+                console.error(`${error}`);
+            };
+        };
+
+        listarUsuarios()
+    }, []);
 
     function criarUsuario() {
         setModalCadastroAberto(true);
@@ -83,6 +118,8 @@ export default function Usuarios() {
                         <tr>
                             <th scope="col">Nome</th>
                             <th scope="col">E-mail</th>
+                            <th scope="col">Telefone</th>
+                            <th scope="col">Matrícula</th>
                             <th scope="col">Perfil</th>
                             <th scope="col">Status</th>
                             <th scope="col" className="usuarios-col-acoes">Ações</th>
@@ -94,7 +131,15 @@ export default function Usuarios() {
                             <tr key={usuario.id}>
                                 <td data-label="Nome" className="usuarios-nome">{usuario.nome}</td>
                                 <td data-label="E-mail">{usuario.email}</td>
-                                <td data-label="Perfil">{usuario.perfil}</td>
+                                <td data-label="Telefone">{formatarTelefone(usuario.telefone)}</td>
+                                <td data-label="Matrícula">{usuario.matricula === null 
+                                    ? "Usuário sem matrícula"
+                                    : usuario.matricula
+                                }</td>
+                                <td data-label="Perfil">{usuario.tipo_usuario === "admin" 
+                                    ? "Administrador"
+                                    : "Usuário"
+                                }</td>
                                 <td data-label="Status">
                                     <span className={usuario.ativo ? undefined : "usuarios-inativo"}>
                                         {usuario.ativo ? "Ativo" : "Inativo"}
