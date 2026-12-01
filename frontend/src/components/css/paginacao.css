@@ -1,0 +1,76 @@
+.paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    color: #33648f;
+    font-size: 13px;
+}
+
+.paginacao-resumo {
+    margin: 0;
+    padding: 0 8px;
+}
+
+.paginacao-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+.paginacao-por-pagina {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.paginacao-paginas {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.paginacao select,
+.paginacao button {
+    height: 32px;
+    border: 1px solid #c3d6e8;
+    border-radius: 7px;
+    background-color: #fff;
+    color: #1b3a57;
+    font: inherit;
+    cursor: pointer;
+}
+
+.paginacao select {
+    padding: 0 8px;
+}
+
+.paginacao button {
+    min-width: 32px;
+    padding: 0 8px;
+}
+
+.paginacao button:hover:not(:disabled) {
+    border-color: #26547c;
+}
+
+.paginacao select:focus-visible,
+.paginacao button:focus-visible {
+    outline: 2px solid #3b7ab3;
+    outline-offset: 2px;
+}
+
+.paginacao button.atual {
+    border-color: #26547c;
+    background-color: #26547c;
+    color: #fff;
+    font-weight: 600;
+}
+
+.paginacao button:disabled {
+    color: #b9c1c8;
+    cursor: default;
+}
