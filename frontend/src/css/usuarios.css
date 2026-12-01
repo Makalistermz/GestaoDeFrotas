@@ -164,6 +164,45 @@
     font-size: 13px;
 }
 
+.usuarios .usuarios-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.usuarios .usuarios-toolbar .usuarios-busca {
+    margin: 0;
+}
+
+.usuarios .usuarios-filtro {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #c3d6e8;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #1b3a57;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.usuarios .usuarios-toolbar .usuarios-filtro {
+    min-width: 170px;
+}
+
+.usuarios .usuarios-filtro:focus-visible {
+    outline: 2px solid #3b7ab3;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .usuarios .usuarios-toolbar .usuarios-busca,
+    .usuarios .usuarios-toolbar .usuarios-filtro {
+        width: 100%;
+    }
+}
+
 /* Celular: cada linha vira um bloco */
 @media (max-width: 720px) {
     .usuarios-card {
