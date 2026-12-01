@@ -1,4 +1,4 @@
-import { Controller, Post, HttpCode, Body, Get, UseGuards } from '@nestjs/common';
+import { Controller, Post, HttpCode, Body, Param, Get, UseGuards, Patch, ParseIntPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CadastrarUsuarioDto } from './dto/criarUsuario.dto';
 import { LoginDto } from './dto/login.dto';
@@ -6,6 +6,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 import type { JwtPayload } from './jwt-auth.guard';
 import { UsuarioAtual } from './decorators/usuario-atual.decorator';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { AlterarUsuarioDto } from './dto/alterarUsuario.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -49,5 +50,16 @@ export class AuthController {
         @UsuarioAtual() usuario: JwtPayload
     ) {
         return this.authService.listarUsuarios(usuario.sub);
+    }
+
+    @Patch(':usuarioId/modify-user')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(201)
+    alterarUsuario(
+        @Body() dados: AlterarUsuarioDto,
+        @Param("usuarioId", ParseIntPipe) usuarioAlterado: number,
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.alterarUsuario(dados, usuario.sub, usuarioAlterado);
     }
 }
