@@ -149,7 +149,8 @@ export default function ModalCadastroUsuario({
                 }),
             });
 
-            const resultado = await resposta.json()
+            const conteudoResposta = await resposta.text();
+            const resultado = conteudoResposta ? JSON.parse(conteudoResposta) : {};
 
             if (!resposta.ok) {
                 throw new Error(
@@ -285,8 +286,8 @@ export default function ModalCadastroUsuario({
 
                         <div className="modal-cadastro-campo">
                             <label className="display-block" htmlFor="novo-usuario-perfil">Perfil de acesso</label>
-                            <select id="novo-usuario-perfil" name="perfil" defaultValue="usuario">
-                                <option value="usuario">Usuário</option>
+                            <select id="novo-usuario-perfil" name="perfil" defaultValue="user">
+                                <option value="user">Usuário</option>
                                 <option value="admin">Administrador</option>
                             </select>
                         </div>
