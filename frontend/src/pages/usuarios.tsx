@@ -4,6 +4,16 @@ import ModalCadastroUsuario from "../components/modalCadastroUsuario";
 import Paginacao from "../components/paginacao";
 import { apiFetch } from "../service/api";
 
+const icone = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    viewBox: '0 0 24 24',
+    'aria-hidden': true,
+};
+
 type Perfil = "user" | "admin";
 type FiltroPerfil = "todos" | Perfil;
 type FiltroStatus = "todos" | "ativos" | "inativos";
@@ -44,6 +54,8 @@ export default function Usuarios() {
     const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>("todos");
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
+    const [modalEdicaoAberto, setModalEdicaoAberto] = useState(false);
+    const [usuarioSelecionado, setUsuarioSelecionado] = useState<Usuario | null>(null);
 
     const termo = normalizar(busca.trim());
     const filtrados = usuarios.filter((u) => {
@@ -90,8 +102,8 @@ export default function Usuarios() {
     }
 
     function editarUsuario(usuario: Usuario) {
-        // TODO: abrir a edição deste usuário
-        console.log("Editar", usuario.id);
+        setUsuarioSelecionado(usuario);
+        setModalEdicaoAberto(true);
     }
 
     function alternarStatus(id: number) {
@@ -99,6 +111,22 @@ export default function Usuarios() {
         setUsuarios((lista) =>
             lista.map((u) => (u.id === id ? { ...u, ativo: !u.ativo } : u))
         );
+    }
+
+    function salvarEdicao(evento: React.FormEvent<HTMLFormElement>) {
+        evento.preventDefault()
+        if (!usuarioSelecionado) return
+
+        const campos = new FormData(evento.currentTarget)
+
+        const dados = {
+            nome: String(campos.get('nome')).trim(),
+            email: String(campos.get('email')).trim(),
+            telefone: String(campos.get('telefone')).replace(/\D/g, ''),
+            matricula: String(campos.get('matricula')).trim() || null,
+            tipo_usuario: String(campos.get('tipo_usuario')),
+        }
+
     }
 
     return (
@@ -224,6 +252,116 @@ export default function Usuarios() {
                         )}
                     </tbody>
                 </table>
+
+                {modalEdicaoAberto && usuarioSelecionado && (
+                    <div
+                        className="editar-overlay"
+                        onMouseDown={(e) => {
+                            if (e.target === e.currentTarget) setModalEdicaoAberto(false)
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') setModalEdicaoAberto(false)
+                        }}
+                    >
+                        <div
+                            className="editar-painel"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="editar-titulo"
+                            tabIndex={-1}
+                        >
+                            <header className="editar-header">
+                                <div>
+                                    <strong id="editar-titulo">Editar usuário</strong>
+                                    <span>{usuarioSelecionado.nome}</span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setModalEdicaoAberto(false)}
+                                    aria-label="Fechar"
+                                >
+                                    <svg {...icone} width={20} height={20}>
+                                        <path d="M18 6 6 18M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </header>
+
+                            <form
+                                key={usuarioSelecionado.id}
+                                className="editar-form"
+                                onSubmit={salvarEdicao}
+                            >
+                                <div className="editar-conteudo">
+                                    <div className="editar-campo">
+                                        <label htmlFor="editar-nome">Nome completo</label>
+                                        <input
+                                            id="editar-nome"
+                                            name="nome"
+                                            type="text"
+                                            defaultValue={usuarioSelecionado.nome}
+                                            required
+                                            autoFocus
+                                        />
+                                    </div>
+
+                                    <div className="editar-campo">
+                                        <label htmlFor="editar-email">E-mail</label>
+                                        <input
+                                            id="editar-email"
+                                            name="email"
+                                            type="email"
+                                            defaultValue={usuarioSelecionado.email}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="editar-campos-linha">
+                                        <div className="editar-campo">
+                                            <label htmlFor="editar-telefone">Telefone</label>
+                                            <input
+                                                id="editar-telefone"
+                                                name="telefone"
+                                                type="tel"
+                                                defaultValue={formatarTelefone(usuarioSelecionado.telefone)}
+                                            />
+                                        </div>
+
+                                        <div className="editar-campo">
+                                            <label htmlFor="editar-matricula">Matrícula</label>
+                                            <input
+                                                id="editar-matricula"
+                                                name="matricula"
+                                                type="text"
+                                                placeholder="Sem matrícula"
+                                                defaultValue={usuarioSelecionado.matricula ?? ''}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="editar-campo">
+                                        <label htmlFor="editar-perfil">Perfil</label>
+                                        <select
+                                            id="editar-perfil"
+                                            name="tipo_usuario"
+                                            defaultValue={usuarioSelecionado.tipo_usuario}
+                                        >
+                                            <option value="user">Usuário</option>
+                                            <option value="admin">Administrador</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <footer className="editar-footer">
+                                    <button type="button" onClick={() => setModalEdicaoAberto(false)}>
+                                        Cancelar
+                                    </button>
+                                    <button type="submit">Salvar alterações</button>
+                                </footer>
+                            </form>
+                        </div>
+                    </div>
+                )}
 
                 <Paginacao
                     paginaAtual={paginaAtual}
