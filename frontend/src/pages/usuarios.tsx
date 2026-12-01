@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import "../css/usuarios.css";
 import ModalCadastroUsuario from "../components/modalCadastroUsuario";
+import Paginacao from "../components/paginacao";
 import { apiFetch } from "../service/api";
 
 type Perfil = "user" | "admin";
+type FiltroPerfil = "todos" | Perfil;
+type FiltroStatus = "todos" | "ativos" | "inativos";
 
 interface Usuario {
     id: number;
@@ -37,11 +40,25 @@ export default function Usuarios() {
     const [usuarios, setUsuarios] = useState<Usuario[]>([]);
     const [busca, setBusca] = useState("");
     const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
+    const [filtroPerfil, setFiltroPerfil] = useState<FiltroPerfil>("todos");
+    const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>("todos");
+    const [pagina, setPagina] = useState(1);
+    const [porPagina, setPorPagina] = useState(10);
 
     const termo = normalizar(busca.trim());
-    const filtrados = usuarios.filter((u) =>
-        normalizar(`${u.nome} ${u.email} ${u.tipo_usuario}`).includes(termo)
-    );
+    const filtrados = usuarios.filter((u) => {
+        const bateBusca = normalizar(`${u.nome} ${u.email} ${u.tipo_usuario}`).includes(termo);
+        const batePerfil = filtroPerfil === "todos" || u.tipo_usuario === filtroPerfil;
+        const bateStatus = filtroStatus === "todos" || u.ativo === (filtroStatus === "ativos");
+
+        return bateBusca && batePerfil && bateStatus;
+    });
+
+    const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
+    // Evita ficar numa página que deixou de existir
+    const paginaAtual = Math.min(pagina, totalPaginas);
+    const inicio = (paginaAtual - 1) * porPagina;
+    const paginados = filtrados.slice(inicio, inicio + porPagina);
 
     useEffect(() => {
         async function listarUsuarios() {
@@ -109,8 +126,39 @@ export default function Usuarios() {
                         placeholder="Buscar por nome, e-mail ou perfil"
                         aria-label="Buscar usuários"
                         value={busca}
-                        onChange={(e) => setBusca(e.target.value)}
+                        onChange={(e) => {
+                            setBusca(e.target.value);
+                            setPagina(1);
+                        }}
                     />
+
+                    <select
+                        className="usuarios-filtro"
+                        aria-label="Filtrar por perfil"
+                        value={filtroPerfil}
+                        onChange={(e) => {
+                            setFiltroPerfil(e.target.value as FiltroPerfil);
+                            setPagina(1);
+                        }}
+                    >
+                        <option value="todos">Perfil: Todos</option>
+                        <option value="admin">Administrador</option>
+                        <option value="user">Usuário</option>
+                    </select>
+
+                    <select
+                        className="usuarios-filtro"
+                        aria-label="Filtrar por status"
+                        value={filtroStatus}
+                        onChange={(e) => {
+                            setFiltroStatus(e.target.value as FiltroStatus);
+                            setPagina(1);
+                        }}
+                    >
+                        <option value="todos">Status: Todos</option>
+                        <option value="ativos">Ativos</option>
+                        <option value="inativos">Inativos</option>
+                    </select>
                 </div>
 
                 <table className="usuarios-tabela">
@@ -127,7 +175,7 @@ export default function Usuarios() {
                     </thead>
 
                     <tbody>
-                        {filtrados.map((usuario) => (
+                        {paginados.map((usuario) => (
                             <tr key={usuario.id}>
                                 <td data-label="Nome" className="usuarios-nome">{usuario.nome}</td>
                                 <td data-label="E-mail">{usuario.email}</td>
@@ -169,7 +217,7 @@ export default function Usuarios() {
 
                         {filtrados.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="usuarios-vazio">
+                                <td colSpan={7} className="usuarios-vazio">
                                     Nenhum usuário encontrado.
                                 </td>
                             </tr>
@@ -177,10 +225,19 @@ export default function Usuarios() {
                     </tbody>
                 </table>
 
-                <p className="usuarios-rodape" aria-live="polite">
-                    Mostrando {filtrados.length} de {usuarios.length}{" "}
-                    {usuarios.length === 1 ? "usuário" : "usuários"}
-                </p>
+                <Paginacao
+                    paginaAtual={paginaAtual}
+                    totalPaginas={totalPaginas}
+                    totalItens={filtrados.length}
+                    porPagina={porPagina}
+                    aoMudarPagina={setPagina}
+                    aoMudarPorPagina={(quantidade) => {
+                        setPorPagina(quantidade);
+                        setPagina(1);
+                    }}
+                    nomeSingular="usuário"
+                    nomePlural="usuários"
+                />
             </main>
 
             <ModalCadastroUsuario
