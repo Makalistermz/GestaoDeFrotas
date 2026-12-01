@@ -196,10 +196,261 @@
     outline-offset: 2px;
 }
 
+/* Fundo escurecido */
+.editar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    backdrop-filter: blur(3px);
+
+    display: flex;
+    justify-content: flex-end;
+
+    background: rgba(25, 54, 78, 0.52);
+
+    animation: aparecerOverlay 0.25s ease forwards;
+}
+
+/* Painel lateral */
+.editar-painel {
+    width: 440px;
+    max-width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #ffffff;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.08);
+
+    animation: entrarPainel 0.3s ease forwards;
+}
+
+/* Cabeçalho */
+.editar-header {
+    min-height: 94px;
+    padding: 22px 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid #dce5ed;
+}
+
+.editar-header div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.editar-header strong {
+    color: #203f5e;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.editar-header span {
+    color: #496b8c;
+    font-size: 13px;
+}
+
+.editar-header button {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    background: transparent;
+    color: #31577b;
+
+    cursor: pointer;
+    border-radius: 6px;
+
+    transition: background 0.2s;
+}
+
+.editar-header button:hover {
+    background: #edf3f8;
+}
+
+/* Conteúdo */
+.editar-conteudo {
+    flex: 1;
+    overflow-y: auto;
+
+    padding: 24px 28px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Grupos de campos */
+.editar-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.editar-campo label {
+    color: #244766;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Inputs e selects */
+.editar-campo input,
+.editar-campo select {
+    width: 100%;
+    height: 44px;
+
+    padding: 0 12px;
+
+    border: 1px solid #a9c6e2;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #263e55;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.editar-campo input:focus,
+.editar-campo select:focus {
+    border-color: #326b9d;
+    box-shadow: 0 0 0 3px rgba(50, 107, 157, 0.12);
+}
+
+/* Campos lado a lado */
+.editar-campos-linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+/* Rodapé */
+.editar-footer {
+    min-height: 77px;
+    padding: 16px 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    background: #f4f8fb;
+    border-top: 1px solid #dce5ed;
+}
+
+/* Botões */
+.editar-footer button {
+    height: 44px;
+    padding: 0 20px;
+
+    border-radius: 9px;
+    border: 1px solid #a9c6e2;
+
+    background: #ffffff;
+    color: #244766;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.editar-footer button:hover {
+    background: #eaf1f7;
+}
+
+.editar-footer button:last-child {
+    border-color: #28577f;
+    background: #28577f;
+    color: #ffffff;
+}
+
+.editar-footer button:last-child:hover {
+    background: #1e4669;
+}
+
+.editar-painel * {
+    box-sizing: border-box;
+}
+
+.editar-painel:focus {
+    outline: none;
+}
+
+.editar-form {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.editar-header button:focus-visible,
+.editar-footer button:focus-visible {
+    outline: 3px solid #7faad0;
+    outline-offset: 2px;
+}
+
+@keyframes aparecerOverlay {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes entrarPainel {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
 @media (max-width: 600px) {
     .usuarios .usuarios-toolbar .usuarios-busca,
     .usuarios .usuarios-toolbar .usuarios-filtro {
         width: 100%;
+    }
+
+    .editar-painel {
+        width: 100%;
+    }
+
+    .editar-header,
+    .editar-conteudo {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .editar-footer {
+        padding: 14px 20px;
+    }
+
+    .editar-footer button {
+        flex: 1;
+        padding: 0 10px;
     }
 }
 
