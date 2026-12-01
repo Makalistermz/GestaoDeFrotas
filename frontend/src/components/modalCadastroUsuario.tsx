@@ -140,8 +140,8 @@ export default function ModalCadastroUsuario({
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     nome: dados.nome.trim(),
-                    cpf: dados.cpf,
-                    telefone: dados.telefone,
+                    cpf: dados.cpf.replace(/\D/g, ''),
+                    telefone: dados.telefone.replace(/\D/g, ''),
                     email: dados.email.trim(),
                     matricula: dados.matricula ? Number(dados.matricula) : undefined,
                     senha: dados.senha,
