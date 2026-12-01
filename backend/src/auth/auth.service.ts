@@ -130,6 +130,7 @@ export class AuthService {
                 matricula: dados.matricula,
                 email: emailMinusculo,
                 senha: senhaHash,
+                tipo_usuario: dados.tipo_usuario,
             },
         });
 

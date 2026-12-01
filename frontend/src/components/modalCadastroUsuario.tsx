@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState, type ChangeEvent, type FocusEvent, type SubmitEvent } from 'react';
 import './css/modalCadastroUsuario.css';
 import ModalFeedback from './modalFeedback';
 import { apiFetch } from '../service/api';
@@ -18,34 +18,134 @@ const icone = {
     'aria-hidden': true,
 };
 
+type CampoFormulario = 'nome' | 'email' | 'cpf' | 'matricula' | 'telefone' | 'senha';
+
+type DadosFormulario = Record<CampoFormulario, string>;
+
+const dadosIniciais: DadosFormulario = {
+    nome: '',
+    email: '',
+    cpf: '',
+    matricula: '',
+    telefone: '',
+    senha: '',
+};
+
+const mascararCpf = (valor: string) => {
+    const numeros = valor.replace(/\D/g, '').slice(0, 11);
+    return numeros
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+};
+
+const mascararTelefone = (valor: string) => {
+    const numeros = valor.replace(/\D/g, '').slice(0, 11);
+
+    if (numeros.length <= 10) {
+        return numeros
+            .replace(/^(\d{2})(\d)/, '($1) $2')
+            .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    return numeros
+        .replace(/^(\d{2})(\d)/, '($1) $2')
+        .replace(/(\d{5})(\d)/, '$1-$2');
+};
+
+const validarCampo = (campo: CampoFormulario, valor: string) => {
+    const valorLimpo = valor.trim();
+
+    switch (campo) {
+        case 'nome':
+            return valorLimpo.length >= 3 ? '' : 'Informe o nome completo do usuário.';
+        case 'email':
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valorLimpo) ? '' : 'Informe um e-mail válido.';
+        case 'cpf':
+            return valorLimpo ? '' : 'Informe o CPF do usuário.';
+        case 'matricula':
+            return !valor || /^\d{1,20}$/.test(valor) ? '' : 'A matrícula deve conter até 20 números.';
+        case 'telefone': {
+            const quantidadeNumeros = valor.replace(/\D/g, '').length;
+            return quantidadeNumeros === 10 || quantidadeNumeros === 11
+                ? ''
+                : 'Informe um telefone com DDD válido.';
+        }
+        case 'senha':
+            return valor.length >= 8 ? '' : 'A senha deve ter ao menos 8 caracteres.';
+    }
+};
+
 export default function ModalCadastroUsuario({
     aberto = true,
     aoFechar = () => undefined,
 }: ModalCadastroUsuarioProps) {
+    const [dados, setDados] = useState<DadosFormulario>(dadosIniciais);
+    const [erros, setErros] = useState<Partial<Record<CampoFormulario, string>>>({});
     const [feedBack, setFeedback] = useState({
         aberto: false,
         tipo: "erro" as "erro" | "sucesso",
         mensagem: ""
     });
+
+    function atualizarCampo(campo: CampoFormulario, valor: string) {
+        const valorFormatado = campo === 'cpf'
+            ? mascararCpf(valor)
+            : campo === 'telefone'
+                ? mascararTelefone(valor)
+                : campo === 'matricula'
+                    ? valor.replace(/\D/g, '').slice(0, 20)
+                    : valor;
+
+        setDados((estadoAtual) => ({ ...estadoAtual, [campo]: valorFormatado }));
+
+        if (erros[campo]) {
+            setErros((estadoAtual) => ({
+                ...estadoAtual,
+                [campo]: validarCampo(campo, valorFormatado),
+            }));
+        }
+    }
+
+    function aoAlterarCampo(evento: ChangeEvent<HTMLInputElement>) {
+        atualizarCampo(evento.target.name as CampoFormulario, evento.target.value);
+    }
+
+    function aoSairDoCampo(evento: FocusEvent<HTMLInputElement>) {
+        const campo = evento.target.name as CampoFormulario;
+        setErros((estadoAtual) => ({
+            ...estadoAtual,
+            [campo]: validarCampo(campo, dados[campo]),
+        }));
+    }
     
     async function enviarFormulario(evento: SubmitEvent<HTMLFormElement>) {
         evento.preventDefault();
 
-        const formulario = evento.currentTarget
+        const perfil = new FormData(evento.currentTarget).get('perfil');
 
-        const dadosFormulario = new FormData(formulario);
+        const novosErros = Object.fromEntries(
+            (Object.keys(dados) as CampoFormulario[])
+                .map((campo) => [campo, validarCampo(campo, dados[campo])])
+                .filter(([, erro]) => erro)
+        ) as Partial<Record<CampoFormulario, string>>;
+
+        setErros(novosErros);
+
+        if (Object.keys(novosErros).length > 0) return;
 
         try {
             const resposta = await apiFetch("/auth/sing-up", {
                 method: "POST",
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    nome: dadosFormulario.get("nome"),
-                    cpf: dadosFormulario.get("cpf"),
-                    telefone: dadosFormulario.get("telefone"),
-                    email: dadosFormulario.get("email"),
-                    matricula: dadosFormulario.get("matricula"),
-                    senha: dadosFormulario.get("senha"),
+                    nome: dados.nome.trim(),
+                    cpf: dados.cpf,
+                    telefone: dados.telefone,
+                    email: dados.email.trim(),
+                    matricula: dados.matricula ? Number(dados.matricula) : undefined,
+                    senha: dados.senha,
+                    tipo_usuario: perfil,
                 }),
             });
 
@@ -59,7 +159,8 @@ export default function ModalCadastroUsuario({
                 );
             }
 
-            formulario.reset();
+            setDados(dadosIniciais);
+            setErros({});
             setFeedback({
                 aberto: true,
                 tipo: "sucesso",
@@ -107,7 +208,7 @@ export default function ModalCadastroUsuario({
                     </button>
                 </header>
 
-                <form className="modal-cadastro-form display-grid" onSubmit={enviarFormulario}>
+                <form className="modal-cadastro-form display-grid" onSubmit={enviarFormulario} noValidate>
                     <div className="modal-cadastro-campo">
                         <label className="display-block" htmlFor="novo-usuario-nome">Nome completo</label>
                         <div className="modal-cadastro-input position-relative">
@@ -117,8 +218,9 @@ export default function ModalCadastroUsuario({
                                     <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
                                 </svg>
                             </span>
-                            <input id="novo-usuario-nome" name="nome" type="text" placeholder="Nome do usuário" required />
+                            <input id="novo-usuario-nome" name="nome" type="text" placeholder="Nome do usuário" value={dados.nome} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.nome)} aria-describedby={erros.nome ? 'erro-nome' : undefined} required />
                         </div>
+                        {erros.nome && <p id="erro-nome" className="modal-cadastro-erro">{erros.nome}</p>}
                     </div>
 
                     <div className="modal-cadastro-campo">
@@ -130,8 +232,9 @@ export default function ModalCadastroUsuario({
                                     <path d="m3 7 9 6 9-6" />
                                 </svg>
                             </span>
-                            <input id="novo-usuario-email" name="email" type="email" placeholder="nome@prefeitura.gov.br" required />
+                            <input id="novo-usuario-email" name="email" type="email" placeholder="nome@prefeitura.gov.br" value={dados.email} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.email)} aria-describedby={erros.email ? 'erro-email' : undefined} required />
                         </div>
+                        {erros.email && <p id="erro-email" className="modal-cadastro-erro">{erros.email}</p>}
                     </div>
 
                     <div className="modal-cadastro-campos-duplos display-grid">
@@ -146,8 +249,9 @@ export default function ModalCadastroUsuario({
                                         <path d="M6.8 18a2.5 2.5 0 0 1 4.4 0M14 13h3M14 17h3" />
                                     </svg>
                                 </span>
-                                <input id="novo-usuario-cpf" name="cpf" type="number" placeholder="000.000.000-00" maxLength={11} />
+                                <input id="novo-usuario-cpf" name="cpf" type="text" inputMode="numeric" placeholder="000.000.000-00" value={dados.cpf} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.cpf)} aria-describedby={erros.cpf ? 'erro-cpf' : undefined} required />
                             </div>
+                            {erros.cpf && <p id="erro-cpf" className="modal-cadastro-erro">{erros.cpf}</p>}
                         </div>
 
                         <div className="modal-cadastro-campo">
@@ -159,8 +263,9 @@ export default function ModalCadastroUsuario({
                                         <path d="M8 2v4M16 2v4M5 8h14M7 12h10M7 16h6" />
                                     </svg>
                                 </span>
-                                <input id="novo-usuario-matrícula" name="matrícula" type="number" placeholder="Matrícula do usuário" />
+                                <input id="novo-usuario-matrícula" name="matricula" type="text" inputMode="numeric" placeholder="Matrícula do usuário" value={dados.matricula} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.matricula)} aria-describedby={erros.matricula ? 'erro-matricula' : undefined} />
                             </div>
+                            {erros.matricula && <p id="erro-matricula" className="modal-cadastro-erro">{erros.matricula}</p>}
                         </div>
                     </div>
 
@@ -173,8 +278,9 @@ export default function ModalCadastroUsuario({
                                         <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1Z" />
                                     </svg>
                                 </span>
-                                <input id="novo-usuario-telefone" name="telefone" type="tel" placeholder="(00) 00000-0000" />
+                                <input id="novo-usuario-telefone" name="telefone" type="tel" inputMode="numeric" placeholder="(00) 00000-0000" value={dados.telefone} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.telefone)} aria-describedby={erros.telefone ? 'erro-telefone' : undefined} required />
                             </div>
+                            {erros.telefone && <p id="erro-telefone" className="modal-cadastro-erro">{erros.telefone}</p>}
                         </div>
 
                         <div className="modal-cadastro-campo">
@@ -195,8 +301,9 @@ export default function ModalCadastroUsuario({
                                     <path d="M8 10V7a4 4 0 0 1 8 0v3" />
                                 </svg>
                             </span>
-                            <input id="novo-usuario-senha" name="senha" type="password" placeholder="Mínimo de 8 caracteres" minLength={8} required />
+                            <input id="novo-usuario-senha" name="senha" type="password" placeholder="Mínimo de 8 caracteres" value={dados.senha} onChange={aoAlterarCampo} onBlur={aoSairDoCampo} aria-invalid={Boolean(erros.senha)} aria-describedby={erros.senha ? 'erro-senha' : undefined} minLength={8} required />
                         </div>
+                        {erros.senha && <p id="erro-senha" className="modal-cadastro-erro">{erros.senha}</p>}
                     </div>
 
                     <p className="modal-cadastro-aviso">
