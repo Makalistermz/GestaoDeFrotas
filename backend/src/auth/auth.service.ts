@@ -9,6 +9,7 @@ import {
     UnauthorizedException,
     BadRequestException,
     NotFoundException,
+    ForbiddenException,
 } from '@nestjs/common';
 import { CadastrarUsuarioDto } from './dto/criarUsuario.dto';
 
@@ -54,7 +55,7 @@ export class AuthService {
         };
     }
 
-    async cadastrarUsuario(dados: CadastrarUsuarioDto) {
+    async cadastrarUsuario(dados: CadastrarUsuarioDto, usuarioLogado: number) {
         const senhaHash = await bcrypt.hash(
             dados.senha,
             12
@@ -91,6 +92,12 @@ export class AuthService {
             },
         });
 
+        const usuario = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioLogado,
+            },
+        });
+
         const matriculaExistente = dados.matricula 
          ? await this.prisma.pessoas.findFirst({
             where: {
@@ -111,6 +118,10 @@ export class AuthService {
             throw new BadRequestException("Já existe uma pessoa cadastrada com essa matricula");
         };
 
+        if (usuario?.tipo_usuario !== "admin") {
+            throw new ForbiddenException("Você não tem permissão para criar usuário!");
+        }
+
         await this.prisma.pessoas.create({
             data: {
                 nome: nome,
@@ -119,7 +130,8 @@ export class AuthService {
                 matricula: dados.matricula,
                 email: emailMinusculo,
                 senha: senhaHash,
-            }
+                tipo_usuario: dados.tipo_usuario,
+            },
         });
 
         try {
@@ -127,7 +139,6 @@ export class AuthService {
         } catch (error) {
             console.error('Falha ao enviar e-mail de cadastro', error);
         }
-
     };
 
     async listarPerfil(usuarioLogado: number) {
@@ -151,4 +162,39 @@ export class AuthService {
 
         return usuario;
     };
+
+    async listarUsuarios(usuarioLogado: number) {
+        const usuarioAtual = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioLogado,
+            },
+            select: { 
+                tipo_usuario: true, 
+                ativo: true 
+            },
+        });
+
+        if (!usuarioAtual || !usuarioAtual.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        }
+
+        if (usuarioAtual?.tipo_usuario !== "admin") {
+            throw new ForbiddenException("Você não tem permissão de ver os usuários do sistema.");
+        };
+
+        return await this.prisma.pessoas.findMany({
+            select: {
+                id: true,
+                nome: true,
+                email: true,
+                telefone: true,
+                matricula: true,
+                tipo_usuario: true,
+                ativo: true,
+            },
+            orderBy: {
+                nome: 'asc',
+            },
+        });
+    }
 }

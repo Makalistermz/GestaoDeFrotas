@@ -1,5 +1,6 @@
 import { 
     IsEmail,
+    IsIn,
     IsInt,
     IsNotEmpty,
     IsOptional,
@@ -32,4 +33,7 @@ export class CadastrarUsuarioDto {
     @IsString()
     @MinLength(8)
     senha!: string;
+
+    @IsIn(["user", "admin"])
+    tipo_usuario!: "user" | "admin";
 }

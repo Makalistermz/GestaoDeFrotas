@@ -21,12 +21,15 @@ export class AuthController {
     }
 
     @Post('sing-up')
+    @UseGuards(JwtAuthGuard)
     @HttpCode(201)
     cadastrarUsuario(
-        @Body() dados: CadastrarUsuarioDto
+        @Body() dados: CadastrarUsuarioDto,
+        @UsuarioAtual() usuario: JwtPayload
     ) {
         return this.authService.cadastrarUsuario(
-            dados
+            dados,
+            usuario.sub
         );
     };
 
@@ -37,5 +40,14 @@ export class AuthController {
         @UsuarioAtual() usuario: JwtPayload
     ) {
         return this.authService.listarPerfil(usuario.sub);
+    }
+
+    @Get('list-users')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(200)
+    listarUsuarios(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.listarUsuarios(usuario.sub);
     }
 }
