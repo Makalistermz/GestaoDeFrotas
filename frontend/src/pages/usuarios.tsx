@@ -123,7 +123,7 @@ export default function Usuarios() {
                     <input
                         type="search"
                         className="usuarios-busca"
-                        placeholder="Buscar por nome, e-mail ou perfil"
+                        placeholder="Buscar por nome ou e-mail"
                         aria-label="Buscar usuários"
                         value={busca}
                         onChange={(e) => {
