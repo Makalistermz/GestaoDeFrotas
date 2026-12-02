@@ -62,6 +62,9 @@ const icones = {
     alerta: <path d="M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01" />,
     setaCima: <path d="M12 19V5M5 12l7-7 7 7" />,
     setaBaixo: <path d="M12 5v14M19 12l-7 7-7-7" />,
+    chave: (
+        <path d="M7.5 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM11 12h9m-3 0v3m3-3v3" />
+    ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof icones;
