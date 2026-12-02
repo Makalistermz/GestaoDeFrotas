@@ -40,12 +40,14 @@ const grupos: GrupoMenu[] = [
             { rotulo: 'Motoristas', para: '/motoristas', icone: 'motorista' },
         ],
     },
+];
+
+const gruposParaAdmin: GrupoMenu[] = [
     {
-        titulo: 'Administração',
+        titulo: "Administração",
         itens: [
             { rotulo: 'Usuários', para: '/usuarios', icone: 'usuarios' },
             { rotulo: 'Log de acesso', para: '/acessos', icone: 'chave' },
-            { rotulo: 'Configurações', para: '/configuracoes', icone: 'ajustes' },
         ],
     },
 ];
@@ -120,6 +122,10 @@ export default function MenuLateral() {
         };
     }, [navegar]);
 
+    const gruposVisiveis = usuarioLogado?.tipo_usuario === "admin"
+        ? [...grupos, ...gruposParaAdmin]
+        : grupos;
+
     return (
         <div className="adm display-grid">
             <aside
@@ -146,7 +152,7 @@ export default function MenuLateral() {
                 </div>
 
                 <nav className="adm-nav">
-                    {grupos.map((grupo) => (
+                    {gruposVisiveis.map((grupo) => (
                         <div className="adm-grupo" key={grupo.titulo}>
                             <p className="adm-grupo-titulo">{grupo.titulo}</p>
 
