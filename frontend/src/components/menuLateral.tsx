@@ -44,7 +44,7 @@ const grupos: GrupoMenu[] = [
         titulo: 'Administração',
         itens: [
             { rotulo: 'Usuários', para: '/usuarios', icone: 'usuarios' },
-            { rotulo: 'Relatórios', para: '/relatorios', icone: 'relatorio' },
+            { rotulo: 'Log de acesso', para: '/acessos', icone: 'chave' },
             { rotulo: 'Configurações', para: '/configuracoes', icone: 'ajustes' },
         ],
     },
