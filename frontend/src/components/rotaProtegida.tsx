@@ -1,23 +1,38 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
 import { apiFetch } from "../service/api";
+import { AuthContext, type UsuarioLogado } from "../context/authContext";
 
 function RotaProtegida() {
-    const [autenticado, setAutenticado] = useState<boolean | null>(null);
+    const [usuario, setUsuario] = useState<UsuarioLogado | null>(null);
+    const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
         if (!localStorage.getItem("access_token")) {
-            setAutenticado(false);
+            setCarregando(false);
             return;
         }
 
         apiFetch("/auth/profile")
-            .then((r) => setAutenticado(r.ok))
-            .catch(() => setAutenticado(false));
+            .then(async (r) => {
+                if (!r.ok) throw new Error();
+                setUsuario(await r.json());
+            })
+            .catch(() => {
+                localStorage.removeItem("access_token");
+                setUsuario(null);
+            })
+            .finally(() => setCarregando(false));
     }, []);
 
-    if (autenticado === null) return null;
-    return autenticado ? <Outlet /> : <Navigate to="/" replace />;
+    if (carregando) return null;
+    if (!usuario) return <Navigate to="/" replace />;
+
+    return (
+        <AuthContext.Provider value={usuario}>
+            <Outlet />
+        </AuthContext.Provider>
+    );
 }
 
 export default RotaProtegida;

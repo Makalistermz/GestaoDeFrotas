@@ -7,6 +7,8 @@ import type { JwtPayload } from './jwt-auth.guard';
 import { UsuarioAtual } from './decorators/usuario-atual.decorator';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AlterarUsuarioDto } from './dto/alterarUsuario.dto';
+import { RolesGuard } from './roles/roles.guard';
+import { Roles } from './decorators/roles.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -44,7 +46,8 @@ export class AuthController {
     }
 
     @Get('list-users')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
     @HttpCode(200)
     listarUsuarios(
         @UsuarioAtual() usuario: JwtPayload
@@ -53,7 +56,8 @@ export class AuthController {
     }
 
     @Patch(':usuarioId/modify-user')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
     alterarUsuario(
         @Body() dados: AlterarUsuarioDto,
         @Param("usuarioId", ParseIntPipe) usuarioAlterado: number,
@@ -63,7 +67,8 @@ export class AuthController {
     }
 
     @Patch(':usuarioId/modify-user-status')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
     alterarStatusUsuario(
         @Param("usuarioId", ParseIntPipe) usuarioAlterado: number,
         @UsuarioAtual() usuario: JwtPayload
