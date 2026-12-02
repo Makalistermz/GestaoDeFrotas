@@ -3,6 +3,8 @@ import "../css/usuarios.css";
 import ModalCadastroUsuario from "../components/modalCadastroUsuario";
 import Paginacao from "../components/paginacao";
 import { apiFetch } from "../service/api";
+import type { SubmitEvent } from "react";
+import ModalFeedback from "../components/modalFeedback";
 
 const icone = {
     fill: 'none',
@@ -56,6 +58,11 @@ export default function Usuarios() {
     const [porPagina, setPorPagina] = useState(10);
     const [modalEdicaoAberto, setModalEdicaoAberto] = useState(false);
     const [usuarioSelecionado, setUsuarioSelecionado] = useState<Usuario | null>(null);
+    const [feedBack, setFeedback] = useState({
+        aberto: false,
+        tipo: "erro" as "erro" | "sucesso",
+        mensagem: ""
+    });
 
     const termo = normalizar(busca.trim());
     const filtrados = usuarios.filter((u) => {
@@ -113,7 +120,7 @@ export default function Usuarios() {
         );
     }
 
-    function salvarEdicao(evento: React.FormEvent<HTMLFormElement>) {
+    async function salvarEdicao(evento: SubmitEvent<HTMLFormElement>) {
         evento.preventDefault()
         if (!usuarioSelecionado) return
 
@@ -127,6 +134,36 @@ export default function Usuarios() {
             tipo_usuario: String(campos.get('tipo_usuario')),
         }
 
+        try {
+            const resposta = await apiFetch(`/auth/${usuarioSelecionado.id}/modify-user`, {
+                method: "PATCH",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados),
+            });
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.message ||
+                    resultado.error ||
+                    "Não foi possivel editar o usuário"
+                );
+            }
+
+            setFeedback({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Usuário alterado com sucesso"
+            });
+            
+        } catch (error) {
+            setFeedback({
+                aberto: true,
+                tipo: "erro",
+                mensagem: `${error}`
+            });
+        }
     }
 
     return (
@@ -381,6 +418,18 @@ export default function Usuarios() {
             <ModalCadastroUsuario
                 aberto={modalCadastroAberto}
                 aoFechar={() => setModalCadastroAberto(false)}
+            />
+
+            <ModalFeedback
+                aberto={feedBack.aberto}
+                tipo={feedBack.tipo}
+                mensagem={feedBack.mensagem}
+                aoFechar={() => {
+                    setFeedback((estadoAtual) => ({
+                        ...estadoAtual,
+                        aberto: false
+                    }));
+                }}
             />
 
         </div>
