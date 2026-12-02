@@ -8,6 +8,7 @@ import Home from './pages/home'
 import MenuLateral from './components/menuLateral'
 import Usuarios from './pages/usuarios'
 import RotaAdmin from './components/rotaAdmin'
+import LogAcesso from './pages/logAcesso'
 
 function App() {
   return(
@@ -23,6 +24,7 @@ function App() {
 
               <Route element={<RotaAdmin />}>
                 <Route path='/usuarios' element={<Usuarios />} />
+                <Route path='/acessos' element={<LogAcesso />} />
               </Route>
           </Route>
         </Route>
