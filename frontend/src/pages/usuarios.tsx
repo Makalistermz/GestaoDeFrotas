@@ -113,11 +113,40 @@ export default function Usuarios() {
         setModalEdicaoAberto(true);
     }
 
-    function alternarStatus(id: number) {
-        // TODO: salvar a alteração na API
-        setUsuarios((lista) =>
-            lista.map((u) => (u.id === id ? { ...u, ativo: !u.ativo } : u))
-        );
+    async function alternarStatus(usuario: Usuario) {
+        try {
+            const resposta = await apiFetch(`/auth/${usuario.id}/modify-user-status`, {
+                method: "PATCH",
+            });
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.message ||
+                    resultado.error ||
+                    "Não foi possível alterar o status do usuário"
+                );
+            }
+
+            setUsuarios((lista) =>
+                lista.map((u) =>
+                    u.id === usuario.id ? { ...u, ativo: resultado.ativo } : u
+                )
+            );
+
+            setFeedback({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: `Usuário ${resultado.ativo ? "ativado" : "desativado"} com sucesso`,
+            });
+        } catch (error) {
+            setFeedback({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error ? error.message : "Erro inesperado",
+            });
+        }
     }
 
     async function salvarEdicao(evento: SubmitEvent<HTMLFormElement>) {
@@ -156,12 +185,12 @@ export default function Usuarios() {
                 tipo: "sucesso",
                 mensagem: "Usuário alterado com sucesso"
             });
-            
+
         } catch (error) {
             setFeedback({
                 aberto: true,
                 tipo: "erro",
-                mensagem: `${error}`
+                mensagem: error instanceof Error ? error.message : "Erro inesperado",
             });
         }
     }
@@ -270,7 +299,7 @@ export default function Usuarios() {
                                         <button
                                             type="button"
                                             className={usuario.ativo ? "perigo" : ""}
-                                            onClick={() => alternarStatus(usuario.id)}
+                                            onClick={() => alternarStatus(usuario)}
                                             aria-label={`${usuario.ativo ? "Desativar" : "Ativar"} ${usuario.nome}`}
                                         >
                                             {usuario.ativo ? "Desativar" : "Ativar"}
