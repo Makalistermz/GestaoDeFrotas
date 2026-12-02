@@ -263,4 +263,53 @@ export class AuthService {
             },
         });
     }
+
+    async alterarStatusUsuario(usuarioAlterado: number, usuarioAtual: number) {
+        const usuarioLogado = await this.prisma.pessoas.findUnique({
+            where: {
+                id: usuarioAtual,
+            },
+            select: {
+                tipo_usuario: true,
+                ativo: true,
+            },
+        });
+
+        const usuario = await this.prisma.pessoas.findUnique({
+            where: {
+                id: usuarioAlterado,
+            },
+            select: {
+                id: true,
+                ativo: true,
+            },
+        });
+
+        if (!usuarioLogado || !usuarioLogado.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        };
+
+        if (usuarioLogado?.tipo_usuario !== "admin") {
+            throw new ForbiddenException(
+                "Você não tem permissão para alterar o status do usuário"
+            );
+        };
+
+        if (!usuario) {
+            throw new NotFoundException("Usuário não encontrado");
+        };
+
+        return await this.prisma.pessoas.update({
+            where: {
+                id: usuarioAlterado,
+            },
+            data: {
+                ativo: !usuario.ativo
+            },
+            select: {
+                id: true,
+                ativo: true,
+            },
+        });
+    }
 }
