@@ -10,8 +10,10 @@ import {
     BadRequestException,
     NotFoundException,
     ForbiddenException,
+    ConflictException,
 } from '@nestjs/common';
 import { CadastrarUsuarioDto } from './dto/criarUsuario.dto';
+import { AlterarUsuarioDto } from './dto/alterarUsuario.dto';
 
 // Interface para tipar o usuário recebido (ajuste conforme sua entidade/model)
 export interface UsuarioAutenticado {
@@ -194,6 +196,70 @@ export class AuthService {
             },
             orderBy: {
                 nome: 'asc',
+            },
+        });
+    }
+
+    async alterarUsuario(dados: AlterarUsuarioDto, usuarioAtual: number, usuarioAlterado: number) {
+        const usuarioLogado = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioAtual,
+            },
+            select: {
+                tipo_usuario: true,
+                ativo: true
+            }
+        });
+
+        const usuario = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioAlterado,
+            },
+            select: {
+                ativo: true,
+            }
+        });
+
+        if (!usuarioLogado || !usuarioLogado.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        }
+
+        if (usuarioLogado?.tipo_usuario !== "admin") {
+            throw new ForbiddenException("Você não tem permissão para alterar o usuário");
+        };
+
+        if (!usuario) {
+            throw new NotFoundException("Usuário não encontrado")
+        }
+
+        if (!usuario.ativo) {
+            throw new ConflictException("Reative o usuário antes de alterar seus dados")
+        }
+
+        const usuarioComMesmoEmail = await this.prisma.pessoas.findFirst({
+            where: {
+                email: dados.email,
+                id: { not: usuarioAlterado } //Ignora o próprio usuário que está sendo editado
+            },
+            select: {
+                id: true,
+            },
+        });
+
+        if (usuarioComMesmoEmail) {
+            throw new ConflictException("Já existe outro usuário com este e-mail.");
+        }
+
+        return await this.prisma.pessoas.update({
+            where: {
+                id: usuarioAlterado
+            },
+            data: {
+                nome: dados.nome,
+                email: dados.email,
+                telefone: dados.telefone,
+                matricula: dados.matricula,
+                tipo_usuario: dados.tipo_usuario
             },
         });
     }
