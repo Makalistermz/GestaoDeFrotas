@@ -54,12 +54,20 @@ export class AuthController {
 
     @Patch(':usuarioId/modify-user')
     @UseGuards(JwtAuthGuard)
-    @HttpCode(201)
     alterarUsuario(
         @Body() dados: AlterarUsuarioDto,
         @Param("usuarioId", ParseIntPipe) usuarioAlterado: number,
         @UsuarioAtual() usuario: JwtPayload
     ) {
         return this.authService.alterarUsuario(dados, usuario.sub, usuarioAlterado);
+    }
+
+    @Patch(':usuarioId/modify-user-status')
+    @UseGuards(JwtAuthGuard)
+    alterarStatusUsuario(
+        @Param("usuarioId", ParseIntPipe) usuarioAlterado: number,
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.alterarStatusUsuario(usuarioAlterado, usuario.sub)
     }
 }
