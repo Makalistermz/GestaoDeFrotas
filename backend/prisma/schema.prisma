@@ -19,9 +19,31 @@ model pessoas {
   token_recuperacao           String?              @db.VarChar(64)
   token_recuperacao_expira_em DateTime?
   ativo                       Boolean              @default(true)
+  log_acesso                  log_acesso[]
+}
+
+model log_acesso {
+  id         Int               @id @default(autoincrement())
+  usuario_id Int
+  dataHora   DateTime          @default(now()) @db.DateTime(0)
+  acao       log_acesso_acao
+  status     log_acesso_status
+  pessoas    pessoas           @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_acesso_usuario")
+
+  @@index([usuario_id], map: "fk_acesso_usuario")
 }
 
 enum pessoas_tipo_usuario {
   user
   admin
+}
+
+enum log_acesso_acao {
+  login
+  logout
+}
+
+enum log_acesso_status {
+  sucesso
+  falha
 }
