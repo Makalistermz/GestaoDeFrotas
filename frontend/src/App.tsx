@@ -9,6 +9,7 @@ import MenuLateral from './components/menuLateral'
 import Usuarios from './pages/usuarios'
 import RotaAdmin from './components/rotaAdmin'
 import LogAcesso from './pages/logAcesso'
+import Veiculos from './pages/veiculos'
 
 function App() {
   return(
@@ -21,6 +22,8 @@ function App() {
         <Route element={<RotaProtegida />}>
           <Route element={<MenuLateral />}>
             <Route path='/home' element={<Home />} />
+            
+            <Route path='/veiculos' element={<Veiculos />} />
 
               <Route element={<RotaAdmin />}>
                 <Route path='/usuarios' element={<Usuarios />} />
