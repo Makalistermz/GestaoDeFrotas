@@ -1,4 +1,5 @@
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
+import { Type } from "class-transformer";
+import { IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class AlterarUsuarioDto {
     @IsString()
@@ -14,9 +15,9 @@ export class AlterarUsuarioDto {
     @MaxLength(11)
     telefone!: string
 
-    @IsInt()
     @IsOptional()
-    @MaxLength(20)
+    @Type(() => Number)
+    @IsInt()
     matricula?: number
 
     @IsIn(["user", "admin"])
