@@ -347,6 +347,8 @@ export class AuthService {
                 id: usuarioAlterado,
             },
             data: {
+                matricula: null,
+                tipo_usuario: "user",
                 ativo: !usuario.ativo
             },
             select: {
