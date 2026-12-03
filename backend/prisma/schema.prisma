@@ -23,15 +23,16 @@ model pessoas {
 }
 
 model log_acesso {
-  id         Int               @id @default(autoincrement())
-  usuario_id Int
-  dataHora   DateTime          @default(now()) @db.DateTime(0)
-  acao       log_acesso_acao
-  status     log_acesso_status
-  ip         String?           @db.VarChar(20)
-  navegador  String?           @db.VarChar(20)
-  sistema    String?           @db.VarChar(15)
-  pessoas    pessoas           @relation(fields: [usuario_id], references: [id], onUpdate: Restrict, map: "fk_acesso_usuario")
+  id              Int               @id @default(autoincrement())
+  usuario_id      Int?
+  email_matricula String?           @db.VarChar(120)
+  dataHora        DateTime          @default(now()) @db.DateTime(0)
+  acao            log_acesso_acao
+  status          log_acesso_status
+  ip              String?           @db.VarChar(20)
+  navegador       String?           @db.VarChar(20)
+  sistema         String?           @db.VarChar(15)
+  pessoas         pessoas?          @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_acesso_usuario")
 
   @@index([usuario_id], map: "fk_acesso_usuario")
 }
