@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { AlterarSenhaDto } from './dto/alterarSenha.dto';
 import { compare, hash } from 'bcrypt';
+import { UAParser } from 'ua-parser-js';
 
 @Injectable()
 export class AlterarSenhaService {
@@ -13,7 +14,7 @@ export class AlterarSenhaService {
         private readonly emailService: EmailService
     ) {}
 
-    async solicitarTrocaSenha(dados: SolicitarAlteracaoSenhaDto) {
+    async solicitarTrocaSenha(dados: SolicitarAlteracaoSenhaDto, userAgent: string, ip: string) {
         const token = randomBytes(32).toString("hex");
 
         const tokenHash = createHash("sha256")
@@ -21,6 +22,12 @@ export class AlterarSenhaService {
         .digest("hex");
 
         const expiracao = new Date(Date.now() + 60 * 60 * 1000);
+
+        const r =  new UAParser(userAgent).getResult();
+        const navegador = `${r.browser.name ?? '?'}`
+        const sistema = `${r.os.name ?? '?'}`
+
+        const dataFormatada = new Date(Date.now() - 3 * 60 * 60 * 1000);
 
         const usuarioSolicitador = await this.prisma.pessoas.findFirst({
             where: {
@@ -40,6 +47,19 @@ export class AlterarSenhaService {
                 token_recuperacao: tokenHash,
                 token_recuperacao_expira_em: expiracao,
             }
+        });
+
+        await this.prisma.logs.create({
+            data: {
+                usuario_id: usuarioSolicitador?.id,
+                email_matricula: dados.email,
+                dataHora: dataFormatada,
+                acao: "senha_recuperacao",
+                status: "sucesso",
+                ip: ip,
+                navegador: navegador,
+                sistema: sistema,
+            },
         });
 
         await this.emailService.enviarTrocaDeSenha(
