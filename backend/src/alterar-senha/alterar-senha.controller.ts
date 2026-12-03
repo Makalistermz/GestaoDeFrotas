@@ -25,10 +25,16 @@ export class AlterarSenhaController {
 
     @Post()
     alterarSenha(
-        @Body() dados: AlterarSenhaDto
+        @Body() dados: AlterarSenhaDto,
+        @Req() req: Request
     ) {
+        const userAgent = req.headers['user-agent'] ?? '';
+        const ip = req.ip ?? '';
+
         return this.alterarSenhaService.alterarSenha(
-            dados
+            dados,
+            userAgent,
+            ip,
         );
     }
 }
