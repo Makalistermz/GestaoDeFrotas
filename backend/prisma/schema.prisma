@@ -19,20 +19,20 @@ model pessoas {
   token_recuperacao           String?              @db.VarChar(64)
   token_recuperacao_expira_em DateTime?
   ativo                       Boolean              @default(true)
-  log_acesso                  log_acesso[]
+  logs                        logs[]
 }
 
-model log_acesso {
-  id              Int               @id @default(autoincrement())
+model logs {
+  id              Int         @id @default(autoincrement())
   usuario_id      Int?
-  email_matricula String?           @db.VarChar(120)
-  dataHora        DateTime          @default(now()) @db.DateTime(0)
-  acao            log_acesso_acao
-  status          log_acesso_status
-  ip              String?           @db.VarChar(20)
-  navegador       String?           @db.VarChar(20)
-  sistema         String?           @db.VarChar(15)
-  pessoas         pessoas?          @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_acesso_usuario")
+  email_matricula String?     @db.VarChar(120)
+  dataHora        DateTime    @default(now()) @db.DateTime(0)
+  acao            logs_acao
+  status          logs_status
+  ip              String?     @db.VarChar(20)
+  navegador       String?     @db.VarChar(20)
+  sistema         String?     @db.VarChar(15)
+  pessoas         pessoas?    @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "fk_acesso_usuario")
 
   @@index([usuario_id], map: "fk_acesso_usuario")
 }
@@ -42,12 +42,13 @@ enum pessoas_tipo_usuario {
   admin
 }
 
-enum log_acesso_acao {
+enum logs_acao {
   login
-  logout
+  senha_recuperacao
+  senha_troca
 }
 
-enum log_acesso_status {
+enum logs_status {
   sucesso
   falha
 }
