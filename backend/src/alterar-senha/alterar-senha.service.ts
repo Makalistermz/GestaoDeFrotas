@@ -69,7 +69,7 @@ export class AlterarSenhaService {
         );
     };
 
-    async alterarSenha(dados: AlterarSenhaDto) {
+    async alterarSenha(dados: AlterarSenhaDto, userAgent: string, ip: string) {
 
         if (dados.senha !== dados.confirmSenha) {
             throw new BadRequestException("As senhas não coincidem");
@@ -94,6 +94,7 @@ export class AlterarSenhaService {
             },
             select: {
                 id: true,
+                email: true,
                 senha: true,
                 token_recuperacao_expira_em: true
             },
@@ -134,6 +135,25 @@ export class AlterarSenhaService {
             dados.senha,
             12
         );
+
+        const r =  new UAParser(userAgent).getResult();
+        const navegador = `${r.browser.name ?? '?'}`
+        const sistema = `${r.os.name ?? '?'}`
+
+        const dataFormatada = new Date(Date.now() - 3 * 60 * 60 * 1000);
+
+        await this.prisma.logs.create({
+            data: {
+                usuario_id: usuario.id,
+                email_matricula: usuario.email,
+                dataHora: dataFormatada,
+                acao: "senha_troca",
+                status: "sucesso",
+                ip: ip,
+                navegador: navegador,
+                sistema: sistema,
+            },
+        });
 
         await this.prisma.pessoas.update({
             where: {
