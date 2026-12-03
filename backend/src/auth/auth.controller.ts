@@ -80,4 +80,13 @@ export class AuthController {
     ) {
         return this.authService.alterarStatusUsuario(usuarioAlterado, usuario.sub)
     }
+
+    @Get('list-logs')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    listarLogs(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.listarLogs(usuario.sub)
+    }
 }
