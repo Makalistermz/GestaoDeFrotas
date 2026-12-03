@@ -9,6 +9,7 @@ import {
     MinLength
 } from "class-validator";
 import { IsCPF } from 'cpf-cnpj-validator/class-validator'
+import { Type } from 'class-transformer'
 
 export class CadastrarUsuarioDto {
     @IsString()
@@ -25,9 +26,9 @@ export class CadastrarUsuarioDto {
     @IsEmail()
     email!: string;
 
-    @IsInt()
     @IsOptional()
-    @MaxLength(20)
+    @Type(() => Number)
+    @IsInt()
     matricula?: number;
 
     @IsString()
