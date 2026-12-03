@@ -1,4 +1,4 @@
-import { Controller, Post, HttpCode, Body, Param, Get, UseGuards, Patch, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, HttpCode, Body, Param, Get, UseGuards, Patch, ParseIntPipe, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CadastrarUsuarioDto } from './dto/criarUsuario.dto';
 import { LoginDto } from './dto/login.dto';
@@ -9,6 +9,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { AlterarUsuarioDto } from './dto/alterarUsuario.dto';
 import { RolesGuard } from './roles/roles.guard';
 import { Roles } from './decorators/roles.decorator';
+import type { Request } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -18,9 +19,13 @@ export class AuthController {
     @UseGuards(ThrottlerGuard) //bloqueia o login por 1min caso tiver 6 erros consecutivos
     @HttpCode(200)
     login(
+        @Req() req: Request,
         @Body() dto: LoginDto
     ) {
-        return this.authService.login(dto)
+        const userAgent = req.headers['user-agent'] ?? '';
+        const ip = req.ip ?? '';
+
+        return this.authService.login(dto, ip, userAgent)
     }
 
     @Post('sing-up')
