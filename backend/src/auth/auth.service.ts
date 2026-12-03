@@ -355,4 +355,35 @@ export class AuthService {
             },
         });
     }
+
+    async listarLogs(usuarioAtual: number) {
+        const usuarioLogado = await this.prisma.pessoas.findUnique({
+            where: {
+                id: usuarioAtual
+            },
+            select: {
+                ativo: true
+            },
+        });
+
+        if (!usuarioLogado || !usuarioLogado.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        };
+
+        return await this.prisma.log_acesso.findMany({
+            select: {
+                usuario_id: true,
+                email_matricula: true,
+                dataHora: true,
+                acao: true,
+                status: true,
+                ip: true,
+                navegador: true,
+                sistema: true,
+            },
+            orderBy: {
+                dataHora: "desc",
+            },
+        });
+    };
 }
