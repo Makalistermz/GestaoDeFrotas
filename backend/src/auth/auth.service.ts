@@ -50,7 +50,7 @@ export class AuthService {
         if (!user || !user.senha || !(await bcrypt.compare(dto.senha, user.senha))) {
             
             //resgistra o erro na pagina de login
-            await this.prisma.log_acesso.create({
+            await this.prisma.logs.create({
                 data: {
                     usuario_id: user?.id != null ? Number(user.id) : null,
                     email_matricula: dto.login,
@@ -82,7 +82,7 @@ export class AuthService {
 
         const dataFormatada = new Date(Date.now() - 3 * 60 * 60 * 1000);
 
-        await this.prisma.log_acesso.create({
+        await this.prisma.logs.create({
             data: {
                 usuario_id: user?.id != null ? Number(user.id) : null,
                 email_matricula: user.email,
@@ -372,7 +372,7 @@ export class AuthService {
             throw new UnauthorizedException('Usuário não autenticado ou inativo.');
         };
 
-        return await this.prisma.log_acesso.findMany({
+        return await this.prisma.logs.findMany({
             select: {
                 id: true,
                 usuario_id: true,
