@@ -374,6 +374,7 @@ export class AuthService {
 
         return await this.prisma.log_acesso.findMany({
             select: {
+                id: true,
                 usuario_id: true,
                 email_matricula: true,
                 dataHora: true,
@@ -382,6 +383,11 @@ export class AuthService {
                 ip: true,
                 navegador: true,
                 sistema: true,
+                pessoas: {
+                    select: {
+                        nome: true
+                    },
+                },
             },
             orderBy: {
                 dataHora: "desc",
