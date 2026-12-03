@@ -3,7 +3,7 @@ import Paginacao from "../components/paginacao";
 import "../css/logAcesso.css";
 import { apiFetch } from "../service/api";
 
-type Acao = "login" | "logout" | "senha_recuperacao" | "senha_troca";
+type Acao = "login" | "senha_recuperacao" | "senha_troca";
 type StatusLog = "sucesso" | "falha";
 
 interface Usuario {
@@ -29,7 +29,6 @@ function separarDataHora(dataHora: string) {
 
 const ACOES: Record<Acao, string> = {
     login: "Login",
-    logout: "Logout",
     senha_recuperacao: "Recuperação de senha",
     senha_troca: "Troca de senha",
 };
