@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FocusEvent, type SubmitEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FocusEvent, type SubmitEvent } from 'react';
 import './css/modalCadastroUsuario.css';
 import ModalFeedback from './modalFeedback';
 import { apiFetch } from '../service/api';
@@ -82,6 +82,8 @@ export default function ModalCadastroUsuario({
 }: ModalCadastroUsuarioProps) {
     const [dados, setDados] = useState<DadosFormulario>(dadosIniciais);
     const [erros, setErros] = useState<Partial<Record<CampoFormulario, string>>>({});
+    const [enviando, setEnviando] = useState(false);
+    const enviandoRef = useRef(false);
     const [feedBack, setFeedback] = useState({
         aberto: false,
         tipo: "erro" as "erro" | "sucesso",
@@ -122,6 +124,8 @@ export default function ModalCadastroUsuario({
     async function enviarFormulario(evento: SubmitEvent<HTMLFormElement>) {
         evento.preventDefault();
 
+        if (enviandoRef.current) return;
+
         const perfil = new FormData(evento.currentTarget).get('perfil');
 
         const novosErros = Object.fromEntries(
@@ -131,8 +135,10 @@ export default function ModalCadastroUsuario({
         ) as Partial<Record<CampoFormulario, string>>;
 
         setErros(novosErros);
-
         if (Object.keys(novosErros).length > 0) return;
+
+        enviandoRef.current = true;
+        setEnviando(true);
 
         try {
             const resposta = await apiFetch("/auth/sing-up", {
@@ -171,8 +177,11 @@ export default function ModalCadastroUsuario({
             setFeedback({
                 aberto: true,
                 tipo: "erro",
-                mensagem: `${error}`
+                mensagem: error instanceof Error ? error.message : "Não foi possível cadastrar o usuário",
             });
+        } finally {
+            enviandoRef.current = false;
+            setEnviando(false);
         }
     }
 
@@ -315,11 +324,15 @@ export default function ModalCadastroUsuario({
                         <button type="button" className="modal-cadastro-cancelar" onClick={aoFechar}>
                             Cancelar
                         </button>
-                        <button type="submit" className="modal-cadastro-salvar display-flex">
+                        <button 
+                            type="submit" 
+                            className="modal-cadastro-salvar display-flex" 
+                            disabled={enviando}
+                        >
                             <svg {...icone} width={18} height={18}>
                                 <path d="M12 5v14M5 12h14" />
                             </svg>
-                            Cadastrar usuário
+                            {enviando ? 'Cadastrando...' : 'Cadastrar usuário'}
                         </button>
                     </footer>
                 </form>
