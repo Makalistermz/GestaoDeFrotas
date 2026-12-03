@@ -14,10 +14,12 @@ import {
 } from '@nestjs/common';
 import { CadastrarUsuarioDto } from './dto/criarUsuario.dto';
 import { AlterarUsuarioDto } from './dto/alterarUsuario.dto';
+import { UAParser } from 'ua-parser-js';
 
 // Interface para tipar o usuário recebido (ajuste conforme sua entidade/model)
 export interface UsuarioAutenticado {
     id: number | string;
+    email: string;
     tipo_usuario: string;
     senha?: string | null;
 }
@@ -35,22 +37,63 @@ export class AuthService {
         private readonly emailService: EmailService
     ) {}
 
-    async login(dto: LoginDto) {
+    async login(dto: LoginDto, ip: string, userAgent: string) {
         const user = await this.users.encontrarPorEmailOuMatricula(dto.login);
+
+        const r =  new UAParser(userAgent).getResult();
+        const navegador = `${r.browser.name ?? '?'}`
+        const sistema = `${r.os.name ?? '?'}`
+
+        const dataFormatada = new Date(Date.now() - 3 * 60 * 60 * 1000);
 
         // Garante que user.senha existe antes de comparar no bcrypt
         if (!user || !user.senha || !(await bcrypt.compare(dto.senha, user.senha))) {
+            
+            //resgistra o erro na pagina de login
+            await this.prisma.log_acesso.create({
+                data: {
+                    usuario_id: user?.id != null ? Number(user.id) : null,
+                    email_matricula: dto.login,
+                    dataHora: dataFormatada,
+                    acao: 'login',
+                    status: 'falha',
+                    ip: ip,
+                    navegador: navegador,
+                    sistema: sistema,
+                },
+            });
+
             throw new UnauthorizedException('Credenciais inválidas');
         }
 
-        return this.concluirLogin(user);
+        return this.concluirLogin(user, ip, navegador, sistema);
     }
 
-    async concluirLogin(user: UsuarioAutenticado): Promise<LoginResponse> {
+    async concluirLogin(
+        user: UsuarioAutenticado, 
+        ip: string, 
+        navegador: string, 
+        sistema: string,
+    ): Promise<LoginResponse> {
         const payload = {
             sub: user.id,
             tipo: user.tipo_usuario,
         };
+
+        const dataFormatada = new Date(Date.now() - 3 * 60 * 60 * 1000);
+
+        await this.prisma.log_acesso.create({
+            data: {
+                usuario_id: user?.id != null ? Number(user.id) : null,
+                email_matricula: user.email,
+                dataHora: dataFormatada,
+                acao: 'login',
+                status: 'sucesso',
+                ip: ip,
+                navegador: navegador,
+                sistema: sistema
+            },
+        });
 
         return {
             access_token: await this.jwt.signAsync(payload),
