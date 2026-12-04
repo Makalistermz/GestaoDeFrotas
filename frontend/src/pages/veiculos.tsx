@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Paginacao from "../components/paginacao";
 import "../css/veiculos.css";
-import { Meta } from "react-router";
 import { apiFetch } from "../service/api";
 
 type Status = "EM_DIA" | "ATENCAO" | "VENCIDA";
