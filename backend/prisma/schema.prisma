@@ -37,6 +37,28 @@ model logs {
   @@index([usuario_id], map: "fk_acesso_usuario")
 }
 
+model veiculo {
+  id                      Int            @id @default(autoincrement())
+  nome_veiculo            String         @db.VarChar(150)
+  placa_veiculo           String         @db.VarChar(7)
+  manutencao              String?        @db.VarChar(150)
+  km_atual                Int
+  ultima_manutencao_km    Int?
+  ultima_manutencao_data  DateTime?      @db.Date
+  proxima_manutencao_km   Int?
+  proxima_manutencao_data DateTime?      @db.Date
+  status                  veiculo_status
+  intervalo_km            Int?
+  intervalo_meses         Int?
+  observacoes             String?        @db.TinyText
+  data_infracao           DateTime?      @db.Date
+  n_do_auto               String?        @db.VarChar(50)
+  cod_renainf             String?        @db.VarChar(50)
+  data_emissao            DateTime?      @db.Date
+  motorista               String?        @db.VarChar(150)
+  vencimento              DateTime?      @db.Date
+}
+
 enum pessoas_tipo_usuario {
   user
   admin
@@ -51,4 +73,10 @@ enum logs_acao {
 enum logs_status {
   sucesso
   falha
+}
+
+enum veiculo_status {
+  em_dia
+  vencida
+  atencao
 }
