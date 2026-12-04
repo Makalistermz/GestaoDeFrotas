@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, ParseIntPipe, Query, UseGuards, Body } from '@nestjs/common';
+import { Controller, Get, Post, Param, ParseIntPipe, Query, UseGuards, Body, Delete } from '@nestjs/common';
 import { VeiculosService } from './veiculos.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -40,5 +40,15 @@ export class VeiculosController {
         @Param("id", ParseIntPipe) veiculoSelecionado: number,
     ) {
         return this.veiculosService.detalhesVeiculo(usuario.sub, veiculoSelecionado);
+    }
+
+    @Delete(':id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    excluirVeiculo(
+        @UsuarioAtual() usuario: JwtPayload,
+        @Param("id", ParseIntPipe) veiculoSelecionado: number,
+    ) {
+        return this.veiculosService.excluirVeiculo(usuario.sub, veiculoSelecionado);
     }
 }
