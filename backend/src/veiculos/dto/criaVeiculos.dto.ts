@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsDateString, IsInt, IsNotEmpty, IsString, MaxLength } from "class-validator"
 
-export class CriaVeiculos {
+export class CriaVeiculosDto {
     @IsNotEmpty({ message: "Adicione o nome do veículo" })
     @IsString()
     nome_veiculo: string;
