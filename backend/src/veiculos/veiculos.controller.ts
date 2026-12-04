@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseArrayPipe, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Param, ParseIntPipe, Query, UseGuards, Body } from '@nestjs/common';
 import { VeiculosService } from './veiculos.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -6,10 +6,21 @@ import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
 import { ListaVeiculosDto } from './dto/listarVeiculos.dto';
+import { CriaVeiculosDto } from './dto/criaVeiculos.dto';
 
 @Controller('veiculos')
 export class VeiculosController {
     constructor(private readonly veiculosService: VeiculosService) {}
+
+    @Post()
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    criaVeiculos(
+        @Body() dados: CriaVeiculosDto,
+        @UsuarioAtual() usuario: JwtPayload,
+    ) {
+        return this.veiculosService.criaVeiculos(dados, usuario.sub);
+    }
 
     @Get()
     @UseGuards(JwtAuthGuard, RolesGuard)
