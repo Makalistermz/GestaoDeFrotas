@@ -7,6 +7,7 @@ import { RolesGuard } from '../auth/roles/roles.guard';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
 import { ListaVeiculosDto } from './dto/listarVeiculos.dto';
 import { CriaVeiculosDto } from './dto/criaVeiculos.dto';
+import { AtualizarVeiculoDto } from './dto/atualizaVeiculos.dto';
 
 @Controller('veiculos')
 export class VeiculosController {
@@ -57,8 +58,9 @@ export class VeiculosController {
     @Roles('admin')
     atualizarVeiculo(
         @UsuarioAtual() usuario: JwtPayload,
+        @Body() dados: AtualizarVeiculoDto,
         @Param("id", ParseIntPipe) veiculoSelecionado: number,
     ) {
-        return this.veiculosService.atualizarVeiculo(usuario.sub, veiculoSelecionado);
+        return this.veiculosService.atualizarVeiculo(usuario.sub, veiculoSelecionado, dados);
     }
 }
