@@ -1,5 +1,323 @@
+import { useEffect, useState } from "react";
+import Paginacao from "../components/paginacao";
+import "../css/veiculos.css";
+import { Meta } from "react-router";
+import { apiFetch } from "../service/api";
+
+type Status = "EM_DIA" | "ATENCAO" | "VENCIDA";
+
+const ROTULO_STATUS: Record<Status, string> = {
+    EM_DIA: "Em dia",
+    ATENCAO: "Atenção",
+    VENCIDA: "Vencida",
+};
+
+interface ItemApi {
+    id: number;
+    nome_veiculo: string;
+    placa_veiculo: string;
+    manutencao: string;
+    km_atual: number;
+    proxima_manutencao_km: number;
+    proxima_manutencao_data: string;
+    status: Status;
+    n_do_auto: string | null;
+}
+
+interface RespostaApi {
+    itens: ItemApi[];
+    total: number;
+    pagina: number;
+    limite: number;
+}
+
+interface Veiculo {
+    id: number;
+    veiculo: string;
+    placa: string;
+    tipoManutencao: string;
+    kmAtual: number;
+    proximaKm: number;
+    proximaData: string;
+    status: Status;
+    numeroAuto?: string | null;
+    // A cortina de detalhes usa os campos abaixo, que a listagem não traz
+    dataUltimaManutencao?: string;
+    kmManutencao?: number;
+    intervaloKm?: number;
+    intervaloMeses?: number;
+    observacoes?: string;
+    dataInfracao?: string;
+    codigoRenainf?: string;
+    dataEmissao?: string;
+    motorista?: string;
+    vencimento?: string;
+}
+
+const paraVeiculo = (i: ItemApi): Veiculo => ({
+    id: i.id,
+    veiculo: i.nome_veiculo,
+    placa: i.placa_veiculo,
+    tipoManutencao: i.manutencao,
+    kmAtual: Number(i.km_atual),
+    proximaKm: Number(i.proxima_manutencao_km),
+    proximaData: i.proxima_manutencao_data,
+    status: i.status,
+    numeroAuto: i.n_do_auto,
+});
+
+// Usa só os 10 primeiros caracteres (AAAA-MM-DD) para evitar erro de fuso
+const data = (iso?: string) =>
+    iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
+
+const km = (n?: number) => (n === undefined ? "—" : `${n.toLocaleString("pt-BR")} km`);
+
+type Item = [rotulo: string, valor: string];
+
 export default function Veiculos() {
+    const [busca, setBusca] = useState("");
+    const [buscaAplicada, setBuscaAplicada] = useState("");
+    const [status, setStatus] = useState<"Todos" | Status>("Todos");
+    const [pagina, setPagina] = useState(1);
+    const [porPagina, setPorPagina] = useState(10);
+
+    const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
+    const [total, setTotal] = useState(0);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState<string | null>(null);
+
+    const [aberto, setAberto] = useState<Veiculo | null>(null);
+
+    // Espera 400 ms depois da última tecla antes de buscar
+    useEffect(() => {
+        const t = setTimeout(() => {
+            setBuscaAplicada(busca.trim());
+            setPagina(1);
+        }, 400);
+        return () => clearTimeout(t);
+    }, [busca]);
+
+    useEffect(() => {
+        const controle = new AbortController();
+        setCarregando(true);
+        setErro(null);
+
+        const params = new URLSearchParams({ pagina: String(pagina), limite: String(porPagina) });
+        if (buscaAplicada) params.set("busca", buscaAplicada);
+        if (status !== "Todos") params.set("status", status);
+
+        apiFetch(`/veiculos?${params}`, {
+            signal: controle.signal,
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        })
+            .then(async (r) => {
+                if (!r.ok) {
+                    const corpo = await r.json().catch(() => null);
+                    throw new Error(corpo?.message ?? "Não foi possível carregar os veículos.");
+                }
+                return r.json() as Promise<RespostaApi>;
+            })
+            .then((d) => {
+                setVeiculos(d.itens.map(paraVeiculo));
+                setTotal(d.total);
+            })
+            .catch((e: Error) => {
+                if (e.name !== "AbortError") setErro(e.message);
+            })
+            .finally(() => {
+                if (!controle.signal.aborted) setCarregando(false);
+            });
+
+        return () => controle.abort();
+    }, [pagina, porPagina, buscaAplicada, status]);
+
+    useEffect(() => {
+        if (!aberto) return;
+        const fechar = (e: KeyboardEvent) => e.key === "Escape" && setAberto(null);
+        window.addEventListener("keydown", fechar);
+        return () => window.removeEventListener("keydown", fechar);
+    }, [aberto]);
+
+    const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+
+    function criarVeiculo() {
+        // TODO: abrir o formulário de cadastro
+    }
+
+    const manutencao = (v: Veiculo): Item[] => [
+        ["Tipo de manutenção", v.tipoManutencao],
+        ["Data da última manutenção", data(v.dataUltimaManutencao)],
+        ["Km da manutenção", km(v.kmManutencao)],
+        ["Km atual", km(v.kmAtual)],
+        ["Intervalo (Km)", km(v.intervaloKm)],
+        ["Intervalo (meses)", v.intervaloMeses === undefined ? "—" : `${v.intervaloMeses} meses`],
+        ["Próxima manutenção (Km)", km(v.proximaKm)],
+        ["Próxima manutenção (data)", data(v.proximaData)],
+        ["Observações", v.observacoes || "—"],
+    ];
+
+    const infracao = (v: Veiculo): Item[] => [
+        ["Nº do Auto", v.numeroAuto || "—"],
+        ["Data da infração", data(v.dataInfracao)],
+        ["Cód. RENAINF", v.codigoRenainf || "—"],
+        ["Data da emissão", data(v.dataEmissao)],
+        ["Motorista", v.motorista || "—"],
+        ["Vencimento", data(v.vencimento)],
+    ];
+
     return (
-        
+        <div className="veiculos">
+            <header className="veiculos-header display-flex">
+                <div>
+                    <h1>Veículos</h1>
+                    <p>Acompanhe manutenções e infrações da frota</p>
+                </div>
+                <div>
+                    <button type="button" className="veiculos-criar" onClick={criarVeiculo}>
+                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        </svg>
+                        Novo veículo
+                    </button>
+                </div>
+            </header>
+
+            <main className="veiculos-card">
+                <div className="veiculos-toolbar display-flex">
+                    <input
+                        type="search"
+                        className="veiculos-busca"
+                        placeholder="Buscar por veículo, placa ou manutenção"
+                        aria-label="Buscar veículos"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                    />
+                    <select
+                        className="veiculos-filtro"
+                        aria-label="Filtrar por status"
+                        value={status}
+                        onChange={(e) => {
+                            setStatus(e.target.value as "Todos" | Status);
+                            setPagina(1);
+                        }}
+                    >
+                        <option value="Todos">Todos os status</option>
+                        <option value="EM_DIA">Em dia</option>
+                        <option value="ATENCAO">Atenção</option>
+                        <option value="VENCIDA">Vencida</option>
+                    </select>
+                </div>
+
+                <table className="veiculos-tabela">
+                    <thead>
+                        <tr>
+                            <th scope="col">Veículo</th>
+                            <th scope="col">Placa</th>
+                            <th scope="col">Manutenção</th>
+                            <th scope="col">Km atual</th>
+                            <th scope="col">Próx. (Km)</th>
+                            <th scope="col">Próx. (data)</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" className="veiculos-col-acoes">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {!carregando && !erro && veiculos.map((v) => (
+                            <tr key={v.id}>
+                                <td data-label="Veículo" className="veiculos-nome">
+                                    {v.veiculo}
+                                    {v.numeroAuto && <span className="veiculos-multa">Multa</span>}
+                                </td>
+                                <td data-label="Placa">{v.placa}</td>
+                                <td data-label="Manutenção">{v.tipoManutencao}</td>
+                                <td data-label="Km atual">{km(v.kmAtual)}</td>
+                                <td data-label="Próx. (Km)">{km(v.proximaKm)}</td>
+                                <td data-label="Próx. (data)">{data(v.proximaData)}</td>
+                                <td data-label="Status">
+                                    <span className={v.status === "VENCIDA" ? "veiculos-vencida" : undefined}>
+                                        {ROTULO_STATUS[v.status]}
+                                    </span>
+                                </td>
+                                <td data-label="Ações" className="veiculos-col-acoes">
+                                    <div className="veiculos-acoes">
+                                        <button type="button" onClick={() => setAberto(v)}>
+                                            Detalhes
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+
+                        {carregando && (
+                            <tr>
+                                <td colSpan={8} className="veiculos-vazio">Carregando veículos...</td>
+                            </tr>
+                        )}
+
+                        {!carregando && erro && (
+                            <tr>
+                                <td colSpan={8} className="veiculos-vazio" role="alert">{erro}</td>
+                            </tr>
+                        )}
+
+                        {!carregando && !erro && veiculos.length === 0 && (
+                            <tr>
+                                <td colSpan={8} className="veiculos-vazio">
+                                    Nenhum veículo encontrado.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+
+                <Paginacao
+                    paginaAtual={pagina}
+                    totalPaginas={totalPaginas}
+                    totalItens={total}
+                    porPagina={porPagina}
+                    aoMudarPagina={setPagina}
+                    aoMudarPorPagina={(quantidade) => {
+                        setPorPagina(quantidade);
+                        setPagina(1);
+                    }}
+                    nomeSingular="veículo"
+                    nomePlural="veículos"
+                />
+            </main>
+
+            {aberto && (
+                <>
+                    <div className="veiculos-fundo" onClick={() => setAberto(null)} />
+                    <aside className="veiculos-cortina" role="dialog" aria-modal="true" aria-label={`Detalhes de ${aberto.veiculo}`}>
+                        <div className="veiculos-cortina-topo display-flex">
+                            <div>
+                                <h2>{aberto.veiculo}</h2>
+                                <p>{aberto.placa} · {ROTULO_STATUS[aberto.status]}</p>
+                            </div>
+                            <button type="button" onClick={() => setAberto(null)} aria-label="Fechar">
+                                Fechar
+                            </button>
+                        </div>
+
+                        {([["Manutenção", manutencao(aberto)], ["Infração", infracao(aberto)]] as [string, Item[]][]).map(
+                            ([titulo, itens]) => (
+                                <section key={titulo}>
+                                    <h3>{titulo}</h3>
+                                    <dl>
+                                        {itens.map(([rotulo, valor]) => (
+                                            <div key={rotulo} className="display-flex">
+                                                <dt>{rotulo}</dt>
+                                                <dd>{valor}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </section>
+                            )
+                        )}
+                    </aside>
+                </>
+            )}
+        </div>
     );
 }
