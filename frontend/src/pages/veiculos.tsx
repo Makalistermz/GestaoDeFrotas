@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Paginacao from "../components/paginacao";
 import "../css/veiculos.css";
 import { apiFetch } from "../service/api";
+import ModalConfirmacao from "../components/modalConfirmacao";
+import ModalFeedback from "../components/modalFeedback";
 
 type Status = "em_dia" | "atencao" | "vencida";
 
@@ -86,6 +88,14 @@ export default function Veiculos() {
     const [erro, setErro] = useState<string | null>(null);
 
     const [aberto, setAberto] = useState<Veiculo | null>(null);
+    const [excluindo, setExcluindo] = useState<Veiculo | null>(null);
+    const [carregandoExclusao, setCarregandoExclusao] = useState(false);
+
+    const [feedback, setFeedBack] = useState({
+        aberto: false,
+        tipo: "erro" as "erro" | "sucesso",
+        mensagem: "",
+    });
 
     // Espera 400 ms depois da última tecla antes de buscar
     useEffect(() => {
@@ -141,6 +151,40 @@ export default function Veiculos() {
 
     function criarVeiculo() {
         // TODO: abrir o formulário de cadastro
+    }
+
+    async function excluirVeiculo(veiculoId: number) {
+        setCarregandoExclusao(true);
+        
+        try {
+            const resposta = await apiFetch(`/veiculos/${veiculoId}`, {
+                method: "DELETE",
+            });
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                resultado.message ||
+                resultado.error ||
+                "Não foi possivel excluír o veículo";
+            }
+
+            setExcluindo(null);
+            setCarregandoExclusao(false);
+            setFeedBack({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Veículo excluído com sucesso!"
+            })
+        } catch (error) {
+            setExcluindo(null);
+            setCarregandoExclusao(false);
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: `${error}`
+            });
+        }
     }
 
     const manutencao = (v: Veiculo): Item[] => [
@@ -243,7 +287,7 @@ export default function Veiculos() {
                                         <button type="button" onClick={() => setAberto(v)}>
                                             Detalhes
                                         </button>
-                                        <button type="button" className="btn-excluir" onClick={}>
+                                        <button type="button" className="btn-excluir" onClick={() => setExcluindo(v)}>
                                             Excluir
                                         </button>
                                     </div>
@@ -320,6 +364,31 @@ export default function Veiculos() {
                     </aside>
                 </>
             )}
+
+            <ModalConfirmacao
+                aberto={excluindo !== null}
+                perigo
+                carregando={carregandoExclusao}
+                titulo="Excluir veículo?"
+                mensagem={<>O veículo <strong>{excluindo?.veiculo}</strong> e o histórico dele serão apagados. Essa ação não pode ser desfeita.</>}
+                textoConfirmar="Excluir"
+                aoCancelar={() => setExcluindo(null)}
+                aoConfirmar={async () => {
+                    if (excluindo) await excluirVeiculo(excluindo.id);
+                }}
+            />
+
+            <ModalFeedback
+                aberto={feedback.aberto}
+                tipo={feedback.tipo}
+                mensagem={feedback.mensagem}
+                aoFechar={() => {
+                    setFeedBack((estadoAtual) => ({
+                        ...estadoAtual,
+                        aberto: false,
+                    }))
+                }}
+            />
         </div>
     );
 }
