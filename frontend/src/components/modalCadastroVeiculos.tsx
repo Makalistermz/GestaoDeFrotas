@@ -97,6 +97,8 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="nome_veiculo" 
                             id="nome_veiculo" 
+                            placeholder="Ex: Fiat Strada"
+                            required
                         />
                     </div>
 
@@ -106,6 +108,8 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="placa_veiculo" 
                             id="placa_veiculo" 
+                            placeholder="Ex: TDF-G5J7"
+                            required
                         />
 
                         <label htmlFor="km_atual">Quilometragem atual do veículo</label>
@@ -113,6 +117,8 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="km_atual" 
                             id="km_atual" 
+                            placeholder="Ex: 30000"
+                            required
                         />
                     </div>
 
@@ -122,6 +128,9 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="manutencao" 
                             id="manutencao" 
+                            placeholder="Adicione o motivo da ultima manutenção"
+                            required
+                            maxLength={150}
                         />
                     </div>
 
@@ -133,6 +142,8 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="ultima_manutencao_km" 
                             id="ultima_manutencao_km" 
+                            placeholder="Ex: 30000"
+                            required
                         />
 
                         <label htmlFor="ultima_manutencao_data">
@@ -142,6 +153,7 @@ export default function ModalCadastroVeiculos({
                             type="date" 
                             name="ultima_manutencao_data" 
                             id="ultima_manutencao_data" 
+                            required
                         />
                     </div>
 
@@ -153,6 +165,8 @@ export default function ModalCadastroVeiculos({
                             type="text" 
                             name="proxima_manutencao_km" 
                             id="proxima_manutencao_km" 
+                            placeholder="Ex: 30000"
+                            required
                         />
 
                         <label htmlFor="proxima_manutencao_data">
@@ -162,6 +176,7 @@ export default function ModalCadastroVeiculos({
                             type="date" 
                             name="proxima_manutencao_data" 
                             id="proxima_manutencao_data" 
+                            required
                         />
                     </div>
 
@@ -170,6 +185,7 @@ export default function ModalCadastroVeiculos({
                         <textarea 
                             name="observacoes" 
                             id="observacoes"
+                            maxLength={500}
                         />
                     </div>
 
