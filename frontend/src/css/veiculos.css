@@ -148,6 +148,10 @@
     text-align: left;
 }
 
+.btn-excluir {
+    color: #a81e1e !important;
+}
+
 .veiculos-tabela .veiculos-vazio {
     padding: 32px 8px;
     color: var(--blue-600);
