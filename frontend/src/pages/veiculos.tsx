@@ -4,6 +4,7 @@ import "../css/veiculos.css";
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
+import ModalCadastroVeiculos from "../components/modalCadastroVeiculos";
 
 type Status = "em_dia" | "atencao" | "vencida";
 
@@ -91,6 +92,7 @@ export default function Veiculos() {
     const [aberto, setAberto] = useState<Veiculo | null>(null);
     const [excluindo, setExcluindo] = useState<Veiculo | null>(null);
     const [carregandoExclusao, setCarregandoExclusao] = useState(false);
+    const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
 
     const [feedback, setFeedBack] = useState({
         aberto: false,
@@ -148,8 +150,8 @@ export default function Veiculos() {
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
 
     function criarVeiculo() {
-        // TODO: abrir o formulário de cadastro
-    }
+        setModalCadastroAberto(true);
+    };
 
     async function excluirVeiculo(veiculoId: number) {
         setCarregandoExclusao(true);
@@ -391,6 +393,11 @@ export default function Veiculos() {
                         aberto: false,
                     }))
                 }}
+            />
+
+            <ModalCadastroVeiculos 
+                aberto={modalCadastroAberto}
+                aoFechar={() => setModalCadastroAberto(false)}
             />
         </div>
     );
