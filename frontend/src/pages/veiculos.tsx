@@ -85,6 +85,7 @@ export default function Veiculos() {
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
     const [total, setTotal] = useState(0);
     const [carregando, setCarregando] = useState(true);
+    const [recarregar, setRecarregar] = useState(0); // muda para refazer a busca (ex.: depois de excluir)
     const [erro, setErro] = useState<string | null>(null);
 
     const [aberto, setAberto] = useState<Veiculo | null>(null);
@@ -115,10 +116,7 @@ export default function Veiculos() {
         if (buscaAplicada) params.set("busca", buscaAplicada);
         if (status !== "Todos") params.set("status", status);
 
-        apiFetch(`/veiculos?${params}`, {
-            signal: controle.signal,
-            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        })
+        apiFetch(`/veiculos?${params}`, { signal: controle.signal })
             .then(async (r) => {
                 if (!r.ok) {
                     const corpo = await r.json().catch(() => null);
@@ -138,7 +136,7 @@ export default function Veiculos() {
             });
 
         return () => controle.abort();
-    }, [pagina, porPagina, buscaAplicada, status]);
+    }, [pagina, porPagina, buscaAplicada, status, recarregar]);
 
     useEffect(() => {
         if (!aberto) return;
@@ -155,35 +153,40 @@ export default function Veiculos() {
 
     async function excluirVeiculo(veiculoId: number) {
         setCarregandoExclusao(true);
-        
+
         try {
             const resposta = await apiFetch(`/veiculos/${veiculoId}`, {
                 method: "DELETE",
             });
 
-            const resultado = await resposta.json();
-
             if (!resposta.ok) {
-                resultado.message ||
-                resultado.error ||
-                "Não foi possivel excluír o veículo";
+                // Só lê o corpo quando deu erro: no sucesso a resposta pode vir vazia
+                const corpo = await resposta.json().catch(() => null);
+                const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
+                throw new Error(mensagem || corpo?.error || "Não foi possível excluir o veículo");
             }
 
-            setExcluindo(null);
-            setCarregandoExclusao(false);
+            // Se era o último item da página, volta uma página; senão, recarrega a atual
+            if (veiculos.length === 1 && pagina > 1) {
+                setPagina((p) => p - 1);
+            } else {
+                setRecarregar((n) => n + 1);
+            }
+
             setFeedBack({
                 aberto: true,
                 tipo: "sucesso",
-                mensagem: "Veículo excluído com sucesso!"
-            })
+                mensagem: "Veículo excluído com sucesso!",
+            });
         } catch (error) {
-            setExcluindo(null);
-            setCarregandoExclusao(false);
             setFeedBack({
                 aberto: true,
                 tipo: "erro",
-                mensagem: `${error}`
+                mensagem: error instanceof Error ? error.message : "Não foi possível excluir o veículo",
             });
+        } finally {
+            setExcluindo(null);
+            setCarregandoExclusao(false);
         }
     }
 
@@ -245,9 +248,9 @@ export default function Veiculos() {
                         }}
                     >
                         <option value="Todos">Todos os status</option>
-                        <option value="EM_DIA">Em dia</option>
-                        <option value="ATENCAO">Atenção</option>
-                        <option value="VENCIDA">Vencida</option>
+                        <option value="em_dia">Em dia</option>
+                        <option value="atencao">Atenção</option>
+                        <option value="vencida">Vencida</option>
                     </select>
                 </div>
 
