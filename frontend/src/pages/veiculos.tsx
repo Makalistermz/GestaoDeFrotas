@@ -3,12 +3,12 @@ import Paginacao from "../components/paginacao";
 import "../css/veiculos.css";
 import { apiFetch } from "../service/api";
 
-type Status = "EM_DIA" | "ATENCAO" | "VENCIDA";
+type Status = "em_dia" | "atencao" | "vencida";
 
 const ROTULO_STATUS: Record<Status, string> = {
-    EM_DIA: "Em dia",
-    ATENCAO: "Atenção",
-    VENCIDA: "Vencida",
+    em_dia: "Em dia",
+    atencao: "Atenção",
+    vencida: "Vencida",
 };
 
 interface ItemApi {
@@ -234,7 +234,7 @@ export default function Veiculos() {
                                 <td data-label="Próx. (Km)">{km(v.proximaKm)}</td>
                                 <td data-label="Próx. (data)">{data(v.proximaData)}</td>
                                 <td data-label="Status">
-                                    <span className={v.status === "VENCIDA" ? "veiculos-vencida" : undefined}>
+                                    <span className={v.status === "vencida" ? "veiculos-vencida" : undefined}>
                                         {ROTULO_STATUS[v.status]}
                                     </span>
                                 </td>
