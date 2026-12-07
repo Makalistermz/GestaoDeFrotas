@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Icone, { type NomeIcone } from '../components/icone';
 import '../css/home.css';
+import ModalCadastroVeiculos from '../components/modalCadastroVeiculos';
 
 type Indicador = {
     rotulo: string;
@@ -238,11 +239,16 @@ function SituacaoFrota() {
 }
 
 export default function Home() {
+    const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
     }).format(new Date());
+
+    function criarVeiculo() {
+        setModalCadastroVeiculoAberto(true);
+    };
 
     return (
         <div className="dash display-grid">
@@ -257,10 +263,10 @@ export default function Home() {
                         <Icone nome="baixar" />
                         Exportar relatório
                     </button>
-                    <Link to="/veiculos/novo" className="dash-btn dash-btn-primario">
+                    <button onClick={criarVeiculo} className="dash-btn dash-btn-primario">
                         <Icone nome="mais" />
                         Novo veículo
-                    </Link>
+                    </button>
                 </div>
             </header>
 
@@ -381,6 +387,11 @@ export default function Home() {
                     </div>
                 </section>
             </div>
+
+            <ModalCadastroVeiculos 
+                aberto={modalCadastroVeiculoAberto}
+                aoFechar={() => setModalCadastroVeiculoAberto(false)}
+            />
         </div>
     );
 }
