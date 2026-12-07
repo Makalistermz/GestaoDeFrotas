@@ -1,5 +1,9 @@
 import Icone from "./icone";
 import "./css/modalCadastroVeiculos.css";
+import { apiFetch } from "../service/api";
+import { useState } from "react";
+import type { SubmitEvent } from "react";
+import ModalFeedback from "./modalFeedback";
 
 type ModalCadastroVeiculosProps = {
     aberto?: boolean;
@@ -10,7 +14,62 @@ export default function ModalCadastroVeiculos({
     aberto = true,
     aoFechar = () => undefined,
 }:ModalCadastroVeiculosProps) {
-    
+    const [feedback, setFeedBack] = useState({
+        aberto: false,
+        tipo: "erro" as "erro" | "sucesso",
+        mensagem: ""
+    });
+
+    async function criarVeiculo(evento: SubmitEvent<HTMLFormElement>) {
+        evento.preventDefault();
+
+        const formulario = evento.currentTarget;
+
+        const dadosFormulario = new FormData(formulario);
+
+        try {
+            const resposta = await apiFetch("/veiculos", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nome_veiculo: dadosFormulario.get("nome_veiculo"),
+                    placa_veiculo: dadosFormulario.get("placa_veiculo"),
+                    km_atual: dadosFormulario.get("km_atual"),
+                    manutencao: dadosFormulario.get("manutencao"),
+                    ultima_manutencao_km: dadosFormulario.get("ultima_manutencao_km"),
+                    ultima_manutencao_data: dadosFormulario.get("ultima_manutencao_data"),
+                    proxima_manutencao_km: dadosFormulario.get("proxima_manutencao_km"),
+                    proxima_manutencao_data: dadosFormulario.get("proxima_manutencao_data"),
+                    observacoes: dadosFormulario.get("observacoes"),
+                }),
+            });
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.message ||
+                    resultado.error ||
+                    "Não foi possivel cadastrar veículo!"
+                );
+            }
+
+            setFeedBack({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Cadastro realizado com sucesso",
+            });
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: `${error}`,
+            });
+        } finally {
+            formulario.reset();
+        }
+    }
+
     if (!aberto) {
         return null;
     }
@@ -31,7 +90,7 @@ export default function ModalCadastroVeiculos({
                 </div>
             </header>
             <main className="modal-veiculo-corpo">
-                <form className="modal-veiculo-form display-grid">
+                <form className="modal-veiculo-form display-grid" onSubmit={criarVeiculo}>
                     <div className="modal-veiculo-campo display-grid">
                         <label htmlFor="nome_veiculo">Nome do veículo</label>
                         <input 
@@ -113,13 +172,26 @@ export default function ModalCadastroVeiculos({
                             id="observacoes"
                         />
                     </div>
+
+                    <div className="modal-veiculo-rodape display-flex">
+                        <div>
+                            <button className="modal-veiculo-criar" type="submit">Criar veículo</button>
+                        </div>
+                    </div>
                 </form>
             </main>
-            <footer className="modal-veiculo-rodape display-flex">
-                <div>
-                    <button className="modal-veiculo-criar">Criar veículo</button>
-                </div>
-            </footer>
+
+            <ModalFeedback
+                aberto={feedback.aberto}
+                tipo={feedback.tipo}
+                mensagem={feedback.mensagem}
+                aoFechar={() => {
+                    setFeedBack((estadoAtual) => ({
+                        ...estadoAtual,
+                        aberto: false,
+                    }));
+                }}
+            />
         </div>
     );
 }
