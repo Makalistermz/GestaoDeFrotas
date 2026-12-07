@@ -114,10 +114,12 @@ export default function ModalCadastroVeiculos({
 
                         <label htmlFor="km_atual">Quilometragem atual do veículo</label>
                         <input 
-                            type="text" 
-                            name="km_atual" 
-                            id="km_atual" 
+                            type="number"
+                            name="km_atual"
+                            id="km_atual"
                             placeholder="Ex: 30000"
+                            min="0"
+                            step="1"
                             required
                         />
                     </div>
@@ -139,10 +141,12 @@ export default function ModalCadastroVeiculos({
                             Quilometragem da última manutenção
                         </label>
                         <input 
-                            type="text" 
-                            name="ultima_manutencao_km" 
-                            id="ultima_manutencao_km" 
+                            type="number"
+                            name="ultima_manutencao_km"
+                            id="ultima_manutencao_km"
                             placeholder="Ex: 30000"
+                            min="0"
+                            step="1"
                             required
                         />
 
@@ -162,10 +166,12 @@ export default function ModalCadastroVeiculos({
                             Quilometragem da próxima manutenção
                         </label>
                         <input 
-                            type="text" 
-                            name="proxima_manutencao_km" 
-                            id="proxima_manutencao_km" 
+                            type="number"
+                            name="proxima_manutencao_km"
+                            id="proxima_manutencao_km"
                             placeholder="Ex: 30000"
+                            min="0"
+                            step="1"
                             required
                         />
 
