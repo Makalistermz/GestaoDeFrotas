@@ -243,6 +243,9 @@ export default function Veiculos() {
                                         <button type="button" onClick={() => setAberto(v)}>
                                             Detalhes
                                         </button>
+                                        <button type="button" className="btn-excluir" onClick={}>
+                                            Excluir
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
