@@ -159,7 +159,7 @@ export class VeiculosService {
     async excluirVeiculo(usuarioAtual: number, id: number) {
         await this.validarUsuarioAtivo(usuarioAtual);
 
-        await this.prisma.veiculo.delete({ where: { id } });
+        await this.prisma.veiculo.deleteMany({ where: { id } });
     };
 
     private toDate(v?: string | null) {
