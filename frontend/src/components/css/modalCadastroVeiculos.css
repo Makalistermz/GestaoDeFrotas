@@ -1,0 +1,231 @@
+/* ===== Painel + fundo escuro =====
+   O JSX não tem um elemento de fundo, então o painel é fixo e centralizado,
+   e o fundo (escuro, com desfoque) e o cartão branco são desenhados por ::before e ::after. */
+.modal-veiculo {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    box-sizing: border-box;
+    flex-direction: column;
+    width: min(680px, calc(100% - 48px));
+    height: fit-content;
+    max-height: min(760px, calc(100vh - 48px));
+    max-height: min(760px, calc(100dvh - 48px));
+    margin: auto;
+    color: var(--blue-900);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.modal-veiculo *,
+.modal-veiculo *::before,
+.modal-veiculo *::after {
+    box-sizing: border-box;
+}
+
+/* Fundo escuro que cobre a tela inteira */
+.modal-veiculo::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: rgba(10, 21, 31, .62);
+    backdrop-filter: blur(4px);
+}
+
+/* Cartão branco do modal */
+.modal-veiculo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--blue-100);
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: 0 24px 60px -24px rgba(10, 21, 31, .7);
+}
+
+/* Trava a rolagem da página enquanto o modal está na tela */
+body:has(.modal-veiculo) {
+    overflow: hidden;
+}
+
+/* ===== Cabeçalho ===== */
+.modal-veiculo-cabecalho {
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 30px 22px;
+    border-bottom: 1px solid var(--blue-100);
+}
+
+.modal-veiculo-cabecalho h1 {
+    margin: 0 0 6px;
+    color: var(--blue-800);
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.modal-veiculo-descricao {
+    display: block;
+    color: var(--blue-600);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.modal-veiculo-icone {
+    display: grid;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--blue-600);
+    cursor: pointer;
+}
+
+.modal-veiculo-icone:hover {
+    background: var(--blue-50);
+    color: var(--blue-800);
+}
+
+/* ===== Corpo (só ele rola; cabeçalho e rodapé ficam sempre à vista) ===== */
+.modal-veiculo-corpo {
+    flex: 1;
+    min-height: 0;
+    padding: 24px 30px 28px;
+    overflow-y: auto;
+}
+
+.modal-veiculo-form {
+    gap: 18px;
+}
+
+.modal-veiculo-campo label {
+    margin-bottom: 7px;
+    color: var(--blue-800);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-veiculo-campo input,
+.modal-veiculo-campo textarea {
+    width: 100%;
+    border: 1.5px solid var(--blue-100);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--blue-900);
+    font: inherit;
+    font-size: 14px;
+}
+
+.modal-veiculo-campo input {
+    height: 46px;
+    padding: 0 14px;
+}
+
+.modal-veiculo-campo textarea {
+    min-height: 110px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+.modal-veiculo-campo input:focus,
+.modal-veiculo-campo textarea:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 4px rgba(59, 129, 191, .16);
+}
+
+.modal-veiculo-campo input[aria-invalid="true"],
+.modal-veiculo-campo textarea[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+/* Dois campos lado a lado: rótulos na 1ª linha, inputs na 2ª */
+.modal-veiculo-campo-duplo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    column-gap: 16px;
+}
+
+/* ===== Rodapé ===== */
+.modal-veiculo-rodape {
+    flex: none;
+    justify-content: flex-end;
+    padding: 18px 30px 24px;
+    border-top: 1px solid var(--blue-100);
+}
+
+.modal-veiculo-criar {
+    height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+    box-shadow: 0 8px 16px -10px rgba(38, 84, 124, .8);
+    color: var(--white);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-veiculo-criar:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.modal-veiculo-criar:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.modal-veiculo-criar:focus-visible,
+.modal-veiculo-icone:focus-visible {
+    outline: 3px solid var(--blue-200);
+    outline-offset: 2px;
+}
+
+/* ===== Celular: o modal sobe de baixo, como o modal-cadastro ===== */
+@media (max-width: 600px) {
+    .modal-veiculo {
+        inset: auto 0 0 0;
+        width: 100%;
+        max-height: 92vh;
+        max-height: 92dvh;
+        margin: 0;
+    }
+
+    .modal-veiculo::after {
+        border-radius: 20px 20px 0 0;
+    }
+
+    .modal-veiculo-cabecalho,
+    .modal-veiculo-corpo,
+    .modal-veiculo-rodape {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .modal-veiculo-campo-duplo {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-flow: row;
+    }
+
+    .modal-veiculo-campo-duplo label:nth-of-type(2) {
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 400px) {
+    .modal-veiculo-rodape > div,
+    .modal-veiculo-criar {
+        width: 100%;
+    }
+}
