@@ -220,8 +220,26 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--blue-600);
+    color: var(--error);
     font-weight: 600;
+}
+
+.veiculos-cortina-acoes {
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.veiculos-cortina-acoes .veiculos-editar {
+    color: var(--blue-600);
+}
+
+.veiculos-cortina-acoes .veiculos-editar:hover {
+    text-decoration: underline;
+}
+
+.veiculos-cortina-acoes .veiculos-editar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .veiculos-cortina h3 {
