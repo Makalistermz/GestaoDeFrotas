@@ -281,6 +281,10 @@ export default function Veiculos() {
         ["Vencimento", data(v.vencimento)],
     ];
 
+    function editarVeiculo(v: Veiculo) {
+        console.log("editar", v);
+    }
+
     return (
         <div className="veiculos">
             <header className="veiculos-header display-flex">
@@ -410,15 +414,23 @@ export default function Veiculos() {
                     <div className="veiculos-fundo" onClick={() => setAberto(null)} />
                     <aside className="veiculos-cortina" role="dialog" aria-modal="true" aria-label={`Detalhes de ${aberto.veiculo}`}>
                         <div className="veiculos-cortina-topo display-flex">
-                            {carregandoDetalhes && <p role="status">Carregando detalhes...</p>}
-                            {erroDetalhes && <p role="alert">{erroDetalhes}</p>}
                             <div>
                                 <h2>{aberto.veiculo}</h2>
                                 <p>{aberto.placa} · {ROTULO_STATUS[aberto.status]}</p>
                             </div>
-                            <button type="button" onClick={() => setAberto(null)} aria-label="Fechar">
-                                Fechar
-                            </button>
+                            <div className="veiculos-cortina-acoes display-flex">
+                                <button
+                                    type="button"
+                                    className="veiculos-editar"
+                                    disabled={carregandoDetalhes || erroDetalhes !== null}
+                                    onClick={() => editarVeiculo(aberto)}
+                                >
+                                    Editar
+                                </button>
+                                <button type="button" onClick={() => setAberto(null)} aria-label="Fechar">
+                                    Fechar
+                                </button>
+                            </div>
                         </div>
 
                         {([["Manutenção", manutencao(aberto)], ["Infração", infracao(aberto)]] as [string, Item[]][]).map(
