@@ -132,7 +132,8 @@ export default function Veiculos() {
     const [alterado, setAlterado] = useState(false);
     const [descarte, setDescarte] = useState<"cancelar" | "fechar" | null>(null);
 
-    const [escolherParaGerarQrCode, setEscolherParaGerarQrCode] = useState(false)
+    const [escolherParaGerarQrCode, setEscolherParaGerarQrCode] = useState(false);
+    const [selecionados, setSelecionados] = useState<number[]>([]);
 
     const [feedback, setFeedBack] = useState({
         aberto: false,
@@ -182,6 +183,21 @@ export default function Veiculos() {
 
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
 
+    const idsDaPagina = veiculos.map((v) => v.id);
+    const marcadosNaPagina = idsDaPagina.filter((id) => selecionados.includes(id)).length;
+    const todosMarcados = idsDaPagina.length > 0 && marcadosNaPagina === idsDaPagina.length;
+
+    function alternarTodos(marcar: boolean) {
+        setSelecionados((atual) => {
+            const deOutrasPaginas = atual.filter((id) => !idsDaPagina.includes(id));
+            return marcar ? [...deOutrasPaginas, ...idsDaPagina] : deOutrasPaginas;
+        });
+    }
+
+    function alternarVeiculo(id: number, marcar: boolean) {
+        setSelecionados((atual) => (marcar ? [...atual, id] : atual.filter((i) => i !== id)));
+    }
+
     function criarVeiculo() {
         setModalCadastroAberto(true);
     };
@@ -200,6 +216,8 @@ export default function Veiculos() {
                 const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
                 throw new Error(mensagem || corpo?.error || "Não foi possível excluir o veículo");
             }
+            
+            setSelecionados((atual) => atual.filter((id) => id !== veiculoId));
 
             // Se era o último item da página, volta uma página; senão, recarrega a atual
             if (veiculos.length === 1 && pagina > 1) {
@@ -366,7 +384,22 @@ export default function Veiculos() {
                 <table className="veiculos-tabela">
                     <thead>
                         <tr>
-                            <th scope="col">Veículo</th>
+                            <th scope="col">
+                                {escolherParaGerarQrCode && (
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Marcar todos os veículos desta página"
+                                        checked={todosMarcados}
+                                        disabled={carregando || erro !== null}
+                                        ref={(el) => {
+                                            // traço quando só alguns estão marcados
+                                            if (el) el.indeterminate = marcadosNaPagina > 0 && !todosMarcados;
+                                        }}
+                                        onChange={(e) => alternarTodos(e.target.checked)}
+                                    />
+                                )}
+                                {escolherParaGerarQrCode ? "Todos os veículos" : "Veículo"}
+                            </th>
                             <th scope="col">Placa</th>
                             <th scope="col">Manutenção</th>
                             <th scope="col">Km atual</th>
@@ -382,7 +415,12 @@ export default function Veiculos() {
                             <tr key={v.id}>
                                 <td data-label="Veículo" className="veiculos-nome">
                                     {escolherParaGerarQrCode && (
-                                        <input type="checkbox" name={v.placa} id={v.placa} />
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Selecionar ${v.veiculo}, placa ${v.placa}`}
+                                            checked={selecionados.includes(v.id)}
+                                            onChange={(e) => alternarVeiculo(v.id, e.target.checked)}
+                                        />
                                     )}
                                     {v.veiculo}
                                     {v.numeroAuto && <span className="veiculos-multa">Multa</span>}
@@ -449,19 +487,26 @@ export default function Veiculos() {
 
             { escolherParaGerarQrCode && (
                 <footer className="roda_pe-botoes-qr_code">
-                    <button 
-                        type="button" 
-                        className="btn-qr_code btn-cancelar-qr_code" 
-                        onClick={() => setEscolherParaGerarQrCode(false)}
+                    <button
+                        type="button"
+                        className="btn-qr_code btn-cancelar-qr_code"
+                        onClick={() => {
+                            setEscolherParaGerarQrCode(false);
+                            setSelecionados([]);
+                        }}
                     >
                         Cancelar
                     </button>
 
-                    <button 
-                        type="button" 
-                        className="btn-qr_code btn-enviar-qr_code"
+                    <button
+                        type="button"
+                        className= {`
+                            ${selecionados.length === 0 ? "btn-enviar-qr_code-disabled" : ""} btn-qr_code 
+                            btn-enviar-qr_code
+                        `}
+                        disabled={selecionados.length === 0}
                     >
-                        Criar
+                        Criar ({selecionados.length})
                     </button>
                 </footer>
             )}
