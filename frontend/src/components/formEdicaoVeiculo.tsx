@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
 import { apiFetch } from "../service/api";
-import "../css/formEdicaoVeiculo.css";
+import "./css/formEdicaoVeiculo.css";
 
 interface DadosEdicao {
     id: number;
