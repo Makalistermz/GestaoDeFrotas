@@ -97,7 +97,7 @@ export class VeiculosService {
                     proxima_manutencao_km: dados.proxima_manutencao_km,
                     proxima_manutencao_data,
                     intervalo_km: calculoIntervaloKm,
-                    intervalo_meses: ,
+                    intervalo_meses: calculoIntervaloMeses,
                     status,
                     observacoes: dados.observacoes,
                 },
