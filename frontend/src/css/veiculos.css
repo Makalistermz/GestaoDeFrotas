@@ -42,6 +42,21 @@
     outline-offset: 2px;
 }
 
+.veiculos .gerar-qr_code {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    background: linear-gradient(15deg, var(--blue-50), var(--blue-100));
+    border-radius: var(--radius);
+    border: 2px solid var(--blue-100);
+}
+
+.veiculos .gerar-qr_code:hover {
+    background: linear-gradient(15deg, var(--blue-100));
+}
+
 /* Mesmo botão principal da Home */
 .veiculos .veiculos-criar {
     display: inline-flex;
