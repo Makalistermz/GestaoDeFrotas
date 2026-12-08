@@ -223,12 +223,19 @@ export class VeiculosService {
             ...resto
         } = dados;
 
+        const calculoIntervaloKm = proximaKm - ultimaKm;
+        const calculoIntervaloMeses =
+            (proximaData.getFullYear() - ultimaData.getFullYear()) * 12
+            + proximaData.getMonth() - ultimaData.getMonth();
+
         return this.prisma.veiculo.update({
             where: { id },
             data: {
                 ...resto,
                 ultima_manutencao_data: this.toDate(ultima_manutencao_data) ?? undefined,
                 proxima_manutencao_data: this.toDate(proxima_manutencao_data) ?? undefined,
+                intervalo_km: calculoIntervaloKm,
+                intervalo_meses: calculoIntervaloMeses,
                 data_infracao: this.toDate(data_infracao),
                 data_emissao: this.toDate(data_emissao),
                 vencimento: this.toDate(vencimento),
