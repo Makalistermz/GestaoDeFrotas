@@ -287,6 +287,38 @@
     text-align: right;
 }
 
+.roda_pe-botoes-qr_code {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-qr_code {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.btn-cancelar-qr_code {
+    border: 0;
+    background: linear-gradient(135deg, rgb(255, 105, 105), rgb(255, 22, 22));
+}
+
+.btn-enviar-qr_code {
+    padding: 5px 20px;
+    border: 0;
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+}
+
+.btn-enviar-qr_code:hover {
+    background: var(--blue-700);
+}
+
 @keyframes veiculos-cortina {
     from { transform: translateX(100%); }
 }
