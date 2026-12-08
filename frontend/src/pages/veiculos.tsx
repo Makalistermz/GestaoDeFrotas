@@ -68,6 +68,37 @@ const paraVeiculo = (i: ItemApi): Veiculo => ({
     numeroAuto: i.n_do_auto,
 });
 
+interface DetalheApi {
+    ultima_manutencao_data: string | null;
+    ultima_manutencao_km: number | null;
+    intervalo_km: number | null;
+    intervalo_meses: number | null;
+    observacoes: string | null;
+    n_do_auto: string | null;
+    data_infracao: string | null;
+    cod_renainf: string | null;
+    data_emissao: string | null;
+    motorista: string | null;
+    vencimento: string | null;
+}
+
+// null/undefined vira undefined (Number(null) daria 0)
+const numero = (n: number | null | undefined) => (n == null ? undefined : Number(n));
+
+const paraDetalhes = (d: DetalheApi): Partial<Veiculo> => ({
+    dataUltimaManutencao: d.ultima_manutencao_data ?? undefined,
+    kmManutencao: numero(d.ultima_manutencao_km),
+    intervaloKm: numero(d.intervalo_km),
+    intervaloMeses: numero(d.intervalo_meses),
+    observacoes: d.observacoes ?? undefined,
+    numeroAuto: d.n_do_auto,
+    dataInfracao: d.data_infracao ?? undefined,
+    codigoRenainf: d.cod_renainf ?? undefined,
+    dataEmissao: d.data_emissao ?? undefined,
+    motorista: d.motorista ?? undefined,
+    vencimento: d.vencimento ?? undefined,
+});
+
 // Usa só os 10 primeiros caracteres (AAAA-MM-DD) para evitar erro de fuso
 const data = (iso?: string) =>
     iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
@@ -84,6 +115,8 @@ export default function Veiculos() {
     const [porPagina, setPorPagina] = useState(10);
 
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
+    const [carregandoDetalhes, setCarregandoDetalhes] = useState(false);
+    const [erroDetalhes, setErroDetalhes] = useState<string | null>(null);
     const [total, setTotal] = useState(0);
     const [carregando, setCarregando] = useState(true);
     const [recarregar, setRecarregar] = useState(0); // muda para refazer a busca (ex.: depois de excluir)
@@ -191,6 +224,41 @@ export default function Veiculos() {
             setCarregandoExclusao(false);
         }
     }
+
+    const idAberto = aberto?.id;
+
+    useEffect(() => {
+        if (idAberto === undefined) return;
+        const controle = new AbortController();
+
+        const carregarDetalhesVeiculo = async () => {
+            setCarregandoDetalhes(true);
+            setErroDetalhes(null);
+
+            try {
+                const resposta = await apiFetch(`/veiculos/${idAberto}`, { signal: controle.signal });
+                const resultado = await resposta.json().catch(() => null);
+
+                if (!resposta.ok || !resultado) {
+                    throw new Error(resultado?.message || "Não foi possível obter os detalhes do veículo");
+                }
+
+                if (controle.signal.aborted) return;
+
+                setAberto((atual) =>
+                    atual?.id === idAberto ? { ...atual, ...paraDetalhes(resultado) } : atual
+                );
+            } catch (error) {
+                if (controle.signal.aborted) return;
+                setErroDetalhes(error instanceof Error ? error.message : "Não foi possível obter os detalhes do veículo");
+            } finally {
+                if (!controle.signal.aborted) setCarregandoDetalhes(false);
+            }
+        };
+
+        void carregarDetalhesVeiculo();
+        return () => controle.abort();
+    }, [idAberto]);
 
     const manutencao = (v: Veiculo): Item[] => [
         ["Tipo de manutenção", v.tipoManutencao],
@@ -342,6 +410,8 @@ export default function Veiculos() {
                     <div className="veiculos-fundo" onClick={() => setAberto(null)} />
                     <aside className="veiculos-cortina" role="dialog" aria-modal="true" aria-label={`Detalhes de ${aberto.veiculo}`}>
                         <div className="veiculos-cortina-topo display-flex">
+                            {carregandoDetalhes && <p role="status">Carregando detalhes...</p>}
+                            {erroDetalhes && <p role="alert">{erroDetalhes}</p>}
                             <div>
                                 <h2>{aberto.veiculo}</h2>
                                 <p>{aberto.placa} · {ROTULO_STATUS[aberto.status]}</p>
