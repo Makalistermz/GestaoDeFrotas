@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
 import { apiFetch } from "../service/api";
 import "../css/formEdicaoVeiculo.css";
 
@@ -102,7 +102,7 @@ export default function FormEdicaoVeiculo({ veiculo, aoCancelar, aoSalvar, aoMud
         aoMudarAlteracao(alterado);
     }, [alterado, aoMudarAlteracao]);
 
-    async function salvar(e: FormEvent) {
+    async function salvar(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
         const vazio = CAMPOS.find((c) => c.obrigatorio && form[c.nome].trim() === "");
