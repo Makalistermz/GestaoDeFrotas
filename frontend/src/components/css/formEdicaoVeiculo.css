@@ -1,0 +1,68 @@
+.veiculos-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+    color: var(--blue-700);
+    font-size: 0.875rem;
+}
+
+.veiculos-form input,
+.veiculos-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--blue-200);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--blue-950);
+    font: inherit;
+}
+
+.veiculos-form textarea {
+    resize: vertical;
+}
+
+.veiculos-form input:focus-visible,
+.veiculos-form textarea:focus-visible {
+    outline: 2px solid var(--blue-700);
+    outline-offset: 1px;
+}
+
+.veiculos-form-rodape {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid var(--blue-100);
+    background: var(--white);
+}
+
+.veiculos-form-rodape p {
+    width: 100%;
+    margin: 0;
+    color: var(--error);
+}
+
+.veiculos-form-rodape button {
+    padding: 8px 16px;
+    border: 1px solid var(--blue-700);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--blue-700);
+    font: inherit;
+    cursor: pointer;
+}
+
+.veiculos-form-rodape .veiculos-form-salvar {
+    background: var(--blue-700);
+    color: var(--white);
+}
+
+.veiculos-form-rodape button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
