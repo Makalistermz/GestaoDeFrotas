@@ -319,6 +319,11 @@
     background: var(--blue-700);
 }
 
+.btn-enviar-qr_code-disabled {
+    background: rgba(0, 38, 255, 0.384) !important;
+    cursor: not-allowed !important;
+}
+
 @keyframes veiculos-cortina {
     from { transform: translateX(100%); }
 }
