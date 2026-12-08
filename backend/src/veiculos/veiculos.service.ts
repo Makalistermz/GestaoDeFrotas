@@ -72,6 +72,10 @@ export class VeiculosService {
         if (dados.proxima_manutencao_km <= dados.ultima_manutencao_km) {
             throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
         }
+        const calculoIntervaloKm = dados.proxima_manutencao_km - dados.ultima_manutencao_km;
+        const calculoIntervaloMeses =
+            (proxima_manutencao_data.getFullYear() - ultima_manutencao_data.getFullYear()) * 12
+            + proxima_manutencao_data.getMonth() - ultima_manutencao_data.getMonth();
 
         const status = this.calcularStatus({
             km_atual: dados.km_atual,
@@ -92,6 +96,8 @@ export class VeiculosService {
                     ultima_manutencao_data,
                     proxima_manutencao_km: dados.proxima_manutencao_km,
                     proxima_manutencao_data,
+                    intervalo_km: calculoIntervaloKm,
+                    intervalo_meses: calculoIntervaloMeses,
                     status,
                     observacoes: dados.observacoes,
                 },
@@ -217,12 +223,19 @@ export class VeiculosService {
             ...resto
         } = dados;
 
+        const calculoIntervaloKm = proximaKm - ultimaKm;
+        const calculoIntervaloMeses =
+            (proximaData.getFullYear() - ultimaData.getFullYear()) * 12
+            + proximaData.getMonth() - ultimaData.getMonth();
+
         return this.prisma.veiculo.update({
             where: { id },
             data: {
                 ...resto,
                 ultima_manutencao_data: this.toDate(ultima_manutencao_data) ?? undefined,
                 proxima_manutencao_data: this.toDate(proxima_manutencao_data) ?? undefined,
+                intervalo_km: calculoIntervaloKm,
+                intervalo_meses: calculoIntervaloMeses,
                 data_infracao: this.toDate(data_infracao),
                 data_emissao: this.toDate(data_emissao),
                 vencimento: this.toDate(vencimento),
