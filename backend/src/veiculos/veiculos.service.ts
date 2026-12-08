@@ -72,6 +72,10 @@ export class VeiculosService {
         if (dados.proxima_manutencao_km <= dados.ultima_manutencao_km) {
             throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
         }
+        const calculoIntervaloKm = dados.proxima_manutencao_km - dados.ultima_manutencao_km;
+        const calculoIntervaloMeses =
+            (proxima_manutencao_data.getFullYear() - ultima_manutencao_data.getFullYear()) * 12
+            + proxima_manutencao_data.getMonth() - ultima_manutencao_data.getMonth();
 
         const status = this.calcularStatus({
             km_atual: dados.km_atual,
@@ -92,6 +96,8 @@ export class VeiculosService {
                     ultima_manutencao_data,
                     proxima_manutencao_km: dados.proxima_manutencao_km,
                     proxima_manutencao_data,
+                    intervalo_km: calculoIntervaloKm,
+                    intervalo_meses: ,
                     status,
                     observacoes: dados.observacoes,
                 },
