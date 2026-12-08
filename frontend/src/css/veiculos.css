@@ -107,6 +107,13 @@
     font-size: 14px;
 }
 
+.veiculos-tabela input[type="checkbox"] {
+    margin-right: 8px;
+    vertical-align: middle;
+    accent-color: var(--blue-700);
+    cursor: pointer;
+}
+
 .veiculos-tabela th,
 .veiculos-tabela td {
     padding: 13px 8px;
