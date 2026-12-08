@@ -5,6 +5,7 @@ import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
 import ModalCadastroVeiculos from "../components/modalCadastroVeiculos";
+import FormEdicaoVeiculo from "../components/formEdicaoVeiculo";
 
 type Status = "em_dia" | "atencao" | "vencida";
 
@@ -127,6 +128,10 @@ export default function Veiculos() {
     const [carregandoExclusao, setCarregandoExclusao] = useState(false);
     const [modalCadastroAberto, setModalCadastroAberto] = useState(false);
 
+    const [editando, setEditando] = useState(false);
+    const [alterado, setAlterado] = useState(false);
+    const [descarte, setDescarte] = useState<"cancelar" | "fechar" | null>(null);
+
     const [feedback, setFeedBack] = useState({
         aberto: false,
         tipo: "erro" as "erro" | "sucesso",
@@ -172,13 +177,6 @@ export default function Veiculos() {
 
         return () => controle.abort();
     }, [pagina, porPagina, buscaAplicada, status, recarregar]);
-
-    useEffect(() => {
-        if (!aberto) return;
-        const fechar = (e: KeyboardEvent) => e.key === "Escape" && setAberto(null);
-        window.addEventListener("keydown", fechar);
-        return () => window.removeEventListener("keydown", fechar);
-    }, [aberto]);
 
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
 
@@ -246,7 +244,9 @@ export default function Veiculos() {
                 if (controle.signal.aborted) return;
 
                 setAberto((atual) =>
-                    atual?.id === idAberto ? { ...atual, ...paraDetalhes(resultado) } : atual
+                    atual?.id === idAberto
+                        ? { ...atual, ...paraVeiculo(resultado), ...paraDetalhes(resultado) }
+                        : atual
                 );
             } catch (error) {
                 if (controle.signal.aborted) return;
@@ -258,7 +258,7 @@ export default function Veiculos() {
 
         void carregarDetalhesVeiculo();
         return () => controle.abort();
-    }, [idAberto]);
+    }, [idAberto, recarregar]);
 
     const manutencao = (v: Veiculo): Item[] => [
         ["Tipo de manutenção", v.tipoManutencao],
@@ -281,9 +281,26 @@ export default function Veiculos() {
         ["Vencimento", data(v.vencimento)],
     ];
 
-    function editarVeiculo(v: Veiculo) {
-        console.log("editar", v);
+    function descartar(destino: "cancelar" | "fechar") {
+        setEditando(false);
+        setAlterado(false);
+        setDescarte(null);
+        if (destino === "fechar") setAberto(null);
     }
+
+    function sairDaEdicao(destino: "cancelar" | "fechar") {
+        if (alterado) setDescarte(destino);
+        else descartar(destino);
+    }
+
+    useEffect(() => {
+        if (!aberto) return;
+        const aoTeclar = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && descarte === null) sairDaEdicao("fechar");
+        };
+        window.addEventListener("keydown", aoTeclar);
+        return () => window.removeEventListener("keydown", aoTeclar);
+    }, [aberto, alterado, descarte]);
 
     return (
         <div className="veiculos">
@@ -411,7 +428,7 @@ export default function Veiculos() {
 
             {aberto && (
                 <>
-                    <div className="veiculos-fundo" onClick={() => setAberto(null)} />
+                    <div className="veiculos-fundo" onClick={() => sairDaEdicao("fechar")} />
                     <aside className="veiculos-cortina" role="dialog" aria-modal="true" aria-label={`Detalhes de ${aberto.veiculo}`}>
                         <div className="veiculos-cortina-topo display-flex">
                             <div>
@@ -419,33 +436,48 @@ export default function Veiculos() {
                                 <p>{aberto.placa} · {ROTULO_STATUS[aberto.status]}</p>
                             </div>
                             <div className="veiculos-cortina-acoes display-flex">
-                                <button
-                                    type="button"
-                                    className="veiculos-editar"
-                                    disabled={carregandoDetalhes || erroDetalhes !== null}
-                                    onClick={() => editarVeiculo(aberto)}
-                                >
-                                    Editar
-                                </button>
-                                <button type="button" onClick={() => setAberto(null)} aria-label="Fechar">
+                                {!editando && (
+                                    <button
+                                        type="button"
+                                        className="veiculos-editar"
+                                        disabled={carregandoDetalhes || erroDetalhes !== null}
+                                        onClick={() => setEditando(true)}
+                                    >
+                                        Editar
+                                    </button>
+                                )}
+                                <button type="button" onClick={() => sairDaEdicao("fechar")} aria-label="Fechar">
                                     Fechar
                                 </button>
                             </div>
                         </div>
 
-                        {([["Manutenção", manutencao(aberto)], ["Infração", infracao(aberto)]] as [string, Item[]][]).map(
-                            ([titulo, itens]) => (
-                                <section key={titulo}>
-                                    <h3>{titulo}</h3>
-                                    <dl>
-                                        {itens.map(([rotulo, valor]) => (
-                                            <div key={rotulo} className="display-flex">
-                                                <dt>{rotulo}</dt>
-                                                <dd>{valor}</dd>
-                                            </div>
-                                        ))}
-                                    </dl>
-                                </section>
+                        {editando ? (
+                            <FormEdicaoVeiculo
+                                veiculo={aberto}
+                                aoMudarAlteracao={setAlterado}
+                                aoCancelar={() => sairDaEdicao("cancelar")}
+                                aoSalvar={() => {
+                                    descartar("cancelar");
+                                    setRecarregar((n) => n + 1);
+                                    setFeedBack({ aberto: true, tipo: "sucesso", mensagem: "Veículo atualizado com sucesso!" });
+                                }}
+                            />
+                        ) : (
+                            ([["Manutenção", manutencao(aberto)], ["Infração", infracao(aberto)]] as [string, Item[]][]).map(
+                                ([titulo, itens]) => (
+                                    <section key={titulo}>
+                                        <h3>{titulo}</h3>
+                                        <dl>
+                                            {itens.map(([rotulo, valor]) => (
+                                                <div key={rotulo} className="display-flex">
+                                                    <dt>{rotulo}</dt>
+                                                    <dd>{valor}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </section>
+                                )
                             )
                         )}
                     </aside>
@@ -462,6 +494,19 @@ export default function Veiculos() {
                 aoCancelar={() => setExcluindo(null)}
                 aoConfirmar={async () => {
                     if (excluindo) await excluirVeiculo(excluindo.id);
+                }}
+            />
+
+            <ModalConfirmacao
+                aberto={descarte !== null}
+                perigo
+                carregando={false}
+                titulo="Descartar alterações?"
+                mensagem="As alterações que você fez não foram salvas."
+                textoConfirmar="Descartar"
+                aoCancelar={() => setDescarte(null)}
+                aoConfirmar={async () => {
+                    if (descarte) descartar(descarte);
                 }}
             />
 
