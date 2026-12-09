@@ -335,6 +335,8 @@ export default function Veiculos() {
             await imprimirQrCodes(
                 selecionados.map((s) => ({ conteudo: s.placa, legenda: s.placa }))
             );
+
+            setEscolherParaGerarQrCode(false);
         } catch (e) {
             setFeedBack({
                 aberto: true,
