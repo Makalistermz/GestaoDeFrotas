@@ -8,6 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { EmailModule } from './email/email.module';
 import { AlterarSenhaModule } from './alterar-senha/alterar-senha.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
+import { MotoristaModule } from './motorista/motorista.module';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     AuthModule, 
     UsersModule,
     EmailModule, 
-    AlterarSenhaModule, VeiculosModule
+    AlterarSenhaModule, VeiculosModule, MotoristaModule
   ],
   controllers: [AppController],
   providers: [AppService],
