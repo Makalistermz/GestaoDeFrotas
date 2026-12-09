@@ -244,4 +244,8 @@ export class VeiculosService {
             select: { id: true, nome_veiculo: true, placa_veiculo: true, status: true },
         });
     }
+
+    async contarVeiculo() {
+        return await this.prisma.veiculo.count();
+    }
 }

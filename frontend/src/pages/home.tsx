@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Icone, { type NomeIcone } from '../components/icone';
 import '../css/home.css';
 import ModalCadastroVeiculos from '../components/modalCadastroVeiculos';
+import { apiFetch } from '../service/api';
 
 type Indicador = {
     rotulo: string;
@@ -12,13 +13,6 @@ type Indicador = {
     seta?: 'cima' | 'baixo';
     alerta?: boolean;
 };
-
-const indicadores: Indicador[] = [
-    { rotulo: 'Veículos na frota', valor: '48', detalhe: '+2 neste mês', icone: 'caminhao', seta: 'cima' },
-    { rotulo: 'Em viagem agora', valor: '17', detalhe: '35% da frota', icone: 'viagem' },
-    { rotulo: 'Em manutenção', valor: '6', detalhe: '2 com atraso', icone: 'manutencao', alerta: true },
-    { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
-];
 
 type Acao = { titulo: string; descricao: string; para: string; icone: NomeIcone };
 
@@ -240,6 +234,8 @@ function SituacaoFrota() {
 
 export default function Home() {
     const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
+    const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
+
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
         day: 'numeric',
@@ -249,6 +245,37 @@ export default function Home() {
     function criarVeiculo() {
         setModalCadastroVeiculoAberto(true);
     };
+
+    useEffect(() => {
+        async function buscaContagemVeiculos() {
+            try {
+                const resposta = await apiFetch("/veiculos/contagem");
+
+                const resultado = await resposta.json();
+
+                if(!resposta.ok) {
+                    throw new Error(
+                        resultado.message ||
+                        resultado.error ||
+                        "Não foi possivel buscar a quantidade de veículos."
+                    );
+                };
+
+                setQuantidadeVeiculos(resultado);
+            } catch (error) {
+                console.log(error);
+            }
+        };
+
+        void buscaContagemVeiculos();
+    }, []);
+
+    const indicadores: Indicador[] = [
+        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos === null ? '—' : String(quantidadeVeiculos), detalhe: '+2 neste mês', icone: 'caminhao', seta: 'cima' },
+        { rotulo: 'Em viagem agora', valor: '17', detalhe: '35% da frota', icone: 'viagem' },
+        { rotulo: 'Em manutenção', valor: '6', detalhe: '2 com atraso', icone: 'manutencao', alerta: true },
+        { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
+    ];
 
     return (
         <div className="dash display-grid">

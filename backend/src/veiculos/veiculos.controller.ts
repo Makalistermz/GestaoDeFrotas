@@ -33,6 +33,13 @@ export class VeiculosController {
         return this.veiculosService.listaInfoVeiculos(usuario.sub, filtros);
     }
 
+    @Get('contagem')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    contarVeiculo() {
+        return this.veiculosService.contarVeiculo();
+    }
+
     @Get(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
