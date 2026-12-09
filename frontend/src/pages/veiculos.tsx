@@ -6,8 +6,11 @@ import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
 import ModalCadastroVeiculos from "../components/modalCadastroVeiculos";
 import FormEdicaoVeiculo from "../components/formEdicaoVeiculo";
+import { imprimirQrCodes } from "../utils/imprimirQrCodes";
 
 type Status = "em_dia" | "atencao" | "vencida";
+
+type Selecionado = { id: number; placa: string; nome: string };
 
 const ROTULO_STATUS: Record<Status, string> = {
     em_dia: "Em dia",
@@ -133,7 +136,7 @@ export default function Veiculos() {
     const [descarte, setDescarte] = useState<"cancelar" | "fechar" | null>(null);
 
     const [escolherParaGerarQrCode, setEscolherParaGerarQrCode] = useState(false);
-    const [selecionados, setSelecionados] = useState<number[]>([]);
+    const [selecionados, setSelecionados] = useState<Selecionado[]>([]);
 
     const [feedback, setFeedBack] = useState({
         aberto: false,
@@ -184,18 +187,23 @@ export default function Veiculos() {
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
 
     const idsDaPagina = veiculos.map((v) => v.id);
-    const marcadosNaPagina = idsDaPagina.filter((id) => selecionados.includes(id)).length;
-    const todosMarcados = idsDaPagina.length > 0 && marcadosNaPagina === idsDaPagina.length;
+    const marcadosNaPagina = veiculos.filter((v) => selecionados.some((s) => s.id === v.id)).length;
+    const todosMarcados = veiculos.length > 0 && marcadosNaPagina === veiculos.length;
 
     function alternarTodos(marcar: boolean) {
         setSelecionados((atual) => {
-            const deOutrasPaginas = atual.filter((id) => !idsDaPagina.includes(id));
-            return marcar ? [...deOutrasPaginas, ...idsDaPagina] : deOutrasPaginas;
+            const deOutrasPaginas = atual.filter((s) => !idsDaPagina.includes(s.id));
+            const daPagina = veiculos.map((v) => ({ id: v.id, placa: v.placa, nome: v.veiculo }));
+            return marcar ? [...deOutrasPaginas, ...daPagina] : deOutrasPaginas;
         });
     }
 
-    function alternarVeiculo(id: number, marcar: boolean) {
-        setSelecionados((atual) => (marcar ? [...atual, id] : atual.filter((i) => i !== id)));
+    function alternarVeiculo(v: Veiculo, marcar: boolean) {
+        setSelecionados((atual) =>
+            marcar
+                ? [...atual, { id: v.id, placa: v.placa, nome: v.veiculo }]
+                : atual.filter((s) => s.id !== v.id)
+        );
     }
 
     function criarVeiculo() {
@@ -217,7 +225,7 @@ export default function Veiculos() {
                 throw new Error(mensagem || corpo?.error || "Não foi possível excluir o veículo");
             }
             
-            setSelecionados((atual) => atual.filter((id) => id !== veiculoId));
+            setSelecionados((atual) => atual.filter((s) => s.id !== veiculoId));
 
             // Se era o último item da página, volta uma página; senão, recarrega a atual
             if (veiculos.length === 1 && pagina > 1) {
@@ -321,6 +329,22 @@ export default function Veiculos() {
         window.addEventListener("keydown", aoTeclar);
         return () => window.removeEventListener("keydown", aoTeclar);
     }, [aberto, alterado, descarte]);
+    
+    async function gerarQrCode() {
+        try {
+            await imprimirQrCodes(
+                selecionados.map((s) => ({ conteudo: s.placa, legenda: s.placa }))
+            );
+
+            setEscolherParaGerarQrCode(false);
+        } catch (e) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: e instanceof Error ? e.message : "Não foi possível gerar os QR Codes.",
+            });
+        }
+    }
 
     return (
         <div className="veiculos">
@@ -418,8 +442,8 @@ export default function Veiculos() {
                                         <input
                                             type="checkbox"
                                             aria-label={`Selecionar ${v.veiculo}, placa ${v.placa}`}
-                                            checked={selecionados.includes(v.id)}
-                                            onChange={(e) => alternarVeiculo(v.id, e.target.checked)}
+                                            checked={selecionados.some((s) => s.id === v.id)}
+                                            onChange={(e) => alternarVeiculo(v, e.target.checked)}
                                         />
                                     )}
                                     {v.veiculo}
@@ -505,6 +529,7 @@ export default function Veiculos() {
                             btn-enviar-qr_code
                         `}
                         disabled={selecionados.length === 0}
+                        onClick={gerarQrCode}
                     >
                         Criar ({selecionados.length})
                     </button>
@@ -568,6 +593,8 @@ export default function Veiculos() {
                     </aside>
                 </>
             )}
+
+            <canvas id="canvas"></canvas>
 
             <ModalConfirmacao
                 aberto={excluindo !== null}

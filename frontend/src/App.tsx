@@ -10,6 +10,7 @@ import Usuarios from './pages/usuarios'
 import RotaAdmin from './components/rotaAdmin'
 import LogAcesso from './pages/logAcesso'
 import Veiculos from './pages/veiculos'
+import CheckList from './pages/checkList'
 
 function App() {
   return(
@@ -18,6 +19,8 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path='/solicitar/troca-senha' element={<SolicitarAlteracaoSenha />} />
         <Route path='/trocar-senha' element={<AlterarSenha />} />
+
+        <Route path='/check-list' element={<CheckList />}/>
 
         <Route element={<RotaProtegida />}>
           <Route element={<MenuLateral />}>
