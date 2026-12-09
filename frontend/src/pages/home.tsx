@@ -271,7 +271,7 @@ export default function Home() {
     }, []);
 
     const indicadores: Indicador[] = [
-        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos === null ? '—' : String(quantidadeVeiculos), detalhe: '+2 neste mês', icone: 'caminhao', seta: 'cima' },
+        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos === null ? '—' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
         { rotulo: 'Em viagem agora', valor: '17', detalhe: '35% da frota', icone: 'viagem' },
         { rotulo: 'Em manutenção', valor: '6', detalhe: '2 com atraso', icone: 'manutencao', alerta: true },
         { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
