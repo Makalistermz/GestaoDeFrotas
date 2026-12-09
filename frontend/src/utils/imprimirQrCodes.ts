@@ -62,7 +62,11 @@ export async function imprimirQrCodes(etiquetas: EtiquetaQrCode[]): Promise<void
     try {
         const figuras = await Promise.all(
             etiquetas.map(async ({ conteudo, legenda }) => {
-                const img = await QRCode.toDataURL(conteudo, { width: 300, margin: 1 });
+                const img = 
+                 await QRCode.toDataURL(
+                    `${import.meta.env.VITE_FRONTEND_URL}/check-list/${conteudo.toLocaleLowerCase()}`, 
+                    { width: 300, margin: 1 }
+                 );
                 const texto = escaparHtml(legenda);
                 return `
                 <figure>
