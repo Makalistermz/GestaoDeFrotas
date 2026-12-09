@@ -11,6 +11,8 @@ import RotaAdmin from './components/rotaAdmin'
 import LogAcesso from './pages/logAcesso'
 import Veiculos from './pages/veiculos'
 import CheckList from './pages/checkList'
+import Motorista from './pages/motoristas'
+import RotaProtegidaQrCode from './components/rotaProtegidaQrCode'
 
 function App() {
   return(
@@ -20,16 +22,18 @@ function App() {
         <Route path='/solicitar/troca-senha' element={<SolicitarAlteracaoSenha />} />
         <Route path='/trocar-senha' element={<AlterarSenha />} />
 
-        <Route path='/check-list' element={<CheckList />}/>
+        <Route element={<RotaProtegidaQrCode />}>
+          <Route path='/check-list' element={<CheckList />}/>
+        </Route>
 
         <Route element={<RotaProtegida />}>
           <Route element={<MenuLateral />}>
             <Route path='/home' element={<Home />} />
             
-            <Route path='/veiculos' element={<Veiculos />} />
-
               <Route element={<RotaAdmin />}>
                 <Route path='/usuarios' element={<Usuarios />} />
+                <Route path='/veiculos' element={<Veiculos />} />
+                <Route path='/motoristas' element={<Motorista />} />
                 <Route path='/acessos' element={<LogAcesso />} />
               </Route>
           </Route>
