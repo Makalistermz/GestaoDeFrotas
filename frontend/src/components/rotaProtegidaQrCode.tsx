@@ -14,7 +14,7 @@ export default function RotaProtegidaQrCode() {
         // Redireciona para a tela de login sem recarregar a página.
         // O "replace" substitui a entrada atual no histórico, então o botão
         // "voltar" do navegador não leva de volta para a rota bloqueada.
-        return <Navigate to="/" replace />
+        return <Navigate to="/404" replace />
     }
 
     // Se houver placa, renderiza as rotas filhas (no caso, /check-list).

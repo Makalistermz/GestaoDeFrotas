@@ -13,6 +13,7 @@ import Veiculos from './pages/veiculos'
 import CheckList from './pages/checkList'
 import Motorista from './pages/motoristas'
 import RotaProtegidaQrCode from './components/rotaProtegidaQrCode'
+import PaginaNaoEncontrada from './pages/paginaNaoEncotrada'
 
 function App() {
   return(
@@ -21,6 +22,7 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path='/solicitar/troca-senha' element={<SolicitarAlteracaoSenha />} />
         <Route path='/trocar-senha' element={<AlterarSenha />} />
+        <Route path='/404' element={<PaginaNaoEncontrada />} />
 
         <Route element={<RotaProtegidaQrCode />}>
           <Route path='/check-list' element={<CheckList />}/>
