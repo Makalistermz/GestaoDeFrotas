@@ -5,9 +5,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
 
 @Module({
-  imports: [VeiculosService],
   controllers: [MotoristaController],
-  providers: [MotoristaService, PrismaService],
+  providers: [
+    MotoristaService, 
+    PrismaService, 
+    VeiculosService
+  ],
   exports: [MotoristaService]
 })
 export class MotoristaModule {}
