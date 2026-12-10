@@ -4,7 +4,7 @@ import { JwtAuthGuard, type JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
-import VinculaUsuarioMotorista from './dto/vinculaUsuarioMotorista.dto';
+import VinculaUsuarioMotoristaDto from './dto/vinculaUsuarioMotorista.dto';
 
 @Controller('motorista')
 export class MotoristaController {
@@ -15,7 +15,7 @@ export class MotoristaController {
     @Roles('admin')
     adicionarMotorista(
         @UsuarioAtual() usuario: JwtPayload,
-        @Body() dados: VinculaUsuarioMotorista,
+        @Body() dados: VinculaUsuarioMotoristaDto,
         @Param("id", ParseIntPipe) usuarioSelecionado: number
     ) {
         return this.motoristaService.adicionarMotorista(usuario.sub, dados, usuarioSelecionado);
