@@ -20,7 +20,7 @@ model pessoas {
   token_recuperacao_expira_em DateTime?
   ativo                       Boolean              @default(true)
   motorista                   Boolean              @default(false)
-  categoria_da_cnh            String?
+  categoria_da_cnh            String?              @db.VarChar(9)
   validade_cnh                DateTime?            @db.Date
   numero_cnh                  String?              @unique(map: "uk_pessoas_numero_cnh") @db.VarChar(11)
   logs                        logs[]
