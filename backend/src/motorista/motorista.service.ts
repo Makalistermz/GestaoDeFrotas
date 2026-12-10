@@ -11,11 +11,11 @@ export class MotoristaService {
     ) {}
 
     async adicionarMotorista(
-        UsuarioAtual: number, 
+        usuarioAtual: number, 
         dados: VinculaUsuarioMotorista, 
         usuarioSelecionado: number
     ) {
-        await this.veiculosService.validarUsuarioAtivo(UsuarioAtual);
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
         const usuario = await this.prisma.pessoas.findUnique({
             where: {
@@ -26,6 +26,10 @@ export class MotoristaService {
                 matricula: true,
             },
         });
+
+        if (!usuario) {
+            throw new BadRequestException("Usuário não encontrado");
+        }
 
         if (usuario?.ativo === false) {
             throw new BadRequestException("Não é possivel vincular usuário desativado como motorista.");
@@ -59,6 +63,54 @@ export class MotoristaService {
                 validade_cnh: true,
                 numero_cnh: true,
             }
+        });
+    };
+
+    async removerComoMotorista(
+        usuarioAtual: number, 
+        usuarioSelecionado: number
+    ) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        const usuario = await this.prisma.pessoas.findUnique({
+            where: {
+                id: usuarioSelecionado,
+            },
+            select: {
+                ativo: true,
+                matricula: true,
+                motorista: true,
+            },
+        });
+
+        if (!usuario) {
+            throw new BadRequestException("Usuário não encontrado");
+        }
+
+        if (usuario?.ativo === false) {
+            throw new BadRequestException("Não é possivel desvincular usuário desativado como motorista.");
+        };
+
+        if (usuario.motorista === false) {
+            throw new BadRequestException(
+                "Não é possivel desvincular um usuário que não é motorista"
+            )
+        }
+
+        return await this.prisma.pessoas.update({
+            where: {
+                id: usuarioSelecionado,
+            },
+            data: {
+                motorista: false,
+                categoria_da_cnh: null,
+                validade_cnh: null,
+                numero_cnh: null,
+            },
+            select: {
+                id: true,
+                nome: true,
+            },
         });
     };
 }
