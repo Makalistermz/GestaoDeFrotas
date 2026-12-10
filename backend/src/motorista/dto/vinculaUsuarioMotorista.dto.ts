@@ -3,7 +3,7 @@ import { ArrayNotEmpty, ArrayUnique, IsArray, IsDateString, IsIn, IsInt, IsNotEm
 
 export type CategoriaCnh = 'A' | 'B' | 'C' | 'D' | 'E';
 
-export default class VinculaUsuarioMotorista {
+export default class VinculaUsuarioMotoristaDto {
     @IsArray({ message: 'As categorias devem ser enviadas em uma lista.' })
     @ArrayNotEmpty({ message: 'Escolha pelo menos uma categoria!' })
     @ArrayUnique({ message: 'Não repita categorias.' })
