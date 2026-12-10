@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
 import VinculaUsuarioMotorista from './dto/vinculaUsuarioMotorista.dto';
+import AtualizarMotoristaDto from './dto/atualizarMotorista.dto';
 
 @Injectable()
 export class MotoristaService {
@@ -35,7 +36,7 @@ export class MotoristaService {
             throw new BadRequestException("Não é possivel vincular usuário desativado como motorista.");
         };
 
-        if (usuario?.matricula === null && dados.matricula === null) {
+        if (!usuario.matricula && !dados.matricula) {
             throw new BadRequestException("Adicione a matricula do usuário");
         };
 
@@ -113,4 +114,53 @@ export class MotoristaService {
             },
         });
     };
+
+    async atualizarMotorista(
+        usuarioAtual: number,
+        dados: AtualizarMotoristaDto,
+        usuarioSelecionado: number
+    ) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        const { categoria_da_cnh, validade_cnh, numero_cnh } = dados;
+
+        if (!categoria_da_cnh && !validade_cnh && !numero_cnh) {
+            throw new BadRequestException("Informe ao menos um campo para atualizar.");
+        }
+
+        const usuario = await this.prisma.pessoas.findUnique({
+            where: { id: usuarioSelecionado },
+            select: { ativo: true, motorista: true },
+        });
+
+        if (!usuario) {
+            throw new BadRequestException("Usuário não encontrado");
+        }
+
+        if (!usuario.ativo) {
+            throw new BadRequestException("Não é possível atualizar um usuário desativado.");
+        }
+
+        if (!usuario.motorista) {
+            throw new BadRequestException("Este usuário não é motorista.");
+        }
+
+        return this.prisma.pessoas.update({
+            where: { id: usuarioSelecionado },
+            // o Prisma ignora campos undefined, então só muda o que foi enviado
+            data: {
+                categoria_da_cnh: categoria_da_cnh?.join(","),
+                validade_cnh: validade_cnh ? new Date(validade_cnh) : undefined,
+                numero_cnh,
+            },
+            select: {
+                id: true,
+                nome: true,
+                matricula: true,
+                categoria_da_cnh: true,
+                validade_cnh: true,
+                numero_cnh: true,
+            },
+        });
+    }
 }
