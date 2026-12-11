@@ -394,4 +394,33 @@ export class AuthService {
             },
         });
     };
+
+    async listarUsuariocomum(usuarioAtual: number) {
+        const usuarioLogado = await this.prisma.pessoas.findUnique({
+            where: {
+                id: usuarioAtual
+            },
+            select: {
+                ativo: true
+            },
+        });
+
+        if (!usuarioLogado || !usuarioLogado.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        };
+
+        return await this.prisma.pessoas.findMany({
+            where: {
+                tipo_usuario: "user",
+                motorista: false
+            },
+            select: {
+                id: true,
+                nome: true,
+                matricula: true,
+                ativo: true,
+                motorista: true,
+            }
+        });
+    }
 }
