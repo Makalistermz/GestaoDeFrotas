@@ -51,4 +51,14 @@ export class MotoristaController {
     ) {
         return this.motoristaService.removerComoMotorista(usuario.sub, usuarioSelecionado);
     }
+
+    @Get(':id/detalhes')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    listarDetalhesMotorista(
+        @UsuarioAtual() usuario: JwtPayload,
+        @Param('id', ParseIntPipe) usuarioSelecionado: number,
+    ) {
+        return this.motoristaService.listarDetalhesMotorista(usuario.sub, usuarioSelecionado);
+    };
 }
