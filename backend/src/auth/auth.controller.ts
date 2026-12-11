@@ -89,4 +89,13 @@ export class AuthController {
     ) {
         return this.authService.listarLogs(usuario.sub)
     }
+
+    @Get('list-regular-users')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    listarUsuariocomum(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.listarUsuariocomum(usuario.sub);
+    }
 }
