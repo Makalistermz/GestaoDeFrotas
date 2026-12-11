@@ -1,0 +1,218 @@
+.motoristas {
+    width: 100%;
+    color: var(--blue-800);
+}
+
+.motoristas *,
+.motoristas *::before,
+.motoristas *::after {
+    box-sizing: border-box;
+}
+
+.motoristas-header {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.motoristas-header h1 {
+    margin: 0 0 4px;
+    color: var(--blue-800);
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.motoristas-header p {
+    margin: 0;
+    color: var(--blue-600);
+    font-size: 14px;
+}
+
+.motoristas button {
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.motoristas button:focus-visible,
+.motoristas-busca:focus-visible {
+    outline: 2px solid var(--blue-700);
+    outline-offset: 2px;
+}
+
+/* Mesmo botão principal da Home */
+.motoristas .motoristas-criar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+    color: var(--white);
+    font-weight: 600;
+}
+
+.motoristas .motoristas-criar:hover {
+    background: var(--blue-700);
+}
+
+.motoristas-card {
+    padding: 8px 22px;
+    border: 1px solid var(--blue-100);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.motoristas-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0;
+}
+
+.motoristas-busca,
+.motoristas-filtro {
+    width: min(100%, 340px);
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--blue-100);
+    border-radius: 8px;
+    background: var(--white);
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+}
+
+.motoristas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.motoristas-tabela th,
+.motoristas-tabela td {
+    padding: 13px 8px;
+    border-bottom: 1px solid var(--blue-50);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.motoristas-tabela th {
+    border-bottom-color: var(--blue-100);
+    color: var(--blue-600);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.motoristas-nome {
+    font-weight: 600;
+}
+
+.motoristas-vencida {
+    color: var(--error);
+    font-weight: 600;
+}
+
+.motoristas-tabela .motoristas-col-acoes {
+    text-align: right;
+}
+
+.motoristas-acoes {
+    display: inline-flex;
+    gap: 20px;
+}
+
+/* Ações como links, iguais ao "Ver todos" da Home */
+.motoristas .motoristas-acoes button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-600);
+    font-weight: 600;
+}
+
+.motoristas .motoristas-acoes button:hover {
+    text-decoration: underline;
+}
+
+/* Largura fixa para "Ativar" e "Desativar" alinharem */
+.motoristas .motoristas-acoes button:last-child {
+    min-width: 70px;
+    text-align: left;
+}
+
+.motoristas-tabela .motoristas-vazio {
+    padding: 32px 8px;
+    color: var(--blue-600);
+    text-align: center;
+}
+
+.motoristas-rodape {
+    margin: 0;
+    padding: 12px 8px 8px;
+    color: var(--blue-600);
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .motoristas-card {
+        padding: 4px 16px 8px;
+    }
+
+    .motoristas-busca {
+        width: 100%;
+    }
+
+    .motoristas-tabela,
+    .motoristas-tabela tbody,
+    .motoristas-tabela tr,
+    .motoristas-tabela td {
+        display: block;
+    }
+
+    .motoristas-tabela thead {
+        display: none;
+    }
+
+    .motoristas-tabela tr {
+        padding: 10px 0;
+        border-top: 1px solid var(--blue-50);
+    }
+
+    .motoristas-tabela td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+        border: 0;
+    }
+
+    .motoristas-tabela td[data-label]::before {
+        color: var(--blue-600);
+        font-weight: 400;
+        content: attr(data-label);
+    }
+
+    .motoristas-tabela .motoristas-vazio {
+        display: block;
+    }
+}
+
+.motoristas-filtro {
+    width: auto;
+    min-width: 170px;
+}
+
+/* CNH perto de vencer */
+.motoristas-atencao {
+    color: var(--blue-700);
+    font-weight: 600;
+}
+
+/* "Desvincular" */
+.motoristas .motoristas-acoes button.perigo {
+    color: var(--error);
+}
