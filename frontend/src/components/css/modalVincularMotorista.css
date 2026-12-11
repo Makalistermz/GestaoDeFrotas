@@ -1,0 +1,114 @@
+/* Só o que o modal de vincular motorista precisa além do modal-veiculo-* */
+
+/* Select no mesmo padrão dos inputs */
+.modal-veiculo-campo select {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border: 1.5px solid var(--blue-100);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--blue-900);
+    font: inherit;
+    font-size: 14px;
+}
+
+.modal-veiculo-campo select:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 4px rgba(59, 129, 191, .16);
+}
+
+.modal-veiculo-campo select[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.modal-veiculo-campo select:disabled {
+    background: var(--blue-50);
+    color: var(--blue-600);
+}
+
+/* Matrícula que já vem do cadastro do usuário: só leitura */
+.modal-veiculo-campo input[readonly] {
+    background: var(--blue-50);
+    color: var(--blue-700);
+}
+
+/* Rótulo do grupo de categorias (um span, igual aos labels dos outros campos) */
+.modal-motorista-rotulo {
+    margin-bottom: 7px;
+    color: var(--blue-800);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-motorista-categorias {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Cada categoria é um botão marcável */
+.modal-veiculo-campo .modal-motorista-categoria {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1.5px solid var(--blue-100);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--blue-700);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-veiculo-campo .modal-motorista-categoria input {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue-700);
+}
+
+.modal-veiculo-campo .modal-motorista-categoria input:focus {
+    box-shadow: none;
+    outline: 2px solid var(--blue-200);
+    outline-offset: 2px;
+}
+
+.modal-veiculo-campo .modal-motorista-categoria:has(input:checked) {
+    border-color: var(--blue-500);
+    background: var(--blue-50);
+    color: var(--blue-800);
+}
+
+.modal-motorista-duplo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start; /* erro em um campo não estica o outro */
+}
+
+.modal-motorista-duplo input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mensagens de erro */
+.modal-veiculo-campo .modal-veiculo-erro {
+    margin: 6px 0 0;
+    color: var(--error);
+    font-size: 12px;
+}
+
+.modal-veiculo-campo .modal-veiculo-erro:empty {
+    display: none;
+}
+
+@media (max-width: 560px) {
+    .modal-motorista-duplo {
+        grid-template-columns: 1fr;
+    }
+}
