@@ -184,4 +184,40 @@ export class MotoristaService {
             },
         });
     }
+
+    async listarDetalhesMotorista(usuarioAtual: number, usuarioSelecionado: number) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        const usuario = await this.prisma.pessoas.findUnique({
+            where: { id: usuarioSelecionado },
+            select: { ativo: true, motorista: true },
+        });
+
+        if (!usuario) {
+            throw new BadRequestException("Usuário não encontrado");
+        }
+
+        if (!usuario.ativo) {
+            throw new BadRequestException("Não é possível ver detalhes de um usuário desativado.");
+        }
+
+        if (!usuario.motorista) {
+            throw new BadRequestException("Este usuário não é motorista.");
+        }
+
+        return await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioSelecionado,
+                motorista: true,
+            },
+            select: {
+                id: true,
+                nome: true,
+                matricula: true,
+                categoria_da_cnh: true,
+                validade_cnh: true,
+                numero_cnh: true,
+            },
+        });
+    }
 }
