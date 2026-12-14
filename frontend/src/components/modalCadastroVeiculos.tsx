@@ -75,7 +75,7 @@ export default function ModalCadastroVeiculos({
     }
 
     return (
-        <div className="modal-veiculo display-flex">
+        <div className="modal-veiculo display-flex cs-fade-in">
             <header className="modal-veiculo-cabecalho display-flex">
                 <div>
                     <h1>Cadastro de veículos</h1>
@@ -197,7 +197,7 @@ export default function ModalCadastroVeiculos({
 
                     <div className="modal-veiculo-rodape display-flex">
                         <div>
-                            <button className="modal-veiculo-criar" type="submit">Criar veículo</button>
+                            <button className="modal-veiculo-criar btn-cs-primaria-grad" type="submit">Criar veículo</button>
                         </div>
                     </div>
                 </form>
