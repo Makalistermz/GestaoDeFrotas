@@ -5,20 +5,19 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(10, 21, 31, .62);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(3px);
 }
 
 .modal-cadastro {
     width: min(100%, 680px);
     max-height: min(760px, calc(100vh - 48px));
     overflow-y: auto;
-    border: 1px solid var(--blue-100);
-    border-radius: 20px;
-    background: var(--white);
-    box-shadow: 0 24px 60px -24px rgba(10, 21, 31, .7);
-    color: var(--blue-900);
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    border: 1px solid var(--c1-xlt);
+    border-radius: var(--cs-raio);
+    background: #fff;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, .2);
+    color: var(--cs-texto);
 }
 
 .modal-cadastro-cabecalho {
@@ -26,11 +25,13 @@
     justify-content: space-between;
     gap: 20px;
     padding: 28px 30px 22px;
-    border-bottom: 1px solid var(--blue-100);
+    background: linear-gradient(135deg, var(--c1-dk), var(--c1));
+    color: #fff;
+    border-bottom: 1px solid var(--c1-ltt);
 }
 
 .modal-cadastro-sobrancelha {
-    color: var(--blue-500);
+    color: var(--cs-alerta);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .12em;
@@ -39,14 +40,14 @@
 
 .modal-cadastro h2 {
     margin: 5px 0 6px;
-    color: var(--blue-800);
+    color: #fff;
     font-size: 22px;
     line-height: 1.2;
 }
 
 .modal-cadastro-cabecalho p {
     margin: 0;
-    color: var(--blue-600);
+    color: color-mix(in srgb, #fff 82%, transparent);
     font-size: 14px;
     line-height: 1.5;
 }
@@ -59,13 +60,12 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--blue-600);
+    color: #fff;
     cursor: pointer;
 }
 
 .modal-cadastro-fechar:hover {
-    background: var(--blue-50);
-    color: var(--blue-800);
+    background: rgba(255, 255, 255, .14);
 }
 
 .modal-cadastro-form {
@@ -75,7 +75,7 @@
 
 .modal-cadastro-campo label {
     margin-bottom: 7px;
-    color: var(--blue-800);
+    color: var(--cs-secundaria);
     font-size: 13px;
     font-weight: 600;
 }
@@ -84,10 +84,10 @@
 .modal-cadastro-campo select {
     width: 100%;
     height: 46px;
-    border: 1.5px solid var(--blue-100);
-    border-radius: 10px;
-    background: var(--white);
-    color: var(--blue-900);
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #FAFCFF;
+    color: var(--cs-texto);
     font: inherit;
     font-size: 14px;
 }
@@ -101,27 +101,27 @@
 }
 
 .modal-cadastro-input input::placeholder {
-    color: var(--blue-400);
+    color: color-mix(in srgb, var(--cs-primaria) 45%, white);
 }
 
 .modal-cadastro-input input:focus,
 .modal-cadastro-campo select:focus {
     outline: none;
-    border-color: var(--blue-500);
-    box-shadow: 0 0 0 4px rgba(59, 129, 191, .16);
+    border-color: var(--cs-primaria);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-primaria) 16%, transparent);
 }
 
 .modal-cadastro-input input[aria-invalid="true"] {
-    border-color: #c93c3c;
+    border-color: var(--cs-destaque);
 }
 
 .modal-cadastro-input input[aria-invalid="true"]:focus {
-    box-shadow: 0 0 0 4px rgba(201, 60, 60, .16);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-destaque) 18%, transparent);
 }
 
 .modal-cadastro-erro {
     margin: 6px 0 0;
-    color: #b42318;
+    color: var(--c2-dk);
     font-size: 12px;
     line-height: 1.35;
 }
@@ -130,7 +130,7 @@
     top: 50%;
     left: 14px;
     transform: translateY(-50%);
-    color: var(--blue-500);
+    color: var(--c1-lt);
     pointer-events: none;
 }
 
@@ -143,8 +143,8 @@
     margin: -2px 0 0;
     padding: 11px 13px;
     border-radius: 10px;
-    background: var(--blue-50);
-    color: var(--blue-700);
+    background: var(--c1-xlt);
+    color: var(--cs-primaria);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -157,42 +157,28 @@
 
 .modal-cadastro-acoes button {
     height: 44px;
-    border-radius: var(--radius);
+    border-radius: 8px;
     padding: 0 16px;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-}
-
-.modal-cadastro-cancelar {
-    border: 1.5px solid var(--blue-100);
-    background: var(--white);
-    color: var(--blue-700);
-}
-
-.modal-cadastro-cancelar:hover {
-    border-color: var(--blue-200);
-    background: var(--blue-50);
+    transition: transform .15s, background .15s, border-color .15s, color .15s;
 }
 
 .modal-cadastro-salvar {
     align-items: center;
     gap: 8px;
-    border: 0;
-    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
-    box-shadow: 0 8px 16px -10px rgba(38, 84, 124, .8);
-    color: var(--white);
+    box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--cs-primaria) 75%, transparent);
 }
 
 .modal-cadastro-salvar:hover {
-    filter: brightness(1.06);
     transform: translateY(-1px);
 }
 
 .modal-cadastro-acoes button:focus-visible,
 .modal-cadastro-fechar:focus-visible {
-    outline: 3px solid var(--blue-200);
+    outline: 3px solid var(--c1-ltt);
     outline-offset: 2px;
 }
 

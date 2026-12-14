@@ -5,44 +5,44 @@
     margin-top: 20px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--blue-500);
+    color: var(--cs-primaria);
     text-decoration: none;
     transition: color .2s, gap .2s;
 }
 
-.fp-back:hover { 
-    color: var(--blue-700); 
-    gap: 10px; 
+.fp-back:hover {
+    color: var(--c1-dk);
+    gap: 10px;
 }
 
-.fp-back:focus-visible { 
-    outline: 2px solid var(--blue-500); 
-    outline-offset: 3px; 
-    border-radius: 4px; 
+.fp-back:focus-visible {
+    outline: 2px solid var(--cs-primaria);
+    outline-offset: 3px;
+    border-radius: 4px;
 }
 
 /* ---------- Estado de sucesso ---------- */
-.fp-success { 
-    text-align: left; 
-    animation: fp-fade .5s ease both; 
+.fp-success {
+    text-align: left;
+    animation: fp-fade .5s ease both;
 }
 
 .fp-success-icon {
-    width: 64px; 
+    width: 64px;
     height: 64px;
     border-radius: 18px;
-    display: grid; 
+    display: grid;
     place-items: center;
     margin-bottom: 20px;
-    color: var(--blue-700);
-    background: var(--blue-50);
-    box-shadow: 0 0 0 8px rgba(189, 213, 235, .35);
+    color: color-mix(in srgb, var(--cs-sucesso) 55%, black);
+    background: var(--c4-lt);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--cs-sucesso) 16%, transparent);
 }
 
 /* <a> com aparência do botão principal */
-.fp-btn-link { 
-    text-decoration: none; 
-    margin-top: 8px; 
+.fp-btn-link {
+    text-decoration: none;
+    margin-top: 8px;
 }
 
 .fp-resend {
@@ -55,39 +55,39 @@
     font: inherit;
     font-size: 13px;
     font-weight: 600;
-    color: var(--blue-500);
+    color: var(--cs-primaria);
     cursor: pointer;
     border-radius: 8px;
     transition: color .2s, background .2s;
 }
 
-.fp-resend:hover:not(:disabled) { 
-    color: var(--blue-700); 
-    background: var(--blue-50);
+.fp-resend:hover:not(:disabled) {
+    color: var(--c1-dk);
+    background: var(--c1-xlt);
 }
 
-.fp-resend:focus-visible { 
-    outline: 2px solid var(--blue-500); 
+.fp-resend:focus-visible {
+    outline: 2px solid var(--cs-primaria);
 }
 
-.fp-resend:disabled { 
-    color: var(--blue-300); 
-    cursor: not-allowed; 
+.fp-resend:disabled {
+    color: var(--c1-ltt);
+    cursor: not-allowed;
 }
 
-@keyframes fp-fade { 
-    from { 
-        opacity: 0; 
-        transform: translateY(10px); 
-    } 
-    to { 
-        opacity: 1; 
-        transform: none; 
-    } 
+@keyframes fp-fade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fp-success { 
-        animation: none; 
+    .fp-success {
+        animation: none;
     }
 }

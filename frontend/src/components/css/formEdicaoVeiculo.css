@@ -3,8 +3,9 @@
     flex-direction: column;
     gap: 4px;
     margin-bottom: 12px;
-    color: var(--blue-700);
+    color: var(--cs-secundaria);
     font-size: 0.875rem;
+    font-weight: 600;
 }
 
 .veiculos-form input,
@@ -12,21 +13,23 @@
     box-sizing: border-box;
     width: 100%;
     padding: 8px 10px;
-    border: 1px solid var(--blue-200);
-    border-radius: var(--radius);
-    background: var(--white);
-    color: var(--blue-950);
+    border: 1px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #FAFCFF;
+    color: var(--cs-texto);
     font: inherit;
+    font-weight: 400;
 }
 
 .veiculos-form textarea {
     resize: vertical;
 }
 
-.veiculos-form input:focus-visible,
-.veiculos-form textarea:focus-visible {
-    outline: 2px solid var(--blue-700);
-    outline-offset: 1px;
+.veiculos-form input:focus,
+.veiculos-form textarea:focus {
+    outline: none;
+    border-color: var(--cs-primaria);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-primaria) 14%, transparent);
 }
 
 .veiculos-form-rodape {
@@ -37,29 +40,23 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 12px 0;
-    border-top: 1px solid var(--blue-100);
-    background: var(--white);
+    border-top: 1px solid var(--c1-xlt);
+    background: #fff;
 }
 
 .veiculos-form-rodape p {
     width: 100%;
     margin: 0;
-    color: var(--error);
+    color: var(--c2-dk);
 }
 
 .veiculos-form-rodape button {
     padding: 8px 16px;
-    border: 1px solid var(--blue-700);
-    border-radius: var(--radius);
-    background: var(--white);
-    color: var(--blue-700);
+    border-radius: 8px;
     font: inherit;
+    font-weight: 600;
     cursor: pointer;
-}
-
-.veiculos-form-rodape .veiculos-form-salvar {
-    background: var(--blue-700);
-    color: var(--white);
+    transition: background .15s, color .15s;
 }
 
 .veiculos-form-rodape button:disabled {

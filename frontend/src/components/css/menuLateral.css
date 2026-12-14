@@ -1,13 +1,9 @@
 /* Estrutura das telas do administrador: menu lateral + barra superior.
-   Usa as variáveis de cor (:root) definidas no login.css */
+   Segue os tokens de cor e tipografia definidos em theme.css e GUIA-DE-ESTILO.md */
 
 .adm {
     grid-template-columns: 264px minmax(0, 1fr);
     min-height: 100vh;
-
-    background: var(--blue-50);
-    color: var(--blue-900);
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
 }
 
 .adm *,
@@ -25,8 +21,8 @@
 
     flex-direction: column;
 
-    background: var(--blue-900);
-    color: var(--blue-100);
+    background: linear-gradient(175deg, var(--c1-dkk), var(--c1-dk), var(--c1));
+    color: color-mix(in srgb, #fff 82%, transparent);
     overflow-y: auto;
 }
 
@@ -34,7 +30,7 @@
     align-items: center;
     gap: 12px;
     padding: 4px 8px 20px;
-    border-bottom: 1px solid rgba(189, 213, 235, .14);
+    border-bottom: 1px solid rgba(255, 255, 255, .14);
 }
 
 .adm-logo {
@@ -45,8 +41,8 @@
     place-items: center;
 
     border-radius: 12px;
-    background: rgba(252, 252, 252, .12);
-    border: 1px solid rgba(252, 252, 252, .25);
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .25);
 }
 
 .adm-logo img {
@@ -56,13 +52,13 @@
 }
 
 .adm-marca-texto strong {
-    color: var(--white);
+    color: #fff;
     font-size: 15px;
     letter-spacing: .02em;
 }
 
 .adm-marca-texto span {
-    color: var(--blue-200);
+    color: color-mix(in srgb, #fff 72%, transparent);
     font-size: 12px;
 }
 
@@ -76,12 +72,12 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--blue-100);
+    color: #fff;
     cursor: pointer;
 }
 
 .adm-fechar:hover {
-    background: rgba(252, 252, 252, .1);
+    background: rgba(255, 255, 255, .12);
 }
 
 .adm-nav {
@@ -93,7 +89,7 @@
     margin: 0;
     padding: 16px 12px 8px;
 
-    color: var(--blue-300);
+    color: color-mix(in srgb, #fff 55%, transparent);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .14em;
@@ -106,7 +102,7 @@
     padding: 11px 12px;
 
     border-radius: 10px;
-    color: var(--blue-100);
+    color: color-mix(in srgb, #fff 84%, transparent);
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
@@ -115,18 +111,31 @@
 }
 
 .adm-item:hover {
-    background: rgba(252, 252, 252, .07);
-    color: var(--white);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.adm-item:hover::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    width: 4px;
+    height: 20px;
+    transform: translateY(-50%);
+
+    border-radius: 0 4px 4px 0;
+    background: var(--cs-alerta);
 }
 
 .adm-item:focus-visible {
-    outline: 2px solid var(--blue-300);
+    outline: 2px solid var(--cs-alerta);
     outline-offset: 2px;
 }
 
 .adm-item.ativo {
-    background: rgba(252, 252, 252, .12);
-    color: var(--white);
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
     font-weight: 600;
 }
 
@@ -140,14 +149,14 @@
     transform: translateY(-50%);
 
     border-radius: 0 4px 4px 0;
-    background: var(--blue-300);
+    background: var(--cs-sucesso);
 }
 
 .adm-usuario {
     align-items: center;
     gap: 10px;
     padding: 14px 8px 0;
-    border-top: 1px solid rgba(189, 213, 235, .14);
+    border-top: 1px solid rgba(255, 255, 255, .14);
 }
 
 .adm-avatar {
@@ -158,8 +167,8 @@
     place-items: center;
 
     border-radius: 50%;
-    background: var(--blue-700);
-    color: var(--white);
+    background: linear-gradient(135deg, var(--c1), var(--c1-lt));
+    color: #fff;
 }
 
 .adm-usuario-texto {
@@ -172,12 +181,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    color: var(--white);
+    color: #fff;
     font-size: 14px;
 }
 
 .adm-usuario-texto span {
-    color: var(--blue-200);
+    color: color-mix(in srgb, #fff 72%, transparent);
     font-size: 12px;
 }
 
@@ -191,27 +200,27 @@
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--blue-200);
+    color: color-mix(in srgb, #fff 76%, transparent);
     cursor: pointer;
 
     transition: background .2s, color .2s;
 }
 
 .adm-sair:hover {
-    background: rgba(252, 252, 252, .1);
-    color: var(--white);
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
 }
 
 .adm-sair:focus-visible,
 .adm-fechar:focus-visible {
-    outline: 2px solid var(--blue-300);
+    outline: 2px solid var(--cs-alerta);
 }
 
 .adm-sombra {
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(10, 21, 31, .6);
+    background: rgba(0, 0, 0, .55);
     animation: adm-aparecer .25s ease;
 }
 
@@ -231,8 +240,9 @@
     align-items: center;
     gap: 16px;
 
-    background: var(--white);
-    border-bottom: 1px solid var(--blue-100);
+    background: #fff;
+    border-bottom: 1px solid var(--c1-xlt);
+    box-shadow: var(--cs-sombra-card);
 }
 
 .adm-busca {
@@ -245,7 +255,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--blue-400);
+    color: var(--c1-lt);
     pointer-events: none;
 }
 
@@ -254,10 +264,10 @@
     height: 42px;
     padding: 0 14px 0 42px;
 
-    border: 1.5px solid var(--blue-100);
-    border-radius: var(--radius);
-    background: var(--white);
-    color: var(--blue-900);
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #FAFCFF;
+    color: var(--cs-texto);
 
     font: inherit;
     font-size: 14px;
@@ -265,17 +275,17 @@
 }
 
 .adm-busca input::placeholder {
-    color: var(--blue-400);
+    color: color-mix(in srgb, var(--cs-primaria) 55%, white);
 }
 
 .adm-busca input:hover {
-    border-color: var(--blue-200);
+    border-color: var(--c1-lt);
 }
 
 .adm-busca input:focus {
     outline: none;
-    border-color: var(--blue-500);
-    box-shadow: 0 0 0 4px rgba(59, 129, 191, .18);
+    border-color: var(--cs-primaria);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-primaria) 16%, transparent);
 }
 
 .adm-topo-acoes {
@@ -292,20 +302,20 @@
     place-items: center;
 
     border: 0;
-    border-radius: var(--radius);
+    border-radius: 10px;
     background: transparent;
-    color: var(--blue-700);
+    color: var(--cs-primaria);
     cursor: pointer;
 
     transition: background .2s;
 }
 
 .adm-icone-botao:hover {
-    background: var(--blue-50);
+    background: var(--c1-xlt);
 }
 
 .adm-icone-botao:focus-visible {
-    outline: 2px solid var(--blue-500);
+    outline: 2px solid var(--cs-primaria);
 }
 
 .adm-hamburguer {
@@ -319,8 +329,8 @@
     height: 10px;
 
     border-radius: 50%;
-    background: var(--error);
-    border: 2px solid var(--white);
+    background: var(--cs-destaque);
+    border: 2px solid #fff;
 }
 
 .adm-main {
@@ -357,7 +367,7 @@
         transform: none;
         visibility: visible;
         transition-delay: 0s;
-        box-shadow: 24px 0 48px -24px rgba(10, 21, 31, .6);
+        box-shadow: 24px 0 48px -24px rgba(0, 0, 0, .55);
     }
 
     .adm-item.ativo::before {

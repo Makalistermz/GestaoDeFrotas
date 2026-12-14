@@ -87,7 +87,7 @@ export default function ModalConfirmacao({
             }}
         >
             <div
-                className="modal-confirmacao"
+                className="modal-confirmacao cs-fade-in"
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="modal-confirmacao-titulo"
@@ -100,7 +100,7 @@ export default function ModalConfirmacao({
                     <button
                         ref={botaoCancelar}
                         type="button"
-                        className="modal-confirmacao-cancelar"
+                        className="modal-confirmacao-cancelar btn-cs-contorno"
                         disabled={carregando}
                         onClick={aoCancelar}
                     >
@@ -109,7 +109,7 @@ export default function ModalConfirmacao({
                     <button
                         ref={botaoConfirmar}
                         type="button"
-                        className={perigo ? "modal-confirmacao-confirmar perigo" : "modal-confirmacao-confirmar"}
+                        className={`modal-confirmacao-confirmar ${perigo ? "btn-cs-destaque" : "btn-cs-primaria-grad"}`}
                         disabled={carregando}
                         onClick={aoConfirmar}
                     >

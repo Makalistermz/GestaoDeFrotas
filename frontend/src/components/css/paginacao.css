@@ -5,7 +5,7 @@
     align-items: center;
     gap: 12px;
     margin-top: 14px;
-    color: #33648f;
+    color: color-mix(in srgb, var(--cs-texto) 72%, var(--cs-fundo));
     font-size: 13px;
 }
 
@@ -36,16 +36,18 @@
 .paginacao select,
 .paginacao button {
     height: 32px;
-    border: 1px solid #c3d6e8;
+    border: 1px solid var(--c1-ltt);
     border-radius: 7px;
     background-color: #fff;
-    color: #1b3a57;
+    color: var(--cs-texto);
     font: inherit;
     cursor: pointer;
+    transition: border-color .15s, background-color .15s;
 }
 
 .paginacao select {
     padding: 0 8px;
+    background-color: #FAFCFF;
 }
 
 .paginacao button {
@@ -54,23 +56,24 @@
 }
 
 .paginacao button:hover:not(:disabled) {
-    border-color: #26547c;
+    border-color: var(--cs-primaria);
+    background-color: var(--c1-xlt);
 }
 
 .paginacao select:focus-visible,
 .paginacao button:focus-visible {
-    outline: 2px solid #3b7ab3;
+    outline: 2px solid var(--cs-primaria);
     outline-offset: 2px;
 }
 
 .paginacao button.atual {
-    border-color: #26547c;
-    background-color: #26547c;
+    border-color: var(--cs-primaria);
+    background-color: var(--cs-primaria);
     color: #fff;
     font-weight: 600;
 }
 
 .paginacao button:disabled {
-    color: #b9c1c8;
+    color: color-mix(in srgb, var(--cs-texto) 35%, var(--cs-fundo));
     cursor: default;
 }

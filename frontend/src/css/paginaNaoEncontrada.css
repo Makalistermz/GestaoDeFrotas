@@ -2,14 +2,12 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: var(--white);
-    color: var(--blue-950);
 }
 
 .erro404-topo,
 .erro404-rodape {
     padding: 16px clamp(20px, 6vw, 72px);
-    color: var(--blue-700);
+    color: var(--cs-primaria);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -19,7 +17,8 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 1px solid var(--blue-200);
+    background: #fff;
+    border-bottom: 1px solid var(--c1-ltt);
 }
 
 .erro404-topo span:first-child {
@@ -36,7 +35,7 @@
 
 .erro404-etiqueta {
     margin: 0 0 8px;
-    color: var(--blue-700);
+    color: var(--cs-destaque);
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -45,14 +44,15 @@
 
 .erro404-conteudo h1 {
     margin: 0 0 12px;
+    color: var(--cs-primaria);
     font-size: 1.5rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .erro404-texto {
     margin: 0 0 20px;
     max-width: 52ch;
-    color: var(--blue-800);
+    color: color-mix(in srgb, var(--cs-texto) 80%, var(--cs-fundo));
     line-height: 1.55;
 }
 
@@ -61,10 +61,10 @@
     margin-bottom: 28px;
     padding: 8px 12px;
     overflow-wrap: anywhere;
-    border: 1px solid var(--blue-200);
-    border-radius: var(--radius);
-    background: var(--blue-50);
-    color: var(--blue-900);
+    border: 1px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: var(--c1-xlt);
+    color: var(--cs-secundaria);
     font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
     font-size: 0.8125rem;
 }
@@ -76,37 +76,19 @@
 
 .erro404-acoes button {
     padding: 10px 20px;
-    border: 1px solid var(--blue-700);
-    border-radius: var(--radius);
+    border-radius: 8px;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-}
-
-.erro404-inicio {
-    background: var(--blue-700);
-    color: var(--white);
-}
-
-.erro404-inicio:hover {
-    background: var(--blue-800);
-}
-
-.erro404-voltar {
-    background: transparent;
-    color: var(--blue-700);
-}
-
-.erro404-voltar:hover {
-    background: var(--blue-50);
+    transition: background .15s, border-color .15s, color .15s;
 }
 
 .erro404-acoes button:focus-visible {
-    outline: 2px solid var(--blue-700);
+    outline: 2px solid var(--cs-primaria);
     outline-offset: 2px;
 }
 
 .erro404-rodape {
-    border-top: 1px solid var(--blue-200);
+    border-top: 1px solid var(--c1-ltt);
     font-size: 0.6875rem;
 }

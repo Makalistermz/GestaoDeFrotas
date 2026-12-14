@@ -29,8 +29,8 @@ export default function AlterarSenha() {
 
     if (!token) {
         return (
-            <main className="redefine invalid--redefine display-grid">
-            <section className="invalid__message" role="alert" aria-labelledby="invalid-titulo">
+            <main className="redefine invalid--redefine display-grid main">
+            <section className="invalid__message cs-fade-in" role="alert" aria-labelledby="invalid-titulo">
                 <div className="redefine__icon-error display-grid">
                     <svg {...icon} width={30} height={30}>
                         <path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1l-1 1" />
@@ -56,7 +56,7 @@ export default function AlterarSenha() {
                 </div>
 
                 <div className="invalid__actions display-grid">
-                    <Link to="/solicitar/troca-senha" className="invalid__primary display-flex">
+                    <Link to="/solicitar/troca-senha" className="invalid__primary display-flex btn-cs-primaria-grad">
                         Solicitar novo link
                     </Link>
 
@@ -122,7 +122,7 @@ export default function AlterarSenha() {
     ];
 
     return (
-        <div className="auth-page display-grid">
+        <div className="auth-page display-grid main">
             <aside className="auth-brand display-flex position-relative">
                 <svg className="auth-routes position-absolute" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <path id="rota-principal" className="route-line" d="M-20 620 C 120 560, 160 420, 300 440 S 480 300, 640 240" />
@@ -159,7 +159,7 @@ export default function AlterarSenha() {
             </aside>
 
             <main className="auth-panel display-grid">
-                <section className="auth-card" aria-labelledby="auth-titulo">
+                <section className="auth-card cs-fade-in" aria-labelledby="auth-titulo">
                     <h2 id="auth-titulo">Troca de senha</h2>
                     <p className="auth-sub">Defina uma nova senha para acessar o sistema</p>
 
@@ -262,7 +262,7 @@ export default function AlterarSenha() {
 
                         <button 
                             type="submit" 
-                            className={`auth-btn display-flex${loading ? ' loading' : ''}`} 
+                            className={`auth-btn display-flex btn-cs-primaria-grad${loading ? ' loading' : ''}`} 
                             disabled={loading}
                         >
                             <span className="auth-spinner display-block" aria-hidden="true" />

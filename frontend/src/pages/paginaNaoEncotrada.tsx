@@ -6,13 +6,13 @@ export default function PaginaNaoEncontrada() {
     const { pathname } = useLocation();
 
     return (
-        <div className="erro404">
+        <div className="erro404 main">
             <header className="erro404-topo">
                 <span>SECTRAN</span>
                 <span>Gestão de Frotas</span>
             </header>
 
-            <main className="erro404-conteudo">
+            <main className="erro404-conteudo cs-fade-in">
                 <p className="erro404-etiqueta">Erro 404</p>
                 <h1>Página não encontrada</h1>
                 <p className="erro404-texto">
@@ -22,10 +22,10 @@ export default function PaginaNaoEncontrada() {
                 <code className="erro404-caminho">{pathname}</code>
 
                 <div className="erro404-acoes display-flex">
-                    <button type="button" className="erro404-inicio" onClick={() => navegar("/")}>
+                    <button type="button" className="erro404-inicio btn-cs-primaria-grad" onClick={() => navegar("/")}>
                         Ir para o início
                     </button>
-                    <button type="button" className="erro404-voltar" onClick={() => navegar(-1)}>
+                    <button type="button" className="erro404-voltar btn-cs-contorno" onClick={() => navegar(-1)}>
                         Voltar
                     </button>
                 </div>
