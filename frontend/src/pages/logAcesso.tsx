@@ -143,13 +143,13 @@ export default function LogAcesso() {
     };
 
     return (
-        <div className="logs-page">
+        <div className="logs-page cs-fade-in">
             <header className="display-flex logs-header">
                 <div>
                     <h1>Log de acesso</h1>
                     <p>Acompanhe entradas, saídas e tentativas de acesso ao sistema</p>
                 </div>
-                <button type="button" className="display-flex logs-btn-primary" onClick={exportarCsv} disabled={!filtrados.length}>
+                <button type="button" className="display-flex logs-btn-primary btn-cs-primaria-grad" onClick={exportarCsv} disabled={!filtrados.length}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M12 3v12" />
                         <path d="m7 10 5 5 5-5" />
@@ -236,7 +236,7 @@ export default function LogAcesso() {
                                         <td className="logs-mono">{l.ip}</td>
                                         <td>{l.navegador} - {l.sistema}</td>
                                         <td>
-                                            <span className={`display-flex logs-status logs-status--${l.status}`}>
+                                            <span className={`cs-status ${l.status === "sucesso" ? "sucesso" : "erro"}`}>
                                                 {l.status === "sucesso" ? "Sucesso" : "Falha"}
                                             </span>
                                         </td>
