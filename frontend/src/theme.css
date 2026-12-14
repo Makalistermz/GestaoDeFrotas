@@ -1,0 +1,244 @@
+/* =============================================================
+   theme.css — Base de tema reutilizável (identidade PMSMJ)
+   -------------------------------------------------------------
+   Ponto de partida para novos projetos. Requer Bootstrap 5.3+
+   e Font Awesome. Consulte docs/GUIA-DE-ESTILO.md.
+
+   COMO USAR:
+   1. Inclua APÓS o bootstrap.min.css.
+   2. Ajuste apenas os 7 hex-base em ":root" abaixo — todo o
+      resto (tons, botões, componentes) se re-tematiza sozinho.
+   3. Aplique cores/fontes SEMPRE por variável, nunca hex fixo.
+   ============================================================= */
+
+/* ---------- 1. Tokens base (ajuste aqui) ---------- */
+:root {
+    --cs-primaria:   #26547C; /* navy — cabeçalhos, botões, títulos */
+    --cs-secundaria: #1D3F5E; /* fundos escuros / gradientes        */
+    --cs-destaque:   #EF476F; /* rosa — chamarizes                  */
+    --cs-sucesso:    #06D6A0; /* verde — confirmações               */
+    --cs-alerta:     #FFD166; /* amarelo — avisos / item ativo      */
+    --cs-texto:      #2D2D2F; /* corpo de texto                     */
+    --cs-fundo:      #F5F7FA; /* fundo geral                        */
+
+    --cs-fonte-principal: 'Nunito', system-ui, -apple-system, sans-serif;
+    --cs-fonte-titulos:   'Nunito', system-ui, -apple-system, sans-serif;
+
+    /* Bootstrap segue a primária */
+    --bs-primary: var(--cs-primaria);
+
+    /* ---------- 2. Escala derivada (NÃO editar) ---------- */
+    --c1:     var(--cs-primaria);
+    --c1-dk:  color-mix(in srgb, var(--cs-primaria) 75%, black);
+    --c1-dkk: color-mix(in srgb, var(--cs-primaria) 50%, black);
+    --c1-lt:  color-mix(in srgb, var(--cs-primaria) 75%, white);
+    --c1-ltt: color-mix(in srgb, var(--cs-primaria) 25%, white);
+    --c1-xlt: color-mix(in srgb, var(--cs-primaria) 12.5%, white);
+    --c2:     var(--cs-destaque);
+    --c2-dk:  color-mix(in srgb, var(--cs-destaque) 75%, black);
+    --c2-lt:  color-mix(in srgb, var(--cs-destaque) 25%, white);
+    --c3:     var(--cs-alerta);
+    --c3-dk:  color-mix(in srgb, var(--cs-alerta) 87.5%, black);
+    --c3-lt:  color-mix(in srgb, var(--cs-alerta) 25%, white);
+    --c4:     var(--cs-sucesso);
+    --c4-dk:  color-mix(in srgb, var(--cs-sucesso) 75%, black);
+    --c4-lt:  color-mix(in srgb, var(--cs-sucesso) 25%, white);
+
+    --cs-raio:        14px;
+    --cs-sombra-card: 0 2px 12px rgba(38, 84, 124, .10);
+}
+
+/* ---------- 3. Base tipográfica ---------- */
+.main {
+    font-family: var(--cs-fonte-principal);
+    color: var(--cs-texto);
+    background-color: var(--cs-fundo) !important;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6, .cs-titulo { font-family: var(--cs-fonte-titulos); }
+a { color: var(--cs-primaria); }
+a:hover { color: color-mix(in srgb, var(--cs-primaria) 80%, black); }
+
+/* ---------- 4. Utilidades de cor ---------- */
+.texto-primaria   { color: var(--cs-primaria) !important; }
+.texto-destaque   { color: var(--cs-destaque) !important; }
+.texto-sucesso    { color: var(--cs-sucesso) !important; }
+.fundo-primaria   { background-color: var(--cs-primaria) !important; color: #fff; }
+.fundo-secundaria { background-color: var(--cs-secundaria) !important; color: #fff; }
+
+/* ---------- 5. Botões do tema ---------- */
+.btn-cs-primaria {
+    background-color: var(--cs-primaria);
+    border-color: var(--cs-primaria);
+    color: #fff;
+}
+.btn-cs-primaria:hover, .btn-cs-primaria:focus {
+    background-color: color-mix(in srgb, var(--cs-primaria) 85%, black);
+    border-color: color-mix(in srgb, var(--cs-primaria) 85%, black);
+    color: #fff;
+}
+.btn-cs-destaque {
+    background-color: var(--cs-destaque);
+    border-color: var(--cs-destaque);
+    color: #fff;
+}
+.btn-cs-destaque:hover, .btn-cs-destaque:focus {
+    background-color: color-mix(in srgb, var(--cs-destaque) 85%, black);
+    border-color: color-mix(in srgb, var(--cs-destaque) 85%, black);
+    color: #fff;
+}
+.btn-cs-contorno {
+    border: 1px solid var(--cs-primaria);
+    color: var(--cs-primaria);
+    background: transparent;
+}
+.btn-cs-contorno:hover { background-color: var(--cs-primaria); color: #fff; }
+
+/* Variantes em gradiente (padrão painel administrativo) */
+.btn-cs-primaria-grad {
+    background: linear-gradient(135deg, var(--c1), var(--c1-lt));
+    border: none;
+    color: #fff;
+}
+.btn-cs-primaria-grad:hover { background: linear-gradient(135deg, var(--c1-lt), var(--c1)); color: #fff; }
+
+/* ---------- 6. Foco de formulário tematizado ---------- */
+.form-control:focus, .form-select:focus {
+    border-color: var(--cs-primaria);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-primaria) 25%, transparent);
+}
+
+/* ---------- 7. Cartão padrão ---------- */
+.cs-card {
+    border: 0;
+    border-radius: var(--cs-raio);
+    box-shadow: var(--cs-sombra-card);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.cs-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+
+/* ---------- 8. Badges de status ---------- */
+.cs-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: .73rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+.cs-status.sucesso { background: var(--cs-sucesso); color: #0a4035; }
+.cs-status.aviso   { background: var(--cs-alerta);  color: #5a3e00; }
+.cs-status.info    { background: var(--cs-primaria); color: #fff; }
+.cs-status.erro    { background: var(--cs-destaque); color: #fff; }
+.cs-status.neutro  { background: #e2e8f0; color: #475569; }
+
+/* ---------- 9. Overlay de processamento (spec fixa) ---------- */
+.cs-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms ease, visibility 180ms ease;
+}
+.cs-overlay.ativo { opacity: 1; visibility: visible; }
+.cs-overlay-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .18);
+    padding: 2rem 2.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .9rem;
+    transform: scale(.96);
+    transition: transform 180ms ease;
+}
+.cs-overlay.ativo .cs-overlay-card { transform: scale(1); }
+.cs-overlay-spinner {
+    width: 2.6rem;
+    height: 2.6rem;
+    color: var(--cs-primaria);
+    border-width: .3em;
+}
+.cs-overlay-texto { color: var(--cs-primaria); font-weight: 700; font-size: 1.05rem; }
+
+/* Marcação do overlay:
+   <div class="cs-overlay"><div class="cs-overlay-card">
+       <div class="spinner-border cs-overlay-spinner"></div>
+       <div class="cs-overlay-texto">Processando...</div>
+   </div></div>  ·  alterne a classe .ativo via JS */
+
+/* ---------- 10. Entrada suave de conteúdo ---------- */
+.cs-fade-in { animation: csFadeIn .25s ease; }
+@keyframes csFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 11. Filete institucional ----------
+   Faixa fina de 4 cores da paleta, usada logo acima do menu do portal.
+   Marcação:  <div class="filete"><i></i><i></i><i></i><i></i></div>
+   No modo alto contraste, oculte-a: sendo só cor, viraria uma faixa vazia. */
+.filete { display: flex; height: 5px; }
+.filete i { flex: 1; }
+.filete i:nth-child(1) { background: var(--cs-alerta); }
+.filete i:nth-child(2) { background: var(--cs-sucesso); }
+.filete i:nth-child(3) { background: var(--cs-destaque); }
+.filete i:nth-child(4) { background: var(--c1-lt); }
+
+/* ---------- 12. Voltar ao topo ----------
+   Marcação:  <button id="btnTopo" type="button" title="Voltar ao topo"
+                      aria-label="Voltar ao topo"><i class="fa-solid fa-chevron-up"></i></button>
+
+   Comportamento (a classe .visible é ligada a partir de 300px de rolagem):
+     const b = document.getElementById("btnTopo");
+     window.addEventListener("scroll", () => {
+         b.classList.toggle("visible", window.scrollY > 300);
+     }, { passive: true });
+     b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+   O bottom maior no celular abre espaço para uma barra de navegação inferior;
+   sem ela no projeto, use o mesmo valor do desktop nas duas larguras. */
+#btnTopo {
+    position: fixed; bottom: 84px; right: 20px; z-index: 999;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--cs-primaria); color: #fff; border: none;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--cs-primaria) 35%, transparent);
+    display: none; align-items: center; justify-content: center;
+    font-size: 1.1rem; cursor: pointer; transition: all .2s;
+}
+#btnTopo:hover {
+    background: color-mix(in srgb, var(--cs-primaria) 80%, white);
+    transform: translateY(-2px);
+}
+#btnTopo.visible { display: flex; }
+@media (min-width: 769px) { #btnTopo { bottom: 28px; } }
+
+/* ---------- 13. Seção de título com régua ---------- */
+.cs-secao-titulo {
+    font-weight: 800;
+    color: var(--cs-primaria);
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1.6rem;
+}
+.cs-secao-titulo::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 46%;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--cs-destaque);
+}
