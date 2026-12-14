@@ -1,5 +1,5 @@
 /* Dashboard inicial do administrador.
-   Usa as variáveis de cor (:root) definidas no login.css */
+   Segue os tokens de cor e tipografia definidos em theme.css e GUIA-DE-ESTILO.md */
 
 .dash {
     gap: 24px;
@@ -15,14 +15,14 @@
 
 .dash-cabecalho h1 {
     margin: 0 0 4px;
-    color: var(--blue-800);
+    color: var(--cs-primaria);
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .dash-cabecalho p {
     margin: 0;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 14px;
 }
 
@@ -39,49 +39,24 @@
     align-items: center;
     gap: 8px;
 
-    border-radius: var(--radius);
+    border-radius: 8px;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
 
-    transition: transform .15s, box-shadow .2s, filter .2s, background .2s, border-color .2s;
+    transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
 }
 
 .dash-btn:focus-visible {
-    outline: 3px solid var(--blue-200);
+    outline: 3px solid var(--c1-ltt);
     outline-offset: 2px;
 }
 
-.dash-btn-primario {
-    border: 0;
-    background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
-    box-shadow: 0 8px 16px -10px rgba(38, 84, 124, .8);
-    color: var(--white);
-}
-
-.dash-btn-primario:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
-}
-
-.dash-btn-secundario {
-    border: 1.5px solid var(--blue-100);
-    background: var(--white);
-    color: var(--blue-700);
-}
-
-.dash-btn-secundario:hover {
-    border-color: var(--blue-200);
-    background: var(--blue-50);
-}
-
 .dash-titulo-secao {
-    margin: 0 0 12px;
-    color: var(--blue-800);
+    margin-top: 0;
     font-size: 16px;
-    font-weight: 700;
 }
 
 /* ---------- Indicadores ---------- */
@@ -90,14 +65,15 @@
     gap: 16px;
 }
 
-.dash-kpi,
 .dash-card {
-    background: var(--white);
-    border: 1px solid var(--blue-100);
-    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--c1-xlt);
+    border-radius: var(--cs-raio);
+    box-shadow: var(--cs-sombra-card);
 }
 
 .dash-kpi {
+    background: #fff;
     padding: 20px;
     flex-direction: column;
     gap: 6px;
@@ -110,7 +86,7 @@
 }
 
 .dash-kpi-rotulo {
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 72%, var(--cs-fundo));
     font-size: 13px;
     font-weight: 600;
 }
@@ -123,15 +99,16 @@
     place-items: center;
 
     border-radius: 10px;
-    background: var(--blue-50);
-    color: var(--blue-700);
+    background: var(--c1-xlt);
+    color: var(--cs-primaria);
 }
 
 .dash-kpi-valor {
     margin-top: 6px;
-    color: var(--blue-800);
+    color: var(--cs-primaria);
+    font-family: var(--cs-fonte-titulos);
     font-size: 30px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.15;
 }
 
@@ -139,12 +116,12 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 13px;
 }
 
 .dash-kpi-detalhe.alerta {
-    color: var(--error);
+    color: var(--c2-dk);
     font-weight: 600;
 }
 
@@ -160,23 +137,13 @@
     align-items: center;
     gap: 14px;
 
-    border: 1.5px solid var(--blue-100);
-    border-radius: 14px;
-    background: var(--white);
+    background: #fff;
     color: inherit;
     text-decoration: none;
-
-    transition: border-color .2s, transform .15s, box-shadow .2s;
-}
-
-.dash-acao:hover {
-    border-color: var(--blue-300);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -16px rgba(19, 42, 62, .45);
 }
 
 .dash-acao:focus-visible {
-    outline: 3px solid var(--blue-200);
+    outline: 3px solid var(--c1-ltt);
     outline-offset: 2px;
 }
 
@@ -188,18 +155,18 @@
     place-items: center;
 
     border-radius: 12px;
-    background: var(--blue-700);
-    color: var(--white);
+    background: linear-gradient(135deg, var(--c1), var(--c1-lt));
+    color: #fff;
 }
 
 .dash-acao-texto strong {
-    color: var(--blue-800);
+    color: var(--cs-primaria);
     font-size: 14px;
 }
 
 .dash-acao-texto small {
     margin-top: 2px;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 12px;
     line-height: 1.4;
 }
@@ -230,31 +197,31 @@
 
 .dash-card-cabecalho h2 {
     margin: 0 0 2px;
-    color: var(--blue-800);
+    color: var(--cs-primaria);
     font-size: 16px;
     font-weight: 700;
 }
 
 .dash-card-cabecalho p {
     margin: 0;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 13px;
 }
 
 .dash-link {
-    color: var(--blue-500);
+    color: var(--cs-primaria);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
 }
 
 .dash-link:hover {
-    color: var(--blue-700);
+    color: var(--c1-dk);
     text-decoration: underline;
 }
 
 .dash-link:focus-visible {
-    outline: 2px solid var(--blue-500);
+    outline: 2px solid var(--cs-primaria);
     outline-offset: 3px;
     border-radius: 4px;
 }
@@ -269,7 +236,7 @@
     padding: 3px;
     display: inline-flex;
     border-radius: 10px;
-    background: var(--blue-50);
+    background: var(--c1-xlt);
 }
 
 .dash-alternar button {
@@ -278,7 +245,7 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 72%, var(--cs-fundo));
 
     font: inherit;
     font-size: 13px;
@@ -287,13 +254,13 @@
 }
 
 .dash-alternar button[aria-pressed="true"] {
-    background: var(--white);
-    color: var(--blue-800);
-    box-shadow: 0 1px 3px rgba(19, 42, 62, .15);
+    background: #fff;
+    color: var(--cs-primaria);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--cs-primaria) 18%, transparent);
 }
 
 .dash-alternar button:focus-visible {
-    outline: 2px solid var(--blue-500);
+    outline: 2px solid var(--cs-primaria);
 }
 
 /* ---------- Gráfico de colunas ---------- */
@@ -309,7 +276,7 @@
 .grafico-eixo span {
     right: 0;
     transform: translateY(50%);
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 65%, var(--cs-fundo));
     font-size: 12px;
 }
 
@@ -321,7 +288,7 @@
     left: 0;
     right: 0;
     height: 0;
-    border-top: 1px solid var(--blue-100);
+    border-top: 1px solid var(--c1-xlt);
 }
 
 .grafico-colunas {
@@ -336,19 +303,19 @@
 }
 
 .coluna:focus-visible {
-    outline: 2px solid var(--blue-500);
+    outline: 2px solid var(--cs-primaria);
     outline-offset: -2px;
 }
 
 .coluna-barra {
     width: min(60%, 24px);
     border-radius: 4px 4px 0 0;
-    background: var(--blue-200);
+    background: var(--c1-ltt);
     transition: filter .15s;
 }
 
 .coluna.atual .coluna-barra {
-    background: var(--blue-700);
+    background: var(--cs-primaria);
 }
 
 .coluna:hover .coluna-barra,
@@ -360,7 +327,7 @@
     top: -24px;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--blue-800);
+    color: var(--cs-primaria);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -375,8 +342,8 @@
     gap: 2px;
 
     border-radius: 8px;
-    background: var(--blue-900);
-    color: var(--blue-200);
+    background: var(--cs-secundaria);
+    color: color-mix(in srgb, #fff 78%, transparent);
     font-size: 12px;
     white-space: nowrap;
 
@@ -387,7 +354,7 @@
 }
 
 .dica strong {
-    color: var(--white);
+    color: #fff;
     font-size: 14px;
 }
 
@@ -399,7 +366,7 @@
 .grafico-meses {
     margin-top: 10px;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 12px;
     text-align: center;
 }
@@ -412,14 +379,15 @@
 }
 
 .situacao-total strong {
-    color: var(--blue-800);
+    color: var(--cs-primaria);
+    font-family: var(--cs-fonte-titulos);
     font-size: 30px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
 }
 
 .situacao-total span {
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 70%, var(--cs-fundo));
     font-size: 13px;
 }
 
@@ -447,7 +415,7 @@
     align-items: center;
     gap: 10px;
 
-    border-bottom: 1px solid var(--blue-50);
+    border-bottom: 1px solid var(--c1-xlt);
     font-size: 14px;
 }
 
@@ -464,16 +432,16 @@
 
 .situacao-nome {
     flex: 1;
-    color: var(--blue-800);
+    color: var(--cs-texto);
 }
 
 .situacao-lista strong {
-    color: var(--blue-800);
+    color: var(--cs-primaria);
 }
 
 .situacao-pct {
     min-width: 40px;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 68%, var(--cs-fundo));
     font-size: 13px;
     text-align: right;
 }
@@ -491,7 +459,7 @@
     align-items: center;
     gap: 12px;
 
-    border-bottom: 1px solid var(--blue-50);
+    border-bottom: 1px solid var(--c1-xlt);
 }
 
 .alertas li:first-child {
@@ -514,13 +482,13 @@
 }
 
 .alerta-icone.critico {
-    background: #FBEAE9;
-    color: var(--error);
+    background: var(--c2-lt);
+    color: var(--c2-dk);
 }
 
 .alerta-icone.atencao {
-    background: var(--blue-50);
-    color: var(--blue-700);
+    background: var(--c3-lt);
+    color: #5a3e00;
 }
 
 .alerta-texto {
@@ -529,50 +497,20 @@
 }
 
 .alerta-texto strong {
-    color: var(--blue-800);
+    color: var(--cs-texto);
     font-size: 14px;
 }
 
 .alerta-texto small {
     margin-top: 2px;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 68%, var(--cs-fundo));
     font-size: 12px;
 }
 
 /* ---------- Etiquetas de status ---------- */
-.etiqueta {
+.dash-status {
     flex: none;
-    padding: 4px 10px;
-
-    display: inline-flex;
-    align-items: center;
-
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
     white-space: nowrap;
-}
-
-.etiqueta.critico,
-.etiqueta.atrasada {
-    background: #FBEAE9;
-    color: var(--error);
-}
-
-.etiqueta.atencao {
-    border: 1px solid var(--blue-200);
-    background: var(--white);
-    color: var(--blue-700);
-}
-
-.etiqueta.andamento {
-    background: var(--blue-700);
-    color: var(--white);
-}
-
-.etiqueta.agendada {
-    background: var(--blue-50);
-    color: var(--blue-700);
 }
 
 /* ---------- Tabelas ---------- */
@@ -587,35 +525,30 @@
 }
 
 .dash-tabela th {
-    padding: 10px 12px;
+    padding: 10px 14px;
 
-    border-bottom: 1px solid var(--blue-100);
-    color: var(--blue-600);
+    background: var(--c1-xlt);
+    border-bottom: 1px solid var(--c1-ltt);
+    color: var(--cs-primaria);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     text-align: left;
     white-space: nowrap;
 }
 
 .dash-tabela td {
-    padding: 12px;
-    border-bottom: 1px solid var(--blue-50);
-    color: var(--blue-900);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--c1-xlt);
+    color: var(--cs-texto);
     white-space: nowrap;
+}
+
+.dash-tabela tbody tr:hover {
+    background: color-mix(in srgb, var(--cs-primaria) 4%, #fff);
 }
 
 .dash-tabela tbody tr:last-child td {
     border-bottom: 0;
-}
-
-.dash-tabela th:first-child,
-.dash-tabela td:first-child {
-    padding-left: 0;
-}
-
-.dash-tabela th:last-child,
-.dash-tabela td:last-child {
-    padding-right: 0;
 }
 
 .dash-tabela .numerico {
@@ -628,12 +561,12 @@
 }
 
 .celula-titulo {
-    color: var(--blue-800);
+    color: var(--cs-primaria);
 }
 
 .celula-sub {
     margin-top: 2px;
-    color: var(--blue-600);
+    color: color-mix(in srgb, var(--cs-texto) 68%, var(--cs-fundo));
     font-size: 12px;
 }
 
