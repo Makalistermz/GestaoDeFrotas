@@ -347,7 +347,7 @@ export default function Veiculos() {
     }
 
     return (
-        <div className="veiculos">
+        <div className="veiculos cs-fade-in">
             <header className="veiculos-header display-flex">
                 <div>
                     <h1>Veículos</h1>
@@ -357,7 +357,7 @@ export default function Veiculos() {
                     <div className="display-flex" style={{ gap: "10px" }}>
                         <button 
                             type="button" 
-                            className="gerar-qr_code" 
+                            className="gerar-qr_code btn-cs-contorno" 
                             onClick={() => setEscolherParaGerarQrCode(true)}
                         >
                             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -369,7 +369,7 @@ export default function Veiculos() {
                             </svg>
                             Gerar QR Code
                         </button>
-                        <button type="button" className="veiculos-criar" onClick={criarVeiculo}>
+                        <button type="button" className="veiculos-criar btn-cs-primaria-grad" onClick={criarVeiculo}>
                             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                                 <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                             </svg>
@@ -447,7 +447,7 @@ export default function Veiculos() {
                                         />
                                     )}
                                     {v.veiculo}
-                                    {v.numeroAuto && <span className="veiculos-multa">Multa</span>}
+                                    {v.numeroAuto && <span className="cs-status erro veiculos-multa">Multa</span>}
                                 </td>
                                 <td data-label="Placa">{v.placa}</td>
                                 <td data-label="Manutenção">{v.tipoManutencao}</td>
@@ -455,7 +455,15 @@ export default function Veiculos() {
                                 <td data-label="Próx. (Km)">{km(v.proximaKm)}</td>
                                 <td data-label="Próx. (data)">{data(v.proximaData)}</td>
                                 <td data-label="Status">
-                                    <span className={v.status === "vencida" ? "veiculos-vencida" : undefined}>
+                                    <span
+                                        className={`cs-status ${
+                                            v.status === "em_dia"
+                                                ? "sucesso"
+                                                : v.status === "atencao"
+                                                    ? "aviso"
+                                                    : "erro"
+                                        }`}
+                                    >
                                         {ROTULO_STATUS[v.status]}
                                     </span>
                                 </td>
@@ -513,7 +521,7 @@ export default function Veiculos() {
                 <footer className="roda_pe-botoes-qr_code">
                     <button
                         type="button"
-                        className="btn-qr_code btn-cancelar-qr_code"
+                        className="btn-qr_code btn-cs-destaque"
                         onClick={() => {
                             setEscolherParaGerarQrCode(false);
                             setSelecionados([]);
@@ -524,10 +532,7 @@ export default function Veiculos() {
 
                     <button
                         type="button"
-                        className= {`
-                            ${selecionados.length === 0 ? "btn-enviar-qr_code-disabled" : ""} btn-qr_code 
-                            btn-enviar-qr_code
-                        `}
+                        className="btn-qr_code btn-cs-primaria-grad"
                         disabled={selecionados.length === 0}
                         onClick={gerarQrCode}
                     >
