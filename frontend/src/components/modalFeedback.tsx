@@ -73,7 +73,7 @@ export default function ModalFeedback({
 
                 <p id="modal-mensagem">{mensagem}</p>
 
-                <button type="button" onClick={aoFechar} autoFocus>
+                <button type="button" className="btn-cs-primaria-grad" onClick={aoFechar} autoFocus>
                     {tipo === "erro" ? "Tentar novamente" : "Continuar"}
                 </button>
             </div>
