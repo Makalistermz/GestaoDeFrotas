@@ -15,8 +15,7 @@ import {
 const SITUACOES_MOTORISTA = ['valida', 'atencao', 'vencida'] as const;
 export type SituacaoMotorista = (typeof SITUACOES_MOTORISTA)[number];
 
-const CATEGORIAS_CNH = ['A', 'B', 'C', 'D', 'E'] as const;
-export type CategoriaCnh = (typeof CATEGORIAS_CNH)[number];
+export type CategoriaCnh = 'A' | 'B' | 'C' | 'D' | 'E';
 
 export default class CriarMotorista {
     @IsString({ message: 'O nome deve ser um texto.' })
@@ -42,8 +41,11 @@ export default class CriarMotorista {
     @IsArray({ message: 'As categorias devem ser enviadas em uma lista.' })
     @ArrayNotEmpty({ message: 'Escolha pelo menos uma categoria!' })
     @ArrayUnique({ message: 'Não repita categorias.' })
-    @IsIn(CATEGORIAS_CNH, { each: true, message: 'Categoria de CNH inválida.' })
-    categoria: string;
+    @IsIn(['A', 'B', 'C', 'D', 'E'], {
+        each: true,
+        message: 'Categoria de CNH inválida.',
+    })
+    categoria: CategoriaCnh[];
 
     @IsDateString({}, { message: 'Data de validade inválida.' })
     validade: string;
