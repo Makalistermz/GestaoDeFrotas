@@ -41,14 +41,14 @@ export class MotoristaController {
         return this.motoristaService.atualizarMotorista(usuario.sub, dados, usuarioSelecionado)
     }
 
-    @Patch(':id/desvincular')
+    @Patch(':id/remover')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
-    removerComoMotorista(
+    removerMotorista(
         @UsuarioAtual() usuario: JwtPayload,
         @Param("id", ParseIntPipe) usuarioSelecionado: number
     ) {
-        return this.motoristaService.removerComoMotorista(usuario.sub, usuarioSelecionado);
+        return this.motoristaService.removerMotorista(usuario.sub, usuarioSelecionado);
     }
 
     @Get(':id/detalhes')

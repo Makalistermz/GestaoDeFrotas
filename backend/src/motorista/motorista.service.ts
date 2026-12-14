@@ -76,7 +76,7 @@ export class MotoristaService {
         });
     };
 
-    async removerComoMotorista(
+    async removerMotorista(
         usuarioAtual: number, 
         usuarioSelecionado: number
     ) {
@@ -107,20 +107,10 @@ export class MotoristaService {
             )
         }
 
-        return await this.prisma.pessoas.update({
+        return await this.prisma.motoristas.delete({
             where: {
                 id: usuarioSelecionado,
-            },
-            data: {
-                motorista: false,
-                categoria_da_cnh: null,
-                validade_cnh: null,
-                numero_cnh: null,
-            },
-            select: {
-                id: true,
-                nome: true,
-            },
+            }
         });
     };
 
