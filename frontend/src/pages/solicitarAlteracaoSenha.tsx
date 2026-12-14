@@ -83,7 +83,7 @@ export default function SolicitarAlteracaoSenha() {
     }
 
     return (
-        <div className="auth-page display-grid">
+        <div className="auth-page display-grid main">
             <aside className="auth-brand display-flex position-relative">
                 <svg className="auth-routes position-absolute" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <path id="rota-principal" className="route-line" d="M-20 620 C 120 560, 160 420, 300 440 S 480 300, 640 240" />
@@ -120,7 +120,7 @@ export default function SolicitarAlteracaoSenha() {
             </aside>
 
             <main className="auth-panel display-grid">
-                <section className="auth-card" aria-labelledby="fp-titulo">
+                <section className="auth-card cs-fade-in" aria-labelledby="fp-titulo">
                     {!enviado ? (
                         <>
                             <h2 id="fp-titulo">Esqueceu sua senha?</h2>
@@ -162,7 +162,7 @@ export default function SolicitarAlteracaoSenha() {
 
                                 <button
                                     type="submit"
-                                    className={`auth-btn display-flex${loading ? ' loading' : ''}`}
+                                    className={`auth-btn display-flex btn-cs-primaria-grad${loading ? ' loading' : ''}`}
                                     disabled={loading}
                                 >
                                     <span className="auth-spinner" aria-hidden="true" />
@@ -200,7 +200,7 @@ export default function SolicitarAlteracaoSenha() {
                                 redefinir sua senha. Confira também a caixa de spam.
                             </p>
 
-                            <a href="/" className="auth-btn display-flex fp-btn-link">
+                            <a href="/" className="auth-btn display-flex fp-btn-link btn-cs-primaria-grad">
                                 Voltar para o login
                             </a>
 
