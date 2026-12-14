@@ -4,7 +4,7 @@ import { JwtAuthGuard, type JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
-import VinculaUsuarioMotoristaDto from './dto/vinculaUsuarioMotorista.dto';
+import CriarMotorista from './dto/criarMotoristas.dto';
 import AtualizarMotoristaDto from './dto/atualizarMotorista.dto';
 
 @Controller('motorista')
@@ -20,15 +20,14 @@ export class MotoristaController {
         return this.motoristaService.listarMotoristas(usuario.sub)
     }
 
-    @Post(':id')
+    @Post()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
-    adicionarMotorista(
+    criarMotorista(
         @UsuarioAtual() usuario: JwtPayload,
-        @Body() dados: VinculaUsuarioMotoristaDto,
-        @Param("id", ParseIntPipe) usuarioSelecionado: number
+        @Body() dados: CriarMotorista
     ) {
-        return this.motoristaService.adicionarMotorista(usuario.sub, dados, usuarioSelecionado);
+        return this.motoristaService.criarMotorista(usuario.sub, dados);
     }
 
     @Patch(':id/atualizar')

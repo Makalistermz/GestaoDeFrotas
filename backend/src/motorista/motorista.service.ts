@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
-import VinculaUsuarioMotorista from './dto/vinculaUsuarioMotorista.dto';
+import CriarMotorista from './dto/criarMotoristas.dto';
 import AtualizarMotoristaDto from './dto/atualizarMotorista.dto';
 
 @Injectable()
@@ -35,58 +35,43 @@ export class MotoristaService {
         });
     };
 
-    async adicionarMotorista(
+    async criarMotorista(
         usuarioAtual: number, 
-        dados: VinculaUsuarioMotorista, 
-        usuarioSelecionado: number
+        dados: CriarMotorista
     ) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        const usuario = await this.prisma.pessoas.findUnique({
-            where: {
-                id: usuarioSelecionado,
-            },
-            select: {
-                ativo: true,
-                matricula: true,
-            },
-        });
+        const categoria_da_cnh_string = Array.isArray(dados.categoria) 
+        ? dados.categoria.join(",")
+        : dados.categoria;
 
-        if (!usuario) {
-            throw new BadRequestException("Usuário não encontrado");
-        }
-
-        if (usuario?.ativo === false) {
-            throw new BadRequestException("Não é possivel vincular usuário desativado como motorista.");
-        };
-
-        if (!usuario.matricula && !dados.matricula) {
-            throw new BadRequestException("Adicione a matricula do usuário");
-        };
-
-        const categoria_da_cnh_string = Array.isArray(dados.categoria_da_cnh) 
-        ? dados.categoria_da_cnh.join(",")
-        : dados.categoria_da_cnh;
-
-        return await this.prisma.pessoas.update({
-            where: {
-                id: usuarioSelecionado,
-            },
+        return await this.prisma.motoristas.create({
             data: {
-                motorista: true,
+                nome: dados.nome,
+                cpf: dados.cpf,
+                data_nascimento: new Date(dados.data_nascimento),
                 matricula: dados.matricula,
-                categoria_da_cnh: categoria_da_cnh_string,
-                validade_cnh: new Date(dados.validade_cnh),
-                numero_cnh: dados.numero_cnh,
+                n_registro_cnh: dados.n_registro_cnh,
+                categoria: categoria_da_cnh_string,
+                validade: new Date(dados.validade),
+                situacao: dados.situacao,
+                primeira_habilitacao: new Date(dados.primeira_habilitacao),
+                data_emissao: new Date(dados.data_emissao),
+                secretaria: dados.secretaria,
             },
             select: {
                 id: true,
                 nome: true,
+                cpf: true,
+                data_nascimento: true,
                 matricula: true,
-                motorista: true,
-                categoria_da_cnh: true,
-                validade_cnh: true,
-                numero_cnh: true,
+                n_registro_cnh: true,
+                categoria: true,
+                validade: true,
+                situacao: true,
+                primeira_habilitacao: true,
+                data_emissao: true,
+                secretaria: true,
             }
         });
     };
