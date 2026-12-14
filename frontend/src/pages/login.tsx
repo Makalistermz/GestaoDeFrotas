@@ -70,7 +70,7 @@ function Login() {
     }
 
     return (
-        <div className="auth-page display-grid">
+        <div className="auth-page display-grid main">
             <aside className="auth-brand display-flex position-relative">
                 <svg className="auth-routes position-absolute" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <path id="rota-principal" className="route-line" d="M-20 620 C 120 560, 160 420, 300 440 S 480 300, 640 240" />
@@ -101,13 +101,13 @@ function Login() {
                 </div>
 
                 <div className="auth-brand-copy position-relative">
-                    <h1>Gestão de Frotas</h1>
+                    <h1 className="cs-titulo">Gestão de Frotas</h1>
                     <p>Controle de veículos, manutenções, abastecimentos e rotas da administração pública em um só lugar.</p>
                 </div>
             </aside>
 
             <main className="auth-panel display-grid">
-                <section className="auth-card" aria-labelledby="auth-titulo">
+                <section className="auth-card cs-fade-in" aria-labelledby="auth-titulo">
                     <h2 id="auth-titulo">Acessar o sistema</h2>
                     <p className="auth-sub">Entre com suas credenciais institucionais.</p>
 
@@ -175,7 +175,14 @@ function Login() {
                             <a href="/solicitar/troca-senha">Esqueci minha senha</a>
                         </div>
 
-                        <button type="submit" className={`auth-btn display-flex`}>
+                        <button 
+                            type="submit" 
+                            className={`
+                                auth-btn 
+                                display-flex 
+                                btn-cs-primaria-grad
+                            `}
+                        >
                             <span className="auth-spinner display-block" aria-hidden="true" />
                             <span>Entrar</span>
                         </button>
