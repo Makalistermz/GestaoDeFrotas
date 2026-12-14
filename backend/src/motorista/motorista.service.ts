@@ -14,17 +14,20 @@ export class MotoristaService {
     async listarMotoristas(usuarioAtual: number) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        return this.prisma.pessoas.findMany({
-            where: {
-                motorista: true,
-            },
+        return this.prisma.motoristas.findMany({
             select: {
                 id: true,
                 nome: true,
+                cpf: true,
+                data_nascimento: true,
                 matricula: true,
-                categoria_da_cnh: true,
-                validade_cnh: true,
-                numero_cnh: true,
+                n_registro_cnh: true,
+                categoria: true,
+                validade: true,
+                situacao: true,
+                primeira_habilitacao: true,
+                data_emissao: true,
+                secretaria: true,
             },
             orderBy: {
                 nome: "asc"
