@@ -145,14 +145,14 @@ export default function Motoristas() {
     }
 
     return (
-        <div className="motoristas">
+        <div className="motoristas cs-fade-in">
             <header className="motoristas-header display-flex">
                 <div>
                     <h1>Motoristas</h1>
                     <p>Gerencie os motoristas da frota e acompanhe a validade das CNHs</p>
                 </div>
                 <div>
-                    <button type="button" className="motoristas-criar" onClick={adicionarMotorista}>
+                    <button type="button" className="motoristas-criar btn-cs-primaria-grad" onClick={adicionarMotorista}>
                         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                             <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                         </svg>
@@ -216,13 +216,15 @@ export default function Motoristas() {
                                     <td data-label="Validade">{data(m.validade_cnh)}</td>
                                     <td data-label="Situação da CNH">
                                         <span
-                                            className={
-                                                situacao.tipo === "vencida"
-                                                    ? "motoristas-vencida"
+                                            className={`cs-status ${
+                                                situacao.tipo === "valida"
+                                                    ? "sucesso"
                                                     : situacao.tipo === "atencao"
-                                                        ? "motoristas-atencao"
-                                                        : undefined
-                                            }
+                                                        ? "aviso"
+                                                        : situacao.tipo === "vencida"
+                                                            ? "erro"
+                                                            : "neutro"
+                                            }`}
                                         >
                                             {situacao.rotulo}
                                         </span>
