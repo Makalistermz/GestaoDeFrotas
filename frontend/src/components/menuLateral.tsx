@@ -127,7 +127,7 @@ export default function MenuLateral() {
         : grupos;
 
     return (
-        <div className="adm display-grid">
+        <div className="adm display-grid main">
             <aside
                 id="menu-lateral"
                 className={`adm-menu display-flex${menuAberto ? ' aberto' : ''}`}
@@ -138,7 +138,7 @@ export default function MenuLateral() {
                         <img src={brasao} alt="Brasão da prefeitura" />
                     </div>
                     <div className="adm-marca-texto">
-                        <strong className="display-block">Gestão de Frotas</strong>
+                        <strong className="display-block cs-titulo">Gestão de Frotas</strong>
                         <span>SECTRAN</span>
                     </div>
                     <button
