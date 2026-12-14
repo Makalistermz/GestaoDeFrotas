@@ -245,7 +245,7 @@ export default function ModalVincularMotorista({
     }
 
     return (
-        <div className="modal-veiculo display-flex">
+        <div className="modal-veiculo display-flex cs-fade-in">
             <header className="modal-veiculo-cabecalho display-flex">
                 <div>
                     <h1>Vincular motorista</h1>
@@ -359,7 +359,7 @@ export default function ModalVincularMotorista({
 
                     <div className="modal-veiculo-rodape display-flex">
                         <div>
-                            <button className="modal-veiculo-criar" type="submit" disabled={enviando || carregandoUsuarios}>
+                            <button className="modal-veiculo-criar btn-cs-primaria-grad" type="submit" disabled={enviando || carregandoUsuarios}>
                                 {enviando ? "Vinculando..." : "Vincular motorista"}
                             </button>
                         </div>
