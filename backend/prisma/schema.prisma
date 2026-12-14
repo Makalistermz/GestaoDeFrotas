@@ -19,10 +19,6 @@ model pessoas {
   token_recuperacao           String?              @db.VarChar(64)
   token_recuperacao_expira_em DateTime?
   ativo                       Boolean              @default(true)
-  motorista                   Boolean              @default(false)
-  categoria_da_cnh            String?              @db.VarChar(9)
-  validade_cnh                DateTime?            @db.Date
-  numero_cnh                  String?              @unique(map: "uk_pessoas_numero_cnh") @db.VarChar(11)
   logs                        logs[]
 }
 
@@ -63,6 +59,21 @@ model veiculo {
   vencimento              DateTime?      @db.Date
 }
 
+model motoristas {
+  id                   Int                 @id @default(autoincrement())
+  nome                 String              @db.VarChar(150)
+  cpf                  Int
+  data_nascimento      DateTime            @db.Date
+  matricula            Int
+  n_registro_cnh       Int
+  categoria            String
+  validade             DateTime            @db.Date
+  situacao             motoristas_situacao
+  primeira_habilitacao DateTime            @db.Date
+  data_emissao         DateTime            @db.Date
+  secretaria           String?             @db.VarChar(150)
+}
+
 enum pessoas_tipo_usuario {
   user
   admin
@@ -83,4 +94,10 @@ enum veiculo_status {
   em_dia
   vencida
   atencao
+}
+
+enum motoristas_situacao {
+  valida
+  atencao
+  vencida
 }
