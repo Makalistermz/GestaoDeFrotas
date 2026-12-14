@@ -196,14 +196,14 @@ export default function Usuarios() {
     }
 
     return (
-        <div className="usuarios">
+        <div className="usuarios cs-fade-in">
             <header className="usuarios-header">
                 <div>
                     <h1>Usuários</h1>
                     <p>Cadastre e gerencie os usuários do sistema</p>
                 </div>
                 <div>
-                    <button type="button" className="usuarios-criar" onClick={criarUsuario}>
+                    <button type="button" className="usuarios-criar btn-cs-primaria-grad" onClick={criarUsuario}>
                         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                             <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                         </svg>
@@ -283,7 +283,7 @@ export default function Usuarios() {
                                     : "Usuário"
                                 }</td>
                                 <td data-label="Status">
-                                    <span className={usuario.ativo ? undefined : "usuarios-inativo"}>
+                                    <span className={`cs-status ${usuario.ativo ? "sucesso" : "neutro"}`}>
                                         {usuario.ativo ? "Ativo" : "Inativo"}
                                     </span>
                                 </td>
@@ -338,7 +338,7 @@ export default function Usuarios() {
                         >
                             <header className="editar-header">
                                 <div>
-                                    <strong id="editar-titulo">Editar usuário</strong>
+                                    <strong id="editar-titulo" className="cs-titulo">Editar usuário</strong>
                                     <span>{usuarioSelecionado.nome}</span>
                                 </div>
 
@@ -419,10 +419,10 @@ export default function Usuarios() {
                                 </div>
 
                                 <footer className="editar-footer">
-                                    <button type="button" onClick={() => setModalEdicaoAberto(false)}>
+                                    <button type="button" className="btn-cs-contorno" onClick={() => setModalEdicaoAberto(false)}>
                                         Cancelar
                                     </button>
-                                    <button type="submit">Salvar alterações</button>
+                                    <button type="submit" className="btn-cs-primaria-grad">Salvar alterações</button>
                                 </footer>
                             </form>
                         </div>
