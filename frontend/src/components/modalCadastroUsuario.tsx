@@ -190,7 +190,7 @@ export default function ModalCadastroUsuario({
     return (
         <div className="modal-cadastro-fundo display-flex" onClick={aoFechar}>
             <section
-                className="modal-cadastro position-relative"
+                className="modal-cadastro position-relative cs-fade-in"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="modal-cadastro-titulo"
@@ -321,12 +321,12 @@ export default function ModalCadastroUsuario({
                     </p>
 
                     <footer className="modal-cadastro-acoes display-flex">
-                        <button type="button" className="modal-cadastro-cancelar" onClick={aoFechar}>
+                        <button type="button" className="modal-cadastro-cancelar btn-cs-contorno" onClick={aoFechar}>
                             Cancelar
                         </button>
                         <button 
                             type="submit" 
-                            className="modal-cadastro-salvar display-flex" 
+                            className="modal-cadastro-salvar display-flex btn-cs-primaria-grad" 
                             disabled={enviando}
                         >
                             <svg {...icone} width={18} height={18}>
