@@ -173,10 +173,10 @@ export default function FormEdicaoVeiculo({ veiculo, aoCancelar, aoSalvar, aoMud
 
             <div className="veiculos-form-rodape">
                 {erro && <p role="alert">{erro}</p>}
-                <button type="button" onClick={aoCancelar} disabled={salvando}>
+                <button type="button" className="btn-cs-contorno" onClick={aoCancelar} disabled={salvando}>
                     Cancelar
                 </button>
-                <button type="submit" className="veiculos-form-salvar" disabled={!alterado || salvando}>
+                <button type="submit" className="veiculos-form-salvar btn-cs-primaria-grad" disabled={!alterado || salvando}>
                     {salvando ? "Salvando..." : "Salvar"}
                 </button>
             </div>
