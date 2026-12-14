@@ -32,9 +32,9 @@ const consumoMensal = [
 ];
 
 const situacao = [
-    { nome: 'Em viagem', total: 17, cor: 'var(--blue-700)' },
-    { nome: 'Disponíveis', total: 25, cor: 'var(--blue-300)' },
-    { nome: 'Em manutenção', total: 6, cor: 'var(--blue-900)' },
+    { nome: 'Em viagem', total: 17, cor: 'var(--cs-primaria)' },
+    { nome: 'Disponíveis', total: 25, cor: 'var(--cs-sucesso)' },
+    { nome: 'Em manutenção', total: 6, cor: 'var(--cs-alerta)' },
 ];
 
 type Alerta = { titulo: string; detalhe: string; nivel: 'critico' | 'atencao' };
@@ -278,7 +278,7 @@ export default function Home() {
     ];
 
     return (
-        <div className="dash display-grid">
+        <div className="dash display-grid cs-fade-in">
             <header className="dash-cabecalho display-flex">
                 <div>
                     <h1>Visão geral</h1>
@@ -286,11 +286,11 @@ export default function Home() {
                 </div>
 
                 <div className="dash-cabecalho-acoes display-flex">
-                    <button type="button" className="dash-btn dash-btn-secundario">
+                    <button type="button" className="dash-btn btn-cs-contorno">
                         <Icone nome="baixar" />
                         Exportar relatório
                     </button>
-                    <button onClick={criarVeiculo} className="dash-btn dash-btn-primario">
+                    <button onClick={criarVeiculo} className="dash-btn btn-cs-primaria-grad">
                         <Icone nome="mais" />
                         Novo veículo
                     </button>
@@ -299,7 +299,7 @@ export default function Home() {
 
             <section className="dash-kpis display-grid" aria-label="Indicadores da frota">
                 {indicadores.map((item) => (
-                    <article className="dash-kpi display-flex" key={item.rotulo}>
+                    <article className="dash-kpi cs-card display-flex" key={item.rotulo}>
                         <div className="dash-kpi-topo display-flex">
                             <span className="dash-kpi-rotulo">{item.rotulo}</span>
                             <span className="dash-kpi-icone display-grid">
@@ -320,13 +320,13 @@ export default function Home() {
             </section>
 
             <section aria-labelledby="titulo-acoes">
-                <h2 id="titulo-acoes" className="dash-titulo-secao">
+                <h2 id="titulo-acoes" className="dash-titulo-secao cs-secao-titulo">
                     O que você quer fazer?
                 </h2>
 
                 <div className="dash-acoes display-grid">
                     {acoes.map((acao) => (
-                        <Link to={acao.para} className="dash-acao display-flex" key={acao.titulo}>
+                        <Link to={acao.para} className="dash-acao cs-card display-flex" key={acao.titulo}>
                             <span className="dash-acao-icone display-grid">
                                 <Icone nome={acao.icone} tamanho={22} />
                             </span>
@@ -363,7 +363,7 @@ export default function Home() {
                                     <strong className="display-block">{alerta.titulo}</strong>
                                     <small className="display-block">{alerta.detalhe}</small>
                                 </span>
-                                <span className={`etiqueta ${alerta.nivel}`}>
+                                <span className={`cs-status dash-status ${alerta.nivel === 'critico' ? 'erro' : 'aviso'}`}>
                                     {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
                                 </span>
                             </li>
@@ -405,7 +405,17 @@ export default function Home() {
                                         <td className="coluna-servico">{item.servico}</td>
                                         <td className="numerico-esq">{item.data}</td>
                                         <td>
-                                            <span className={`etiqueta ${item.status}`}>{rotuloStatus[item.status]}</span>
+                                            <span
+                                                className={`cs-status dash-status ${
+                                                    item.status === 'atrasada'
+                                                        ? 'erro'
+                                                        : item.status === 'andamento'
+                                                            ? 'info'
+                                                            : 'neutro'
+                                                }`}
+                                            >
+                                                {rotuloStatus[item.status]}
+                                            </span>
                                         </td>
                                     </tr>
                                 ))}
