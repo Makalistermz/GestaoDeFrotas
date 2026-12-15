@@ -6,42 +6,50 @@ import { useEffect, useState } from "react";
 import type { FocusEvent, SubmitEvent, SyntheticEvent } from "react";
 import ModalFeedback from "./modalFeedback";
 
-type ModalVincularMotoristaProps = {
+type ModalCadastrarMotoristaProps = {
     aberto: boolean;
     aoFechar: () => void;
-    aoVincular: (nomeMotorista: string) => void; // chamado depois de vincular com sucesso
-    idsMotoristas?: number[]; // usuários que já são motoristas, para não aparecerem na lista
+    aoCadastrar: (nomeMotorista: string) => void; // chamado depois de cadastrar com sucesso
 };
-
-interface Usuario {
-    id: number;
-    nome: string;
-    matricula?: string | null;
-    ativo?: boolean;
-    motorista?: boolean;
-}
 
 const CATEGORIAS = ["A", "B", "C", "D", "E"];
 
+// Quantos dias antes do vencimento a CNH passa a ser "atenção"
+const DIAS_ATENCAO = 60;
+
 const CAMPOS = [
-    "usuario_id",
+    "nome",
+    "cpf",
+    "data_nascimento",
     "matricula",
-    "numero_cnh",
-    "categoria_da_cnh",
-    "validade_cnh",
+    "n_registro_cnh",
+    "categoria",
+    "primeira_habilitacao",
+    "data_emissao",
+    "validade",
+    "secretaria",
 ] as const;
 
 type Campo = (typeof CAMPOS)[number];
 type Valores = {
-    usuario_id: string;
+    nome: string;
+    cpf: string;
+    data_nascimento: string;
     matricula: string;
-    numero_cnh: string;
-    categoria_da_cnh: string[];
-    validade_cnh: string;
+    n_registro_cnh: string;
+    categoria: string[];
+    primeira_habilitacao: string;
+    data_emissao: string;
+    validade: string;
+    secretaria: string;
 };
 type Erros = Partial<Record<Campo, string>>;
 
-const dataValida = (data: string) => /^\d{4}-\d{2}-\d{2}$/.test(data) && data >= "1990-01-01";
+type Regra = string | undefined;
+
+const hoje = () => new Date().toLocaleDateString("sv-SE");
+
+const dataValida = (data: string) => /^\d{4}-\d{2}-\d{2}$/.test(data) && data >= "1900-01-01";
 
 // A CNH vale no máximo 10 anos; a folga de 1 ano evita barrar uma data legítima
 const limiteValidade = () => {
@@ -50,24 +58,111 @@ const limiteValidade = () => {
     return limite.toLocaleDateString("sv-SE");
 };
 
+// vencida / atenção / válida, calculada a partir da validade
+function calcularSituacao(validade: string): "valida" | "atencao" | "vencida" {
+    if (validade < hoje()) return "vencida";
+
+    const limite = new Date();
+    limite.setDate(limite.getDate() + DIAS_ATENCAO);
+    return validade <= limite.toLocaleDateString("sv-SE") ? "atencao" : "valida";
+}
+
+function cpfValido(cpf: string) {
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+
+    const digito = (base: number) => {
+        let soma = 0;
+        for (let i = 0; i < base; i++) soma += Number(cpf[i]) * (base + 1 - i);
+        const resto = (soma * 10) % 11;
+        return resto === 10 ? 0 : resto;
+    };
+
+    return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
+}
+
+const soDigitos = (texto: string) => texto.replace(/\D/g, "");
+
+const campoData = (valor: string, rotulo: string): Regra => {
+    if (!valor) return `Informe ${rotulo}`;
+    if (!dataValida(valor)) return "Informe uma data válida";
+};
+
+function validarNome(nome: string): Regra {
+    if (!nome) return "Informe o nome do motorista";
+    if (nome.length < 3) return "O nome precisa ter ao menos 3 caracteres";
+    if (nome.length > 150) return "O nome deve ter no máximo 150 caracteres";
+}
+
+function validarCpf(cpf: string): Regra {
+    if (!cpf) return "Informe o CPF";
+    if (!cpfValido(soDigitos(cpf))) return "CPF inválido";
+}
+
+function validarNascimento(v: Valores): Regra {
+    return (
+        campoData(v.data_nascimento, "a data de nascimento") ??
+        (v.data_nascimento > hoje() ? "A data de nascimento não pode ser futura" : undefined)
+    );
+}
+
+function validarMatricula(matricula: string): Regra {
+    if (!matricula) return "Informe a matrícula do motorista";
+    if (!/^\d+$/.test(matricula) || !Number.isSafeInteger(Number(matricula))) {
+        return "A matrícula deve conter apenas números";
+    }
+}
+
+function validarRegistroCnh(registro: string): Regra {
+    if (!registro) return "Informe o número de registro da CNH";
+    if (soDigitos(registro).length !== 11) return "O registro da CNH tem 11 dígitos";
+}
+
+function validarPrimeiraHabilitacao(v: Valores): Regra {
+    const erroData = campoData(v.primeira_habilitacao, "a data da primeira habilitação");
+    if (erroData) return erroData;
+
+    if (v.primeira_habilitacao > hoje()) return "A data não pode ser futura";
+    if (v.data_nascimento && v.primeira_habilitacao < v.data_nascimento) {
+        return "Não pode ser anterior ao nascimento";
+    }
+}
+
+function validarEmissao(v: Valores): Regra {
+    const erroData = campoData(v.data_emissao, "a data de emissão");
+    if (erroData) return erroData;
+
+    if (v.data_emissao > hoje()) return "A data de emissão não pode ser futura";
+    if (v.primeira_habilitacao && v.data_emissao < v.primeira_habilitacao) {
+        return "Não pode ser anterior à primeira habilitação";
+    }
+}
+
+function validarValidade(v: Valores): Regra {
+    const erroData = campoData(v.validade, "a validade da CNH");
+    if (erroData) return erroData;
+
+    if (v.data_emissao && v.validade < v.data_emissao) return "Não pode ser anterior à emissão";
+    if (v.validade > limiteValidade()) return "Data muito distante: a CNH vale até 10 anos";
+}
+
 function validar(v: Valores): Erros {
-    const erros: Erros = {};
+    const resultado: Erros = {
+        nome: validarNome(v.nome),
+        cpf: validarCpf(v.cpf),
+        data_nascimento: validarNascimento(v),
+        matricula: validarMatricula(v.matricula),
+        n_registro_cnh: validarRegistroCnh(v.n_registro_cnh),
+        categoria: v.categoria.length === 0 ? "Marque ao menos uma categoria" : undefined,
+        primeira_habilitacao: validarPrimeiraHabilitacao(v),
+        data_emissao: validarEmissao(v),
+        validade: validarValidade(v),
+        secretaria: v.secretaria.length > 150 ? "A secretaria deve ter no máximo 150 caracteres" : undefined,
+    };
 
-    if (!v.usuario_id) erros.usuario_id = "Selecione o usuário";
-
-    if (!v.matricula) erros.matricula = "Informe a matrícula do motorista";
-
-    const digitos = v.numero_cnh.replace(/\D/g, "");
-    if (!v.numero_cnh) erros.numero_cnh = "Informe o número da CNH";
-    else if (digitos.length !== 11) erros.numero_cnh = "O número da CNH tem 11 dígitos";
-
-    if (v.categoria_da_cnh.length === 0) erros.categoria_da_cnh = "Marque ao menos uma categoria";
-
-    if (!v.validade_cnh) erros.validade_cnh = "Informe a validade da CNH";
-    else if (!dataValida(v.validade_cnh)) erros.validade_cnh = "Informe uma data válida";
-    else if (v.validade_cnh > limiteValidade()) erros.validade_cnh = "Data muito distante: a CNH vale até 10 anos";
-
-    return erros;
+    // Mantém só os campos que realmente têm erro
+    return Object.fromEntries(
+        Object.entries(resultado).filter(([, mensagem]) => mensagem),
+    ) as Erros;
 }
 
 const lerCampos = (formulario: HTMLFormElement): Valores => {
@@ -75,33 +170,24 @@ const lerCampos = (formulario: HTMLFormElement): Valores => {
     const texto = (campo: string) => String(dados.get(campo) ?? "").trim();
 
     return {
-        usuario_id: texto("usuario_id"),
+        nome: texto("nome"),
+        cpf: texto("cpf"),
+        data_nascimento: texto("data_nascimento"),
         matricula: texto("matricula"),
-        numero_cnh: texto("numero_cnh"),
-        categoria_da_cnh: dados.getAll("categoria_da_cnh").map(String),
-        validade_cnh: texto("validade_cnh"),
+        n_registro_cnh: texto("n_registro_cnh"),
+        categoria: dados.getAll("categoria").map(String),
+        primeira_habilitacao: texto("primeira_habilitacao"),
+        data_emissao: texto("data_emissao"),
+        validade: texto("validade"),
+        secretaria: texto("secretaria"),
     };
 };
 
-// Aceita tanto uma lista direta quanto { itens: [...] } ou { usuarios: [...] }
-function extrairUsuarios(corpo: unknown): Usuario[] {
-    if (Array.isArray(corpo)) return corpo as Usuario[];
-
-    const objeto = corpo as { itens?: Usuario[]; usuarios?: Usuario[] } | null;
-    return objeto?.itens ?? objeto?.usuarios ?? [];
-}
-
-export default function ModalVincularMotorista({
+export default function ModalCadastrarMotorista({
     aberto,
     aoFechar,
-    aoVincular,
-    idsMotoristas = [],
-}: ModalVincularMotoristaProps) {
-    const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-    const [carregandoUsuarios, setCarregandoUsuarios] = useState(false);
-    const [erroUsuarios, setErroUsuarios] = useState<string | null>(null);
-
-    const [usuarioId, setUsuarioId] = useState("");
+    aoCadastrar,
+}: ModalCadastrarMotoristaProps) {
     const [erros, setErros] = useState<Erros>({});
     const [enviando, setEnviando] = useState(false);
     const [feedback, setFeedBack] = useState({
@@ -110,44 +196,15 @@ export default function ModalVincularMotorista({
         mensagem: "",
     });
 
-    // Busca os usuários toda vez que o modal abre
+    // Ao fechar, zera os erros para a próxima abertura
+    // (o formulário some junto, então os campos já voltam vazios)
     useEffect(() => {
-        if (!aberto) return;
-
-        const controle = new AbortController();
-        setCarregandoUsuarios(true);
-        setErroUsuarios(null);
-
-        apiFetch("/auth/list-regular-users", { signal: controle.signal })
-            .then(async (r) => {
-                if (!r.ok) {
-                    const corpo = await r.json().catch(() => null);
-                    throw new Error(corpo?.message ?? "Não foi possível carregar os usuários.");
-                }
-                return r.json() as Promise<unknown>;
-            })
-            .then((corpo) => setUsuarios(extrairUsuarios(corpo)))
-            .catch((e: Error) => {
-                if (e.name !== "AbortError") setErroUsuarios(e.message);
-            })
-            .finally(() => {
-                if (!controle.signal.aborted) setCarregandoUsuarios(false);
-            });
-
-        return () => controle.abort();
-    }, [aberto]);
-
-    // Ao fechar, zera o que ficou para a próxima abertura
-    useEffect(() => {
-        if (!aberto) {
-            setUsuarioId("");
-            setErros({});
-        }
+        if (!aberto) setErros({});
     }, [aberto]);
 
     // Ao abrir, foca o primeiro campo
     useEffect(() => {
-        if (aberto) document.getElementById("usuario_id")?.focus();
+        if (aberto) document.getElementById("nome")?.focus();
     }, [aberto]);
 
     useEffect(() => {
@@ -158,12 +215,6 @@ export default function ModalVincularMotorista({
         window.addEventListener("keydown", aoTeclar);
         return () => window.removeEventListener("keydown", aoTeclar);
     }, [aberto, enviando, feedback.aberto, aoFechar]);
-
-    const disponiveis = usuarios
-        .filter((u) => u.ativo !== false && u.motorista !== true && !idsMotoristas.includes(u.id))
-        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-
-    const usuarioSelecionado = disponiveis.find((u) => String(u.id) === usuarioId);
 
     const atributos = (campo: Campo) => ({
         "aria-invalid": erros[campo] ? true : undefined,
@@ -179,7 +230,7 @@ export default function ModalVincularMotorista({
     // Ao sair de um campo, valida só ele (as categorias só são validadas ao enviar)
     function validarCampo(evento: FocusEvent<HTMLFormElement>) {
         const campo = (evento.target as unknown as HTMLInputElement).name as Campo;
-        if (!CAMPOS.includes(campo) || campo === "categoria_da_cnh") return;
+        if (!CAMPOS.includes(campo) || campo === "categoria") return;
 
         const novosErros = validar(lerCampos(evento.currentTarget));
         setErros((atual) => ({ ...atual, [campo]: novosErros[campo] }));
@@ -191,7 +242,7 @@ export default function ModalVincularMotorista({
         setErros((atual) => (atual[campo] ? { ...atual, [campo]: undefined } : atual));
     }
 
-    async function vincularMotorista(evento: SubmitEvent<HTMLFormElement>) {
+    async function cadastrarMotorista(evento: SubmitEvent<HTMLFormElement>) {
         evento.preventDefault();
 
         const formulario = evento.currentTarget;
@@ -211,29 +262,36 @@ export default function ModalVincularMotorista({
         setEnviando(true);
 
         try {
-            const resposta = await apiFetch(`/motorista/${valores.usuario_id}`, {
+            const resposta = await apiFetch("/motorista", {
                 method: "POST",
-                headers: { 'Content-Type': 'application/json' },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    matricula: valores.matricula,
-                    categoria_da_cnh: valores.categoria_da_cnh,
-                    validade_cnh: valores.validade_cnh,
-                    numero_cnh: valores.numero_cnh.replace(/\D/g, ""),
+                    nome: valores.nome,
+                    cpf: Number(soDigitos(valores.cpf)),
+                    data_nascimento: valores.data_nascimento,
+                    matricula: Number(valores.matricula),
+                    n_registro_cnh: Number(soDigitos(valores.n_registro_cnh)),
+                    categoria: valores.categoria.map((c) => c.toLowerCase()),
+                    validade: valores.validade,
+                    situacao: calcularSituacao(valores.validade),
+                    primeira_habilitacao: valores.primeira_habilitacao,
+                    data_emissao: valores.data_emissao,
+                    ...(valores.secretaria && { secretaria: valores.secretaria }),
                 }),
             });
 
             if (!resposta.ok) {
                 const corpo = await resposta.json().catch(() => null);
                 const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
-                throw new Error(mensagem || corpo?.error || "Não foi possível vincular o motorista!");
+                throw new Error(mensagem || corpo?.error || "Não foi possível cadastrar o motorista!");
             }
 
-            aoVincular(usuarioSelecionado?.nome ?? "Usuário");
+            aoCadastrar(valores.nome);
         } catch (error) {
             setFeedBack({
                 aberto: true,
                 tipo: "erro",
-                mensagem: error instanceof Error ? error.message : "Não foi possível vincular o motorista!",
+                mensagem: error instanceof Error ? error.message : "Não foi possível cadastrar o motorista!",
             });
         } finally {
             setEnviando(false);
@@ -248,9 +306,9 @@ export default function ModalVincularMotorista({
         <div className="modal-veiculo display-flex cs-fade-in">
             <header className="modal-veiculo-cabecalho display-flex">
                 <div>
-                    <h1>Vincular motorista</h1>
+                    <h1>Cadastrar motorista</h1>
                     <span className="modal-veiculo-descricao">
-                        Escolha um usuário e informe os dados da CNH para torná-lo motorista da frota.
+                        Informe os dados pessoais e da CNH para cadastrar o motorista na frota.
                     </span>
                 </div>
                 <div>
@@ -262,49 +320,47 @@ export default function ModalVincularMotorista({
             <main className="modal-veiculo-corpo">
                 <form
                     className="modal-veiculo-form display-grid"
-                    onSubmit={vincularMotorista}
+                    onSubmit={cadastrarMotorista}
                     onBlur={validarCampo}
                     onInput={limparErro}
                     noValidate
                 >
                     <div className="modal-veiculo-campo display-grid">
-                        <label htmlFor="usuario_id">Usuário</label>
-                        <select
-                            name="usuario_id"
-                            id="usuario_id"
-                            value={usuarioId}
-                            disabled={carregandoUsuarios || erroUsuarios !== null}
-                            onChange={(e) => setUsuarioId(e.target.value)}
-                            {...atributos("usuario_id")}
-                        >
-                            <option value="">
-                                {carregandoUsuarios
-                                    ? "Carregando usuários..."
-                                    : erroUsuarios
-                                        ? "Não foi possível carregar os usuários"
-                                        : disponiveis.length === 0
-                                            ? "Nenhum usuário disponível"
-                                            : "Selecione um usuário"}
-                            </option>
-                            {disponiveis.map((u) => (
-                                <option key={u.id} value={u.id}>{u.nome}</option>
-                            ))}
-                        </select>
-                        {mensagemErro("usuario_id")}
-                        {erroUsuarios && <p className="modal-veiculo-erro" role="alert">{erroUsuarios}</p>}
+                        <label htmlFor="nome">Nome</label>
+                        <input type="text" name="nome" id="nome" maxLength={150} autoComplete="off" {...atributos("nome")} />
+                        {mensagemErro("nome")}
+                    </div>
+
+                    <div className="modal-motorista-duplo">
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="cpf">CPF</label>
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                name="cpf"
+                                id="cpf"
+                                maxLength={14}
+                                autoComplete="off"
+                                {...atributos("cpf")}
+                            />
+                            {mensagemErro("cpf")}
+                        </div>
+
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="data_nascimento">Data de nascimento</label>
+                            <input type="date" name="data_nascimento" id="data_nascimento" {...atributos("data_nascimento")} />
+                            {mensagemErro("data_nascimento")}
+                        </div>
                     </div>
 
                     <div className="modal-motorista-duplo">
                         <div className="modal-veiculo-campo display-grid">
                             <label htmlFor="matricula">Matrícula</label>
-                            {/* O key refaz o campo quando troca o usuário, para vir preenchido com a matrícula dele */}
                             <input
-                                key={usuarioId}
                                 type="text"
+                                inputMode="numeric"
                                 name="matricula"
                                 id="matricula"
-                                defaultValue={usuarioSelecionado?.matricula ?? ""}
-                                readOnly={!!usuarioSelecionado?.matricula}
                                 autoComplete="off"
                                 {...atributos("matricula")}
                             />
@@ -312,55 +368,84 @@ export default function ModalVincularMotorista({
                         </div>
 
                         <div className="modal-veiculo-campo display-grid">
-                            <label htmlFor="numero_cnh">Número da CNH</label>
+                            <label htmlFor="secretaria">Secretaria (opcional)</label>
+                            <input
+                                type="text"
+                                name="secretaria"
+                                id="secretaria"
+                                maxLength={150}
+                                autoComplete="off"
+                                {...atributos("secretaria")}
+                            />
+                            {mensagemErro("secretaria")}
+                        </div>
+                    </div>
+
+                    <div className="modal-motorista-duplo">
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="n_registro_cnh">Registro da CNH</label>
                             <input
                                 type="text"
                                 inputMode="numeric"
-                                name="numero_cnh"
-                                id="numero_cnh"
+                                name="n_registro_cnh"
+                                id="n_registro_cnh"
                                 maxLength={14}
                                 autoComplete="off"
-                                {...atributos("numero_cnh")}
+                                {...atributos("n_registro_cnh")}
                             />
-                            {mensagemErro("numero_cnh")}
+                            {mensagemErro("n_registro_cnh")}
+                        </div>
+
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="primeira_habilitacao">Primeira habilitação</label>
+                            <input
+                                type="date"
+                                name="primeira_habilitacao"
+                                id="primeira_habilitacao"
+                                {...atributos("primeira_habilitacao")}
+                            />
+                            {mensagemErro("primeira_habilitacao")}
+                        </div>
+                    </div>
+
+                    <div className="modal-motorista-duplo">
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="data_emissao">Data de emissão</label>
+                            <input type="date" name="data_emissao" id="data_emissao" {...atributos("data_emissao")} />
+                            {mensagemErro("data_emissao")}
+                        </div>
+
+                        <div className="modal-veiculo-campo display-grid">
+                            <label htmlFor="validade">Validade da CNH</label>
+                            <input type="date" name="validade" id="validade" {...atributos("validade")} />
+                            {mensagemErro("validade")}
                         </div>
                     </div>
 
                     <div className="modal-veiculo-campo display-grid">
-                        <span className="modal-motorista-rotulo" id="categoria_da_cnh-rotulo">
+                        <span className="modal-motorista-rotulo" id="categoria-rotulo">
                             Categorias da CNH
                         </span>
                         <div
                             className="modal-motorista-categorias display-flex"
                             role="group"
-                            aria-labelledby="categoria_da_cnh-rotulo"
-                            aria-describedby={erros.categoria_da_cnh ? "categoria_da_cnh-erro" : undefined}
+                            aria-labelledby="categoria-rotulo"
+                            aria-describedby={erros.categoria ? "categoria-erro" : undefined}
                         >
                             {CATEGORIAS.map((categoria) => (
                                 <label key={categoria} className="modal-motorista-categoria">
-                                    <input type="checkbox" name="categoria_da_cnh" value={categoria} />
+                                    <input type="checkbox" name="categoria" value={categoria} />
                                     {categoria}
                                 </label>
                             ))}
                         </div>
-                        {mensagemErro("categoria_da_cnh")}
-                    </div>
-
-                    <div className="modal-veiculo-campo display-grid">
-                        <label htmlFor="validade_cnh">Validade da CNH</label>
-                        <input
-                            type="date"
-                            name="validade_cnh"
-                            id="validade_cnh"
-                            {...atributos("validade_cnh")}
-                        />
-                        {mensagemErro("validade_cnh")}
+                        {mensagemErro("categoria")}
                     </div>
 
                     <div className="modal-veiculo-rodape display-flex">
                         <div>
-                            <button className="modal-veiculo-criar btn-cs-primaria-grad" type="submit" disabled={enviando || carregandoUsuarios}>
-                                {enviando ? "Vinculando..." : "Vincular motorista"}
+                            <button className="modal-veiculo-criar btn-cs-primaria-grad" type="submit" disabled={enviando}>
+                                {enviando ? "Cadastrando..." : "Cadastrar motorista"}
                             </button>
                         </div>
                     </div>
