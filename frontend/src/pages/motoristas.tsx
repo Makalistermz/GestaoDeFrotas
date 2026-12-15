@@ -4,7 +4,7 @@ import "../css/motorista.css";
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
-import ModalVincularMotorista from "../components/modalCadastrarMotorista";
+import ModalCadastrarMotorista from "../components/modalCadastrarMotorista";
 
 interface Motorista {
     id: number;
@@ -280,7 +280,7 @@ export default function Motoristas() {
                 />
             </main>
 
-            <ModalVincularMotorista
+            <ModalCadastrarMotorista
                 aberto={vinculando}
                 aoFechar={() => setVinculando(false)}
                 idsMotoristas={motoristas.map((m) => m.id)}
