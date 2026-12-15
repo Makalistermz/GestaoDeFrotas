@@ -7,14 +7,15 @@ import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
 import ModalCadastrarMotorista from "../components/modalCadastrarMotorista";
 import { exportarPlanilha, lerPlanilha } from "../utils/planilhaMotoristas";
+import { mascaraCpf } from "../utils/mascaras";
 
 interface Motorista {
     id: number;
     nome: string;
-    cpf: number | null;
+    cpf: string | null;
     data_nascimento: string | null;
-    matricula: number | null;
-    n_registro_cnh: number | null;
+    matricula: string | null;
+    n_registro_cnh: string | null;
     categoria: string | null; // "a,b"
     validade: string | null;
     situacao: string | null; // gravada no cadastro, pode ficar velha: a tela recalcula pela validade
@@ -49,7 +50,7 @@ const categorias = (texto: string | null) =>
         : "—";
 
 // O CPF vem como número, então devolve os zeros à esquerda que se perderam
-const cpfTexto = (cpf: number | null) => (cpf === null ? "" : String(cpf).padStart(11, "0"));
+const cpfTexto = (cpf: string | null) => (cpf ? `${cpf} ${mascaraCpf(cpf)}` : "");
 
 function diasParaVencer(validade: string) {
     const alvo = new Date(`${validade.slice(0, 10)}T12:00:00`);
@@ -329,7 +330,7 @@ export default function Motoristas() {
                             return (
                                 <tr key={m.id}>
                                     <td data-label="Motorista" className="motoristas-nome">{m.nome}</td>
-                                    <td data-label="CPF">{m.cpf}</td>
+                                    <td data-label="CPF">{m.cpf ? mascaraCpf(m.cpf) : "-"}</td>
                                     <td data-label="Matrícula">{m.matricula ?? "—"}</td>
                                     <td data-label="Registro da CNH">{m.n_registro_cnh ?? "—"}</td>
                                     <td data-label="Categoria">{categorias(m.categoria)}</td>

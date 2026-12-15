@@ -5,6 +5,7 @@ import { apiFetch } from "../service/api";
 import { useEffect, useState } from "react";
 import type { FocusEvent, SubmitEvent, SyntheticEvent } from "react";
 import ModalFeedback from "./modalFeedback";
+import { mascaraCpf, mascaraNumeros, soDigitos } from "../utils/mascaras";
 
 type ModalCadastrarMotoristaProps = {
     aberto: boolean;
@@ -80,7 +81,11 @@ function cpfValido(cpf: string) {
     return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
 }
 
-const soDigitos = (texto: string) => texto.replace(/\D/g, "");
+const MASCARAS: Partial<Record<Campo, (valor: string) => string>> = {
+    cpf: mascaraCpf,
+    matricula: mascaraNumeros(20),
+    n_registro_cnh: mascaraNumeros(11),
+};
 
 const campoData = (valor: string, rotulo: string): Regra => {
     if (!valor) return `Informe ${rotulo}`;
@@ -114,7 +119,9 @@ function validarMatricula(matricula: string): Regra {
 
 function validarRegistroCnh(registro: string): Regra {
     if (!registro) return "Informe o número de registro da CNH";
-    if (soDigitos(registro).length !== 11) return "O registro da CNH tem 11 dígitos";
+
+    const tamanho = soDigitos(registro).length;
+    if (tamanho < 8 || tamanho > 11) return "O registro da CNH tem de 8 a 11 dígitos";
 }
 
 function validarPrimeiraHabilitacao(v: Valores): Regra {
@@ -267,10 +274,10 @@ export default function ModalCadastrarMotorista({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     nome: valores.nome,
-                    cpf: Number(soDigitos(valores.cpf)),
+                    cpf: soDigitos(valores.cpf),
                     data_nascimento: valores.data_nascimento,
-                    matricula: Number(valores.matricula),
-                    n_registro_cnh: Number(soDigitos(valores.n_registro_cnh)),
+                    matricula: valores.matricula,
+                    n_registro_cnh: soDigitos(valores.n_registro_cnh),
                     categoria: valores.categoria.map((c) => c.toLowerCase()),
                     validade: valores.validade,
                     situacao: calcularSituacao(valores.validade),
@@ -298,6 +305,16 @@ export default function ModalCadastrarMotorista({
         }
     }
 
+    // Ao digitar: aplica a máscara do campo e some com o erro dele
+    function aoDigitar(evento: SyntheticEvent<HTMLFormElement>) {
+        const campo = evento.target as HTMLInputElement;
+        const mascara = MASCARAS[campo.name as Campo];
+
+        if (mascara) campo.value = mascara(campo.value);
+
+        limparErro(evento);
+    }
+
     if (!aberto) {
         return null;
     }
@@ -322,7 +339,7 @@ export default function ModalCadastrarMotorista({
                     className="modal-veiculo-form display-grid"
                     onSubmit={cadastrarMotorista}
                     onBlur={validarCampo}
-                    onInput={limparErro}
+                    onInput={aoDigitar}
                     noValidate
                 >
                     <div className="modal-veiculo-campo display-grid">
@@ -389,7 +406,7 @@ export default function ModalCadastrarMotorista({
                                 inputMode="numeric"
                                 name="n_registro_cnh"
                                 id="n_registro_cnh"
-                                maxLength={14}
+                                maxLength={11}
                                 autoComplete="off"
                                 {...atributos("n_registro_cnh")}
                             />

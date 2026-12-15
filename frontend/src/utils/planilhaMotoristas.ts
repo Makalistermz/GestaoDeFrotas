@@ -1,11 +1,12 @@
 import * as XLSX from "xlsx";
+import { mascaraCpf } from "./mascaras";
 
 export interface MotoristaPlanilha {
     nome: string;
-    cpf: number | null;
+    cpf: string | null;
     data_nascimento: string | null;
-    matricula: number | null;
-    n_registro_cnh: number | null;
+    matricula: string | null;
+    n_registro_cnh: string | null;
     categoria: string | null; // "a,b"
     validade: string | null;
     primeira_habilitacao: string | null;
@@ -15,10 +16,10 @@ export interface MotoristaPlanilha {
 
 export type NovoMotorista = {
     nome: string;
-    cpf: number;
+    cpf: string;
     data_nascimento: string;
-    matricula: number;
-    n_registro_cnh: number;
+    matricula: string;
+    n_registro_cnh: string;
     categoria: string[];
     validade: string;
     situacao: "valida" | "atencao" | "vencida";
@@ -85,7 +86,7 @@ export function exportarPlanilha(
 ) {
     const valores: Record<Chave, (m: MotoristaPlanilha) => string | number> = {
         nome: (m) => m.nome,
-        cpf: (m) => (m.cpf === null ? "" : String(m.cpf).padStart(11, "0")), // texto, para manter os zeros
+        cpf: (m) => (m.cpf ? mascaraCpf(m.cpf) : ""),
         data_nascimento: (m) => dataBr(m.data_nascimento),
         matricula: (m) => m.matricula ?? "",
         n_registro_cnh: (m) => m.n_registro_cnh ?? "",
@@ -214,13 +215,14 @@ function paraIso(valor: unknown): string | null {
 }
 
 // Inteiro; com "tamanho", devolve os zeros à esquerda que o Excel comeu e exige essa quantidade de dígitos
-function numeroDe(valor: unknown, tamanho?: number): number | null {
+function digitosDe(valor: unknown, min = 1, max = 20, completarAte?: number): string | null {
     let digitos = soDigitos(texto(valor));
-    if (tamanho && digitos) digitos = digitos.padStart(tamanho, "0");
-    if (!digitos || (tamanho && digitos.length !== tamanho)) return null;
 
-    const n = Number(digitos);
-    return Number.isSafeInteger(n) ? n : null;
+    if (completarAte && digitos) digitos = digitos.padStart(completarAte, "0");
+
+    if (digitos.length < min || digitos.length > max) return null;
+
+    return digitos;
 }
 
 function converterLinha(
@@ -232,14 +234,14 @@ function converterLinha(
     const nome = texto(bruta.nome);
     if (nome.length < 3 || nome.length > 150) problemas.push("nome (3 a 150 caracteres)");
 
-    const cpf = numeroDe(bruta.cpf, 11);
-    if (cpf === null || !cpfValido(String(cpf).padStart(11, "0"))) problemas.push("CPF");
+    const cpf = digitosDe(bruta.cpf, 11, 11, 11); // CPF sempre tem 11: aqui os zeros podem ser devolvidos
+    if (cpf === null || !cpfValido(cpf)) problemas.push("CPF");
 
-    const matricula = numeroDe(bruta.matricula);
+    const matricula = digitosDe(bruta.matricula, 1, 20);
     if (matricula === null) problemas.push("matrícula");
 
-    const registro = numeroDe(bruta.n_registro_cnh, 11);
-    if (registro === null) problemas.push("registro da CNH (11 dígitos)");
+    const registro = digitosDe(bruta.n_registro_cnh, 8, 11); // sem completar zeros
+    if (registro === null) problemas.push("registro da CNH (8 a 11 dígitos)");
 
     // Aceita "A, B", "AB" ou "A/B"
     const categoria = [...new Set(texto(bruta.categoria).toLowerCase().replace(/[^a-z]/g, "").split(""))];
