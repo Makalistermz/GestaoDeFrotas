@@ -1,4 +1,4 @@
--- CreateTable
+﻿-- CreateTable
 CREATE TABLE `pessoas` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `nome` VARCHAR(200) NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE `motoristas` (
     `data_nascimento` DATE NOT NULL,
     `matricula` INTEGER NOT NULL,
     `n_registro_cnh` INTEGER NOT NULL,
-    `categoria` VARCHAR(191) NOT NULL,
+    `categoria` VARCHAR(9) NOT NULL,
     `validade` DATE NOT NULL,
     `situacao` ENUM('valida', 'atencao', 'vencida') NOT NULL,
     `primeira_habilitacao` DATE NOT NULL,
