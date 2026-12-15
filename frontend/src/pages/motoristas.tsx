@@ -9,16 +9,25 @@ import ModalCadastrarMotorista from "../components/modalCadastrarMotorista";
 interface Motorista {
     id: number;
     nome: string;
-    matricula: string | null;
-    categoria_da_cnh: string | null; // "A,B"
-    validade_cnh: string | null;
-    numero_cnh: string | null;
+    cpf: number | null;
+    matricula: number | null;
+    n_registro_cnh: number | null;
+    categoria: string | null; // "a,b"
+    validade: string | null;
+    situacao: string | null; // calculada no cadastro, pode ficar velha: a tela recalcula pela validade
 }
 
 type Situacao = "vencida" | "atencao" | "valida" | "sem_data";
 type Filtro = "todas" | Exclude<Situacao, "sem_data">;
 
 const DIAS_AVISO = 30; // a CNH aparece como "vence em breve" nos últimos 30 dias
+
+const CLASSE_SITUACAO: Record<Situacao, string> = {
+    valida: "sucesso",
+    atencao: "aviso",
+    vencida: "erro",
+    sem_data: "neutro",
+};
 
 const normalizar = (texto: string) =>
     texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -27,8 +36,14 @@ const normalizar = (texto: string) =>
 const data = (iso: string | null) =>
     iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
 
+// "a,b" -> "A, B"
 const categorias = (texto: string | null) =>
-    texto ? texto.split(",").map((c) => c.trim()).filter(Boolean).join(", ") : "—";
+    texto
+        ? texto.split(",").map((c) => c.trim().toUpperCase()).filter(Boolean).join(", ")
+        : "—";
+
+// O CPF vem como número, então devolve os zeros à esquerda que se perderam
+const cpfTexto = (cpf: number | null) => (cpf === null ? "" : String(cpf).padStart(11, "0"));
 
 function diasParaVencer(validade: string) {
     const alvo = new Date(`${validade.slice(0, 10)}T12:00:00`);
@@ -60,8 +75,8 @@ export default function Motoristas() {
     const [erro, setErro] = useState<string | null>(null);
     const [recarregar, setRecarregar] = useState(0); // muda para refazer a busca depois de uma ação
 
-    const [vinculando, setVinculando] = useState(false);
-    const [desvinculando, setDesvinculando] = useState<Motorista | null>(null);
+    const [cadastrando, setCadastrando] = useState(false);
+    const [removendo, setRemovendo] = useState<Motorista | null>(null);
     const [carregandoAcao, setCarregandoAcao] = useState(false);
 
     const [feedback, setFeedBack] = useState({
@@ -98,9 +113,9 @@ export default function Motoristas() {
     const termo = normalizar(busca.trim());
     const filtrados = motoristas.filter(
         (m) =>
-            (filtro === "todas" || situacaoCnh(m.validade_cnh).tipo === filtro) &&
+            (filtro === "todas" || situacaoCnh(m.validade).tipo === filtro) &&
             normalizar(
-                `${m.nome} ${m.matricula ?? ""} ${m.numero_cnh ?? ""} ${m.categoria_da_cnh ?? ""}`
+                `${m.nome} ${m.matricula ?? ""} ${m.n_registro_cnh ?? ""} ${cpfTexto(m.cpf)} ${m.categoria ?? ""}`
             ).includes(termo)
     );
 
@@ -108,38 +123,34 @@ export default function Motoristas() {
     const paginaAtual = Math.min(pagina, totalPaginas); // se a lista encolher, não fica numa página vazia
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
-    function adicionarMotorista() {
-        setVinculando(true);
-    }
-
-    async function desvincular(motorista: Motorista) {
+    async function remover(motorista: Motorista) {
         setCarregandoAcao(true);
 
         try {
-            const resposta = await apiFetch(`/motorista/${motorista.id}/desvincular`, {
-                method: "PATCH",
+            const resposta = await apiFetch(`/motorista/${motorista.id}/remover`, {
+                method: "DELETE",
             });
 
             if (!resposta.ok) {
                 const corpo = await resposta.json().catch(() => null);
                 const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
-                throw new Error(mensagem || corpo?.error || "Não foi possível desvincular o motorista");
+                throw new Error(mensagem || corpo?.error || "Não foi possível remover o motorista");
             }
 
             setRecarregar((n) => n + 1);
             setFeedBack({
                 aberto: true,
                 tipo: "sucesso",
-                mensagem: "Motorista desvinculado com sucesso!",
+                mensagem: "Motorista removido com sucesso!",
             });
         } catch (error) {
             setFeedBack({
                 aberto: true,
                 tipo: "erro",
-                mensagem: error instanceof Error ? error.message : "Não foi possível desvincular o motorista",
+                mensagem: error instanceof Error ? error.message : "Não foi possível remover o motorista",
             });
         } finally {
-            setDesvinculando(null);
+            setRemovendo(null);
             setCarregandoAcao(false);
         }
     }
@@ -152,7 +163,11 @@ export default function Motoristas() {
                     <p>Gerencie os motoristas da frota e acompanhe a validade das CNHs</p>
                 </div>
                 <div>
-                    <button type="button" className="motoristas-criar btn-cs-primaria-grad" onClick={adicionarMotorista}>
+                    <button
+                        type="button"
+                        className="motoristas-criar btn-cs-primaria-grad"
+                        onClick={() => setCadastrando(true)}
+                    >
                         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                             <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                         </svg>
@@ -166,7 +181,7 @@ export default function Motoristas() {
                     <input
                         type="search"
                         className="motoristas-busca"
-                        placeholder="Buscar por nome, matrícula ou CNH"
+                        placeholder="Buscar por nome, matrícula, CPF ou CNH"
                         aria-label="Buscar motoristas"
                         value={busca}
                         onChange={(e) => {
@@ -195,7 +210,7 @@ export default function Motoristas() {
                         <tr>
                             <th scope="col">Motorista</th>
                             <th scope="col">Matrícula</th>
-                            <th scope="col">Nº da CNH</th>
+                            <th scope="col">Registro da CNH</th>
                             <th scope="col">Categoria</th>
                             <th scope="col">Validade</th>
                             <th scope="col">Situação da CNH</th>
@@ -205,34 +220,24 @@ export default function Motoristas() {
 
                     <tbody>
                         {!carregando && !erro && visiveis.map((m) => {
-                            const situacao = situacaoCnh(m.validade_cnh);
+                            const situacao = situacaoCnh(m.validade);
 
                             return (
                                 <tr key={m.id}>
                                     <td data-label="Motorista" className="motoristas-nome">{m.nome}</td>
                                     <td data-label="Matrícula">{m.matricula ?? "—"}</td>
-                                    <td data-label="Nº da CNH">{m.numero_cnh ?? "—"}</td>
-                                    <td data-label="Categoria">{categorias(m.categoria_da_cnh)}</td>
-                                    <td data-label="Validade">{data(m.validade_cnh)}</td>
+                                    <td data-label="Registro da CNH">{m.n_registro_cnh ?? "—"}</td>
+                                    <td data-label="Categoria">{categorias(m.categoria)}</td>
+                                    <td data-label="Validade">{data(m.validade)}</td>
                                     <td data-label="Situação da CNH">
-                                        <span
-                                            className={`cs-status ${
-                                                situacao.tipo === "valida"
-                                                    ? "sucesso"
-                                                    : situacao.tipo === "atencao"
-                                                        ? "aviso"
-                                                        : situacao.tipo === "vencida"
-                                                            ? "erro"
-                                                            : "neutro"
-                                            }`}
-                                        >
+                                        <span className={`cs-status ${CLASSE_SITUACAO[situacao.tipo]}`}>
                                             {situacao.rotulo}
                                         </span>
                                     </td>
                                     <td data-label="Ações" className="motoristas-col-acoes">
                                         <div className="motoristas-acoes">
-                                            <button type="button" className="perigo" onClick={() => setDesvinculando(m)}>
-                                                Desvincular
+                                            <button type="button" className="perigo" onClick={() => setRemovendo(m)}>
+                                                Remover
                                             </button>
                                             <button type="button" className="detalhes">
                                                 Detalhes
@@ -281,35 +286,34 @@ export default function Motoristas() {
             </main>
 
             <ModalCadastrarMotorista
-                aberto={vinculando}
-                aoFechar={() => setVinculando(false)}
-                idsMotoristas={motoristas.map((m) => m.id)}
-                aoVincular={(nome) => {
-                    setVinculando(false);
+                aberto={cadastrando}
+                aoFechar={() => setCadastrando(false)}
+                aoCadastrar={(nome) => {
+                    setCadastrando(false);
                     setRecarregar((n) => n + 1);
                     setFeedBack({
                         aberto: true,
                         tipo: "sucesso",
-                        mensagem: `${nome} agora é motorista da frota.`,
+                        mensagem: `${nome} foi cadastrado como motorista da frota.`,
                     });
                 }}
             />
 
             <ModalConfirmacao
-                aberto={desvinculando !== null}
+                aberto={removendo !== null}
                 perigo
                 carregando={carregandoAcao}
-                titulo="Desvincular motorista?"
+                titulo="Remover motorista?"
                 mensagem={
                     <>
-                        <strong>{desvinculando?.nome}</strong> deixa de ser motorista e os dados da CNH
-                        (número, categoria e validade) serão apagados. O usuário continua ativo no sistema.
+                        <strong>{removendo?.nome}</strong> será removido da frota e todos os dados
+                        cadastrados dele serão apagados. Essa ação não pode ser desfeita.
                     </>
                 }
-                textoConfirmar="Desvincular"
-                aoCancelar={() => setDesvinculando(null)}
+                textoConfirmar="Remover"
+                aoCancelar={() => setRemovendo(null)}
                 aoConfirmar={async () => {
-                    if (desvinculando) await desvincular(desvinculando);
+                    if (removendo) await remover(removendo);
                 }}
             />
 
