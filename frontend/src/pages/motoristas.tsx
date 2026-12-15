@@ -1,20 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import Paginacao from "../components/paginacao";
 import "../css/motorista.css";
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
 import ModalCadastrarMotorista from "../components/modalCadastrarMotorista";
+import { exportarPlanilha, lerPlanilha } from "../utils/planilhaMotoristas";
 
 interface Motorista {
     id: number;
     nome: string;
     cpf: number | null;
+    data_nascimento: string | null;
     matricula: number | null;
     n_registro_cnh: number | null;
     categoria: string | null; // "a,b"
     validade: string | null;
-    situacao: string | null; // calculada no cadastro, pode ficar velha: a tela recalcula pela validade
+    situacao: string | null; // gravada no cadastro, pode ficar velha: a tela recalcula pela validade
+    primeira_habilitacao: string | null;
+    data_emissao: string | null;
+    secretaria: string | null;
 }
 
 type Situacao = "vencida" | "atencao" | "valida" | "sem_data";
@@ -79,6 +85,9 @@ export default function Motoristas() {
     const [removendo, setRemovendo] = useState<Motorista | null>(null);
     const [carregandoAcao, setCarregandoAcao] = useState(false);
 
+    const inputArquivo = useRef<HTMLInputElement>(null);
+    const [importando, setImportando] = useState<string | null>(null); // texto de progresso
+
     const [feedback, setFeedBack] = useState({
         aberto: false,
         tipo: "erro" as "erro" | "sucesso",
@@ -123,6 +132,67 @@ export default function Motoristas() {
     const paginaAtual = Math.min(pagina, totalPaginas); // se a lista encolher, não fica numa página vazia
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
+    function exportar() {
+        // Exporta o que está na tela: respeita a busca e o filtro de situação
+        exportarPlanilha(filtrados, (validade) => situacaoCnh(validade).rotulo);
+    }
+
+    async function importar(evento: ChangeEvent<HTMLInputElement>) {
+        const arquivo = evento.target.files?.[0];
+        evento.target.value = ""; // permite escolher o mesmo arquivo de novo
+        if (!arquivo) return;
+
+        setImportando("Lendo planilha...");
+
+        try {
+            const { registros, erros } = await lerPlanilha(arquivo);
+            const falhas = [...erros];
+            let criados = 0;
+
+            for (const [i, { linha, dados }] of registros.entries()) {
+                setImportando(`Importando ${i + 1} de ${registros.length}...`);
+
+                const resposta = await apiFetch("/motorista", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(dados),
+                });
+
+                if (resposta.ok) {
+                    criados++;
+                    continue;
+                }
+
+                const corpo = await resposta.json().catch(() => null);
+                const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
+                falhas.push(`Linha ${linha}: ${mensagem || "não foi possível cadastrar"}`);
+            }
+
+            if (criados > 0) setRecarregar((n) => n + 1);
+
+            const resumo = `${criados} ${criados === 1 ? "motorista importado" : "motoristas importados"}.`;
+            const detalhes = falhas.length
+                ? ` ${falhas.length} ${falhas.length === 1 ? "linha não entrou" : "linhas não entraram"}: ` +
+                  falhas.slice(0, 3).join(" | ") +
+                  (falhas.length > 3 ? " ..." : "")
+                : "";
+
+            setFeedBack({
+                aberto: true,
+                tipo: criados > 0 ? "sucesso" : "erro",
+                mensagem: resumo + detalhes,
+            });
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error ? error.message : "Não foi possível ler a planilha.",
+            });
+        } finally {
+            setImportando(null);
+        }
+    }
+
     async function remover(motorista: Motorista) {
         setCarregandoAcao(true);
 
@@ -162,7 +232,40 @@ export default function Motoristas() {
                     <h1>Motoristas</h1>
                     <p>Gerencie os motoristas da frota e acompanhe a validade das CNHs</p>
                 </div>
-                <div>
+
+                <div className="motoristas-header-acoes display-flex">
+                    <input
+                        ref={inputArquivo}
+                        type="file"
+                        accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv"
+                        hidden
+                        onChange={importar}
+                    />
+
+                    <button
+                        type="button"
+                        className="motoristas-secundario"
+                        onClick={() => inputArquivo.current?.click()}
+                        disabled={importando !== null}
+                    >
+                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {importando ?? "Importar planilha"}
+                    </button>
+
+                    <button
+                        type="button"
+                        className="motoristas-secundario"
+                        onClick={exportar}
+                        disabled={carregando || filtrados.length === 0}
+                    >
+                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M2 11v3h12v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Exportar planilha
+                    </button>
+
                     <button
                         type="button"
                         className="motoristas-criar btn-cs-primaria-grad"
@@ -209,6 +312,7 @@ export default function Motoristas() {
                     <thead>
                         <tr>
                             <th scope="col">Motorista</th>
+                            <th scope="col">CPF</th>
                             <th scope="col">Matrícula</th>
                             <th scope="col">Registro da CNH</th>
                             <th scope="col">Categoria</th>
@@ -225,6 +329,7 @@ export default function Motoristas() {
                             return (
                                 <tr key={m.id}>
                                     <td data-label="Motorista" className="motoristas-nome">{m.nome}</td>
+                                    <td data-label="CPF">{m.cpf}</td>
                                     <td data-label="Matrícula">{m.matricula ?? "—"}</td>
                                     <td data-label="Registro da CNH">{m.n_registro_cnh ?? "—"}</td>
                                     <td data-label="Categoria">{categorias(m.categoria)}</td>
