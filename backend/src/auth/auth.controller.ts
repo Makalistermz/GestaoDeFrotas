@@ -29,7 +29,8 @@ export class AuthController {
     }
 
     @Post('sing-up')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
     @HttpCode(201)
     cadastrarUsuario(
         @Body() dados: CadastrarUsuarioDto,
