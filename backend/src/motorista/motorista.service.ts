@@ -45,6 +45,8 @@ export class MotoristaService {
         ? dados.categoria.join(",")
         : dados.categoria;
 
+        console.log(typeof categoria_da_cnh_string, categoria_da_cnh_string);
+
         return await this.prisma.motoristas.create({
             data: {
                 nome: dados.nome,
@@ -82,29 +84,14 @@ export class MotoristaService {
     ) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        const usuario = await this.prisma.pessoas.findUnique({
+        const usuario = await this.prisma.motoristas.findUnique({
             where: {
                 id: usuarioSelecionado,
-            },
-            select: {
-                ativo: true,
-                matricula: true,
-                motorista: true,
             },
         });
 
         if (!usuario) {
-            throw new BadRequestException("Usuário não encontrado");
-        }
-
-        if (usuario?.ativo === false) {
-            throw new BadRequestException("Não é possivel desvincular usuário desativado como motorista.");
-        };
-
-        if (usuario.motorista === false) {
-            throw new BadRequestException(
-                "Não é possivel desvincular um usuário que não é motorista"
-            )
+            throw new BadRequestException("Motorista não encontrado");
         }
 
         return await this.prisma.motoristas.delete({
@@ -121,44 +108,43 @@ export class MotoristaService {
     ) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        const { categoria_da_cnh, validade_cnh, numero_cnh } = dados;
-
-        if (!categoria_da_cnh && !validade_cnh && !numero_cnh) {
-            throw new BadRequestException("Informe ao menos um campo para atualizar.");
-        }
-
-        const usuario = await this.prisma.pessoas.findUnique({
+        const usuario = await this.prisma.motoristas.findUnique({
             where: { id: usuarioSelecionado },
-            select: { ativo: true, motorista: true },
         });
 
         if (!usuario) {
-            throw new BadRequestException("Usuário não encontrado");
+            throw new BadRequestException("Motorista não encontrado");
         }
 
-        if (!usuario.ativo) {
-            throw new BadRequestException("Não é possível atualizar um usuário desativado.");
-        }
-
-        if (!usuario.motorista) {
-            throw new BadRequestException("Este usuário não é motorista.");
-        }
-
-        return this.prisma.pessoas.update({
+        return this.prisma.motoristas.update({
             where: { id: usuarioSelecionado },
             // o Prisma ignora campos undefined, então só muda o que foi enviado
             data: {
-                categoria_da_cnh: categoria_da_cnh?.join(","),
-                validade_cnh: validade_cnh ? new Date(validade_cnh) : undefined,
-                numero_cnh,
+                nome: dados.nome,
+                cpf: dados.cpf,
+                data_nascimento: dados.data_nascimento ? new Date(dados.data_nascimento) : undefined,
+                matricula: dados.matricula,
+                n_registro_cnh: dados.n_registro_cnh,
+                categoria: Array.isArray(dados.categoria) ? dados.categoria.join(",") : undefined,
+                validade: dados.validade ? new Date(dados.validade) : undefined,
+                situacao: dados.situacao,
+                primeira_habilitacao: dados.primeira_habilitacao ? new Date(dados.primeira_habilitacao) : undefined,
+                data_emissao: dados.data_emissao ? new Date(dados.data_emissao) : undefined,
+                secretaria: dados.secretaria,
             },
             select: {
                 id: true,
                 nome: true,
+                cpf: true,
+                data_nascimento: true,
                 matricula: true,
-                categoria_da_cnh: true,
-                validade_cnh: true,
-                numero_cnh: true,
+                n_registro_cnh: true,
+                categoria: true,
+                validade: true,
+                situacao: true,
+                primeira_habilitacao: true,
+                data_emissao: true,
+                secretaria: true,
             },
         });
     }
@@ -166,36 +152,32 @@ export class MotoristaService {
     async listarDetalhesMotorista(usuarioAtual: number, usuarioSelecionado: number) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        const usuario = await this.prisma.pessoas.findUnique({
+        const usuario = await this.prisma.motoristas.findUnique({
             where: { id: usuarioSelecionado },
-            select: { ativo: true, motorista: true },
         });
 
         if (!usuario) {
-            throw new BadRequestException("Usuário não encontrado");
+            throw new BadRequestException("Motorista não encontrado");
         }
 
-        if (!usuario.ativo) {
-            throw new BadRequestException("Não é possível ver detalhes de um usuário desativado.");
-        }
-
-        if (!usuario.motorista) {
-            throw new BadRequestException("Este usuário não é motorista.");
-        }
-
-        return await this.prisma.pessoas.findFirst({
+        return await this.prisma.motoristas.findFirst({
             where: {
                 id: usuarioSelecionado,
-                motorista: true,
             },
             select: {
                 id: true,
                 nome: true,
+                cpf: true,
+                data_nascimento: true,
                 matricula: true,
-                categoria_da_cnh: true,
-                validade_cnh: true,
-                numero_cnh: true,
-            },
+                n_registro_cnh: true,
+                categoria: true,
+                validade: true,
+                situacao: true,
+                primeira_habilitacao: true,
+                data_emissao: true,
+                secretaria: true,
+            }
         });
     }
 }
