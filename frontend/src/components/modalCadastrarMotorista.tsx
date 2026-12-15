@@ -1,6 +1,6 @@
 import Icone from "./icone";
 import "./css/modalCadastroVeiculos.css"; // base do modal (painel, cabeçalho, campos, rodapé)
-import "./css/modalVincularMotorista.css"; // só o que é específico deste modal
+import "./css/modalCadastrarMotorista.css"; // só o que é específico deste modal
 import { apiFetch } from "../service/api";
 import { useEffect, useState } from "react";
 import type { FocusEvent, SubmitEvent, SyntheticEvent } from "react";
