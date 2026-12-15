@@ -1,4 +1,4 @@
-import { Controller, Param, Post, UseGuards, ParseIntPipe, Body, Patch, Get } from '@nestjs/common';
+import { Controller, Param, Post, UseGuards, ParseIntPipe, Body, Patch, Get, Delete } from '@nestjs/common';
 import { MotoristaService } from './motorista.service';
 import { JwtAuthGuard, type JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
@@ -41,7 +41,7 @@ export class MotoristaController {
         return this.motoristaService.atualizarMotorista(usuario.sub, dados, usuarioSelecionado)
     }
 
-    @Patch(':id/remover')
+    @Delete(':id/remover')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
     removerMotorista(
