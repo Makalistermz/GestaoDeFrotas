@@ -4,7 +4,7 @@ import { ArrayNotEmpty, ArrayUnique, IsArray, IsDateString, IsIn, IsInt, IsNotEm
 const SITUACOES_MOTORISTA = ['valida', 'atencao', 'vencida'] as const;
 export type SituacaoMotorista = (typeof SITUACOES_MOTORISTA)[number];
 
-const CATEGORIAS_CNH = ['A', 'B', 'C', 'D', 'E'] as const;
+const CATEGORIAS_CNH = ['a', 'b', 'c', 'd', 'e'] as const;
 export type CategoriaCnh = (typeof CATEGORIAS_CNH)[number];
 
 // Valida só se o campo foi enviado (null não passa)
@@ -41,7 +41,7 @@ export default class AtualizarMotoristaDto {
     @ArrayNotEmpty({ message: 'Escolha pelo menos uma categoria!' })
     @ArrayUnique({ message: 'Não repita categorias.' })
     @IsIn(CATEGORIAS_CNH, { each: true, message: 'Categoria de CNH inválida.' })
-    categoria: string;
+    categoria: CategoriaCnh[];
 
     @SeEnviado()
     @IsDateString({}, { message: 'Data de validade inválida.' })
