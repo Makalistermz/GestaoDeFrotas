@@ -9,6 +9,7 @@ import {
     IsNotEmpty,
     IsOptional,
     IsString,
+    Matches,
     MaxLength,
 } from 'class-validator';
 
@@ -23,20 +24,20 @@ export default class CriarMotorista {
     @MaxLength(150, { message: 'O nome deve ter no máximo 150 caracteres.' })
     nome: string;
 
-    @Type(() => Number)
-    @IsInt({ message: 'O CPF deve ser um número inteiro.' })
-    cpf: number;
+    @IsString({ message: 'O CPF deve ser um texto.' })
+    @Matches(/^\d{11}$/, { message: 'O CPF deve ter 11 dígitos, só números.' })
+    cpf: string;
 
     @IsDateString({}, { message: 'Data de nascimento inválida.' })
     data_nascimento: string;
 
-    @Type(() => Number)
-    @IsInt({ message: 'A matrícula deve ser um número inteiro.' })
-    matricula: number;
+    @IsString({ message: 'A matrícula deve ser um texto.' })
+    @Matches(/^\d{1,20}$/, { message: 'A matrícula deve conter apenas números.' })
+    matricula: string;
 
-    @Type(() => Number)
-    @IsInt({ message: 'O número de registro da CNH deve ser um número inteiro.' })
-    n_registro_cnh: number;
+    @IsString({ message: 'O registro da CNH deve ser um texto.' })
+    @Matches(/^\d{8,11}$/, { message: 'O registro da CNH deve ter de 8 a 11 dígitos, só números.' })
+    n_registro_cnh: string;
 
     @IsArray({ message: 'As categorias devem ser enviadas em uma lista.' })
     @ArrayNotEmpty({ message: 'Escolha pelo menos uma categoria!' })
