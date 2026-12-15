@@ -1,4 +1,4 @@
-﻿-- CreateTable
+-- CreateTable
 CREATE TABLE `pessoas` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `nome` VARCHAR(200) NOT NULL,

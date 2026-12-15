@@ -62,10 +62,10 @@ model veiculo {
 model motoristas {
   id                   Int                 @id @default(autoincrement())
   nome                 String              @db.VarChar(150)
-  cpf                  Int
+  cpf                  String              @db.VarChar(11)
   data_nascimento      DateTime            @db.Date
-  matricula            Int
-  n_registro_cnh       Int
+  matricula            String              @db.VarChar(20)
+  n_registro_cnh       String              @db.VarChar(11)
   categoria            String              @db.VarChar(9)
   validade             DateTime            @db.Date
   situacao             motoristas_situacao
