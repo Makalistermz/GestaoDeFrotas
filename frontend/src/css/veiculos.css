@@ -319,6 +319,12 @@
     cursor: not-allowed;
 }
 
+.acoes_header_veiculos {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
 @keyframes veiculos-cortina {
     from { transform: translateX(100%); }
 }
