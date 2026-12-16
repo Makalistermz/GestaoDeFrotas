@@ -47,6 +47,22 @@ interface Veiculo {
     proximaData: string;
     status: Status;
     numeroAuto?: string | null;
+    marca?: string;
+    modelo?: string;
+    tipoVeiculo?: string;
+    cor?: string;
+    anoFabricacao?: number;
+    exercicio?: number;
+    secretaria?: string;
+    categoriaMinimaCnh?: string;
+    renavam?: string;
+    chassi?: string;
+    numeroCrv?: string;
+    numeroSegurancaCrv?: string;
+    codigoSegurancaCrv?: string;
+    motor?: string;
+    potenciaCilindrada?: string;
+    carroceria?: string;
     // A cortina de detalhes usa os campos abaixo, que a listagem não traz
     dataUltimaManutencao?: string;
     kmManutencao?: number;
@@ -84,6 +100,22 @@ interface DetalheApi {
     data_emissao: string | null;
     motorista: string | null;
     vencimento: string | null;
+    marca_veiculo: string | null;
+    modelo: string | null;
+    tipo_veiculo: string | null;
+    cor: string | null;
+    ano_fabricacao_veiculo: number | null;
+    exercicio: number | null;
+    secretaria: string | null;
+    categoria_minima_cnh: string | null;
+    renavam: string | null;
+    chassi: string | null;
+    n_crv: string | null;
+    n_seguranca_crv: string | null;
+    cod_seguranca_crv: string | null;
+    motor: string | null;
+    potencia_cilindrada: string | null;
+    carroceria: string | null;
 }
 
 // null/undefined vira undefined (Number(null) daria 0)
@@ -101,6 +133,22 @@ const paraDetalhes = (d: DetalheApi): Partial<Veiculo> => ({
     dataEmissao: d.data_emissao ?? undefined,
     motorista: d.motorista ?? undefined,
     vencimento: d.vencimento ?? undefined,
+    marca: d.marca_veiculo ?? undefined,
+    modelo: d.modelo ?? undefined,
+    tipoVeiculo: d.tipo_veiculo ?? undefined,
+    cor: d.cor ?? undefined,
+    anoFabricacao: numero(d.ano_fabricacao_veiculo),
+    exercicio: numero(d.exercicio),
+    secretaria: d.secretaria ?? undefined,
+    categoriaMinimaCnh: d.categoria_minima_cnh ?? undefined,
+    renavam: d.renavam ?? undefined,
+    chassi: d.chassi ?? undefined,
+    numeroCrv: d.n_crv ?? undefined,
+    numeroSegurancaCrv: d.n_seguranca_crv ?? undefined,
+    codigoSegurancaCrv: d.cod_seguranca_crv ?? undefined,
+    motor: d.motor ?? undefined,
+    potenciaCilindrada: d.potencia_cilindrada ?? undefined,
+    carroceria: d.carroceria ?? undefined,
 });
 
 // Usa só os 10 primeiros caracteres (AAAA-MM-DD) para evitar erro de fuso
@@ -307,6 +355,34 @@ export default function Veiculos() {
         ["Data da emissão", data(v.dataEmissao)],
         ["Motorista", v.motorista || "—"],
         ["Vencimento", data(v.vencimento)],
+    ];
+
+    // Para números de documento não dá para usar toLocaleString (viraria "1.234.567")
+    const texto = (v?: string | number | null) => (v === undefined || v === null || v === "" ? "—" : String(v));
+
+    const identificacao = (v: Veiculo): Item[] => [
+        ["Marca", texto(v.marca)],
+        ["Modelo", texto(v.modelo)],
+        ["Tipo de veículo", texto(v.tipoVeiculo)],
+        ["Cor", texto(v.cor)],
+        ["Ano de fabricação", texto(v.anoFabricacao)],
+        ["Exercício", texto(v.exercicio)],
+        ["Secretaria", texto(v.secretaria)],
+        ["Categoria mínima da CNH", v.categoriaMinimaCnh ? v.categoriaMinimaCnh.toUpperCase() : "—"],
+    ];
+
+    const documentacao = (v: Veiculo): Item[] => [
+        ["Renavam", texto(v.renavam)],
+        ["Chassi", texto(v.chassi)],
+        ["Nº do CRV", texto(v.numeroCrv)],
+        ["Nº de segurança do CRV", texto(v.numeroSegurancaCrv)],
+        ["Cód. de segurança do CRV", texto(v.codigoSegurancaCrv)],
+    ];
+
+    const motorizacao = (v: Veiculo): Item[] => [
+        ["Motor", texto(v.motor)],
+        ["Potência / cilindrada", texto(v.potenciaCilindrada)],
+        ["Carroceria", texto(v.carroceria)],
     ];
 
     function descartar(destino: "cancelar" | "fechar") {
@@ -579,7 +655,13 @@ export default function Veiculos() {
                                 }}
                             />
                         ) : (
-                            ([["Manutenção", manutencao(aberto)], ["Infração", infracao(aberto)]] as [string, Item[]][]).map(
+                            ([
+                                ["Identificação", identificacao(aberto)],
+                                ["Documentação", documentacao(aberto)],
+                                ["Motorização", motorizacao(aberto)],
+                                ["Manutenção", manutencao(aberto)],
+                                ["Infração", infracao(aberto)],
+                            ] as [string, Item[]][]).map(
                                 ([titulo, itens]) => (
                                     <section key={titulo}>
                                         <h3>{titulo}</h3>
