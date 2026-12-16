@@ -62,9 +62,9 @@ model veiculo {
   modelo                  String?                       @db.VarChar(100)
   ano_fabricacao_veiculo  Int?                          @db.Year
   renavam                 String?                       @db.VarChar(11)
-  n_crv                   Int?
-  n_seguranca_crv         Int?
-  cod_seguranca_crv       Int?
+  n_crv                   String?                       @db.VarChar(20)
+  n_seguranca_crv         String?                       @db.VarChar(20)
+  cod_seguranca_crv       String?                       @db.VarChar(20)
   tipo_veiculo            String?                       @db.VarChar(150)
   chassi                  String?                       @db.VarChar(100)
   cor                     String?                       @db.VarChar(40)
