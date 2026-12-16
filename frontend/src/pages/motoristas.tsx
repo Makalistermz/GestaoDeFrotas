@@ -299,7 +299,7 @@ export default function Motoristas() {
 
                     <button
                         type="button"
-                        className="motoristas-secundario"
+                        className="btn_export_import"
                         onClick={() => inputArquivo.current?.click()}
                         disabled={importando !== null}
                     >
@@ -311,7 +311,7 @@ export default function Motoristas() {
 
                     <button
                         type="button"
-                        className="motoristas-secundario"
+                        className="btn_export_import"
                         onClick={exportar}
                         disabled={carregando || filtrados.length === 0}
                     >

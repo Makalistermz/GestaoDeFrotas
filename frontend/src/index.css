@@ -30,3 +30,27 @@ h1, h2, h3, h4, h5, h6 {
 .position-absolute {
   position: absolute;
 }
+
+.btn_export_import {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cs-primaria);
+    font-weight: 600;
+    transition: background .15s, transform .15s;
+}
+
+.btn_export_import:hover:not(:disabled) {
+    background: var(--c1-xlt);
+    transform: translateY(-1px);
+}
+
+.btn_export_import:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
