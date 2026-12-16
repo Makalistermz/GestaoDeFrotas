@@ -9,7 +9,8 @@
 }
 
 .veiculos-form input,
-.veiculos-form textarea {
+.veiculos-form textarea,
+.veiculos-form select {
     box-sizing: border-box;
     width: 100%;
     padding: 8px 10px;
@@ -26,7 +27,8 @@
 }
 
 .veiculos-form input:focus,
-.veiculos-form textarea:focus {
+.veiculos-form textarea:focus,
+.veiculos-form select:focus {
     outline: none;
     border-color: var(--cs-primaria);
     box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--cs-primaria) 14%, transparent);
