@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import Paginacao from "../components/paginacao";
 import "../css/veiculos.css";
 import { apiFetch } from "../service/api";
@@ -7,6 +7,7 @@ import ModalFeedback from "../components/modalFeedback";
 import ModalCadastroVeiculos from "../components/modalCadastroVeiculos";
 import FormEdicaoVeiculo from "../components/formEdicaoVeiculo";
 import { imprimirQrCodes } from "../utils/imprimirQrCodes";
+import { exportarPlanilha, lerPlanilha, type VeiculoPlanilha } from "../utils/planilhaVeiculos";
 
 type Status = "em_dia" | "atencao" | "vencida";
 
@@ -185,6 +186,10 @@ export default function Veiculos() {
 
     const [escolherParaGerarQrCode, setEscolherParaGerarQrCode] = useState(false);
     const [selecionados, setSelecionados] = useState<Selecionado[]>([]);
+
+    const inputArquivo = useRef<HTMLInputElement>(null);
+    const [importando, setImportando] = useState<string | null>(null); // texto de progresso
+    const [exportando, setExportando] = useState<string | null>(null);
 
     const [feedback, setFeedBack] = useState({
         aberto: false,
@@ -422,6 +427,114 @@ export default function Veiculos() {
         }
     }
 
+    async function importar(evento: ChangeEvent<HTMLInputElement>) {
+        const arquivo = evento.target.files?.[0];
+        evento.target.value = ""; // permite escolher o mesmo arquivo de novo
+        if (!arquivo) return;
+
+        setImportando("Lendo planilha...");
+
+        try {
+            const { registros, erros } = await lerPlanilha(arquivo);
+            const falhas = [...erros];
+            let criados = 0;
+
+            for (const [i, { linha, dados }] of registros.entries()) {
+                setImportando(`Importando ${i + 1} de ${registros.length}...`);
+
+                const resposta = await apiFetch("/veiculos", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(dados),
+                });
+
+                if (resposta.ok) {
+                    criados++;
+                    continue;
+                }
+
+                const corpo = await resposta.json().catch(() => null);
+                const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
+                falhas.push(`Linha ${linha}: ${mensagem || "não foi possível cadastrar"}`);
+            }
+
+            if (criados > 0) setRecarregar((n) => n + 1);
+
+            const resumo = `${criados} ${criados === 1 ? "veículo importado" : "veículos importados"}.`;
+            const detalhes = falhas.length
+                ? ` ${falhas.length} ${falhas.length === 1 ? "linha não entrou" : "linhas não entraram"}: ` +
+                    falhas.slice(0, 3).join(" | ") +
+                    (falhas.length > 3 ? " ..." : "")
+                : "";
+
+            setFeedBack({
+                aberto: true,
+                tipo: criados > 0 ? "sucesso" : "erro",
+                mensagem: resumo + detalhes,
+            });
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error ? error.message : "Não foi possível ler a planilha.",
+            });
+        } finally {
+            setImportando(null);
+        }
+    }
+
+    async function exportar() {
+        setExportando("Buscando veículos...");
+
+        try {
+            const lerJson = async <T,>(caminho: string): Promise<T> => {
+                const resposta = await apiFetch(caminho);
+                const corpo = await resposta.json().catch(() => null);
+                if (!resposta.ok || !corpo) {
+                    throw new Error(corpo?.message ?? "Não foi possível carregar os veículos.");
+                }
+                return corpo as T;
+            };
+
+            // 1) Todas as páginas da busca atual (o back limita a 50 por página)
+            const params = new URLSearchParams({ limite: "50" });
+            if (buscaAplicada) params.set("busca", buscaAplicada);
+            if (status !== "Todos") params.set("status", status);
+
+            const ids: number[] = [];
+            for (let p = 1; ; p++) {
+                params.set("pagina", String(p));
+                const resposta = await lerJson<RespostaApi>(`/veiculos?${params}`);
+                ids.push(...resposta.itens.map((i) => i.id));
+                if (resposta.itens.length === 0 || ids.length >= resposta.total) break;
+            }
+
+            // 2) Detalhe de cada veículo, 5 por vez
+            const completos: VeiculoPlanilha[] = new Array(ids.length);
+            let proximo = 0;
+            let prontos = 0;
+
+            const trabalhar = async () => {
+                while (proximo < ids.length) {
+                    const i = proximo++;
+                    completos[i] = await lerJson<VeiculoPlanilha>(`/veiculos/${ids[i]}`);
+                    setExportando(`Exportando ${++prontos} de ${ids.length}...`);
+                }
+            };
+            await Promise.all(Array.from({ length: Math.min(5, ids.length) }, trabalhar));
+
+            exportarPlanilha(completos, (s) => ROTULO_STATUS[s as Status] ?? s);
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error ? error.message : "Não foi possível exportar a planilha.",
+            });
+        } finally {
+            setExportando(null);
+        }
+    }
+
     return (
         <div className="veiculos cs-fade-in">
             <header className="veiculos-header display-flex">
@@ -430,7 +543,39 @@ export default function Veiculos() {
                     <p>Acompanhe manutenções e infrações da frota</p>
                 </div>
                 <div>
-                    <div className="display-flex" style={{ gap: "10px" }}>
+                    <div className="acoes_header_veiculos display-flex" style={{ gap: "10px" }}>
+                        <input
+                            ref={inputArquivo}
+                            type="file"
+                            accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv"
+                            hidden
+                            onChange={importar}
+                        />
+
+                        <button
+                            type="button"
+                            className="btn_export_import"
+                            onClick={() => inputArquivo.current?.click()}
+                            disabled={importando !== null}
+                        >
+                            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                                <path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            {importando ?? "Importar planilha"}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn_export_import"
+                            onClick={exportar}
+                            disabled={carregando || total === 0 || exportando !== null}
+                        >
+                            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                                <path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M2 11v3h12v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            {exportando ?? "Exportar planilha"}
+                        </button>
+
                         <button 
                             type="button" 
                             className="gerar-qr_code btn-cs-contorno" 
