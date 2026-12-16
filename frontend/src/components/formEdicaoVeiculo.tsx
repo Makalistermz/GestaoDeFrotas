@@ -17,6 +17,22 @@ interface DadosEdicao {
     dataEmissao?: string;
     motorista?: string;
     vencimento?: string;
+    marca?: string;
+    modelo?: string;
+    tipoVeiculo?: string;
+    cor?: string;
+    anoFabricacao?: number;
+    exercicio?: number;
+    secretaria?: string;
+    categoriaMinimaCnh?: string;
+    renavam?: string;
+    chassi?: string;
+    numeroCrv?: string;
+    numeroSegurancaCrv?: string;
+    codigoSegurancaCrv?: string;
+    motor?: string;
+    potenciaCilindrada?: string;
+    carroceria?: string;
 }
 
 interface Props {
@@ -26,7 +42,7 @@ interface Props {
     aoMudarAlteracao: (alterado: boolean) => void;
 }
 
-type TipoCampo = "text" | "number" | "date" | "textarea";
+type TipoCampo = "text" | "number" | "date" | "textarea" | "select";
 
 interface Campo {
     nome: keyof Formulario;
@@ -34,11 +50,34 @@ interface Campo {
     tipo: TipoCampo;
     obrigatorio?: boolean;
     maximo?: number;
+    opcoes?: { valor: string; rotulo: string }[]; // só para select
 }
+
+const CATEGORIAS = ["a", "b", "c", "d", "e"].map((c) => ({ valor: c, rotulo: c.toUpperCase() }));
 
 const dia = (iso?: string) => iso?.slice(0, 10) ?? "";
 
 const paraFormulario = (v: DadosEdicao) => ({
+    // Identificação
+    marca_veiculo: v.marca ?? "",
+    modelo: v.modelo ?? "",
+    tipo_veiculo: v.tipoVeiculo ?? "",
+    cor: v.cor ?? "",
+    ano_fabricacao_veiculo: String(v.anoFabricacao ?? ""),
+    exercicio: String(v.exercicio ?? ""),
+    secretaria: v.secretaria ?? "",
+    categoria_minima_cnh: v.categoriaMinimaCnh ?? "",
+    // Documentação
+    renavam: v.renavam ?? "",
+    chassi: v.chassi ?? "",
+    n_crv: v.numeroCrv ?? "",
+    n_seguranca_crv: v.numeroSegurancaCrv ?? "",
+    cod_seguranca_crv: v.codigoSegurancaCrv ?? "",
+    // Motorização
+    motor: v.motor ?? "",
+    potencia_cilindrada: v.potenciaCilindrada ?? "",
+    carroceria: v.carroceria ?? "",
+    // Manutenção
     manutencao: v.tipoManutencao ?? "",
     ultima_manutencao_data: dia(v.dataUltimaManutencao),
     ultima_manutencao_km: String(v.kmManutencao ?? ""),
@@ -46,6 +85,7 @@ const paraFormulario = (v: DadosEdicao) => ({
     proxima_manutencao_km: String(v.proximaKm ?? ""),
     proxima_manutencao_data: dia(v.proximaData),
     observacoes: v.observacoes ?? "",
+    // Infração
     n_do_auto: v.numeroAuto ?? "",
     data_infracao: dia(v.dataInfracao),
     cod_renainf: v.codigoRenainf ?? "",
@@ -57,6 +97,28 @@ const paraFormulario = (v: DadosEdicao) => ({
 type Formulario = ReturnType<typeof paraFormulario>;
 
 const SECOES: [string, Campo[]][] = [
+    ["Identificação", [
+        { nome: "marca_veiculo", rotulo: "Marca", tipo: "text", maximo: 100 },
+        { nome: "modelo", rotulo: "Modelo", tipo: "text", maximo: 100 },
+        { nome: "tipo_veiculo", rotulo: "Tipo de veículo", tipo: "text", maximo: 150 },
+        { nome: "cor", rotulo: "Cor", tipo: "text", maximo: 40 },
+        { nome: "ano_fabricacao_veiculo", rotulo: "Ano de fabricação", tipo: "number" },
+        { nome: "exercicio", rotulo: "Exercício", tipo: "number" },
+        { nome: "secretaria", rotulo: "Secretaria", tipo: "text", maximo: 40 },
+        { nome: "categoria_minima_cnh", rotulo: "Categoria mínima da CNH", tipo: "select", opcoes: CATEGORIAS },
+    ]],
+    ["Documentação", [
+        { nome: "renavam", rotulo: "Renavam", tipo: "text", maximo: 11 },
+        { nome: "chassi", rotulo: "Chassi", tipo: "text", maximo: 100 },
+        { nome: "n_crv", rotulo: "Nº do CRV", tipo: "text", maximo: 20 },
+        { nome: "n_seguranca_crv", rotulo: "Nº de segurança do CRV", tipo: "text", maximo: 20 },
+        { nome: "cod_seguranca_crv", rotulo: "Cód. de segurança do CRV", tipo: "text", maximo: 20 },
+    ]],
+    ["Motorização", [
+        { nome: "motor", rotulo: "Motor", tipo: "text", maximo: 70 },
+        { nome: "potencia_cilindrada", rotulo: "Potência / cilindrada", tipo: "text", maximo: 50 },
+        { nome: "carroceria", rotulo: "Carroceria", tipo: "text", maximo: 50 },
+    ]],
     ["Manutenção", [
         { nome: "manutencao", rotulo: "Tipo de manutenção", tipo: "textarea", obrigatorio: true },
         { nome: "ultima_manutencao_data", rotulo: "Data da última manutenção", tipo: "date", obrigatorio: true },
@@ -144,9 +206,8 @@ export default function FormEdicaoVeiculo({ veiculo, aoCancelar, aoSalvar, aoMud
                         const props = {
                             value: form[c.nome],
                             required: c.obrigatorio,
-                            maxLength: c.maximo,
                             disabled: salvando,
-                            onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                            onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
                                 const valor = e.target.value;
                                 setForm((f) => ({ ...f, [c.nome]: valor }));
                             },
@@ -156,10 +217,18 @@ export default function FormEdicaoVeiculo({ veiculo, aoCancelar, aoSalvar, aoMud
                             <label key={c.nome}>
                                 <span>{c.rotulo}</span>
                                 {c.tipo === "textarea" ? (
-                                    <textarea rows={3} {...props} />
+                                    <textarea rows={3} maxLength={c.maximo} {...props} />
+                                ) : c.tipo === "select" ? (
+                                    <select {...props}>
+                                        <option value="">Selecione</option>
+                                        {c.opcoes?.map((o) => (
+                                            <option key={o.valor} value={o.valor}>{o.rotulo}</option>
+                                        ))}
+                                    </select>
                                 ) : (
                                     <input
                                         type={c.tipo}
+                                        maxLength={c.maximo}
                                         min={c.tipo === "number" ? 0 : undefined}
                                         step={c.tipo === "number" ? 1 : undefined}
                                         {...props}
