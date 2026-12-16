@@ -98,8 +98,10 @@ function paraApi(campo: Campo, valor: string) {
     const texto = valor.trim();
 
     if (campo.nome === "cpf" || campo.nome === "n_registro_cnh") return texto.replace(/\D/g, "");
-    if (campo.nome === "categoria") return listaCategorias(texto).map((c) => c.toLowerCase()).join(",");
-    if (texto === "") return null;
+    // A API espera uma lista, sem repetidas: ["a", "b"]
+    if (campo.nome === "categoria") return [...new Set(listaCategorias(texto).map((c) => c.toLowerCase()))];
+    // A API só aceita null na secretaria; nos outros campos vazios, não manda nada
+    if (texto === "") return campo.nome === "secretaria" ? null : undefined;
     if (campo.tipo === "date") return `${texto}T00:00:00.000Z`;
     return texto;
 }
