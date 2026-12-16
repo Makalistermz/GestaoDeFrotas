@@ -63,43 +63,71 @@ export class VeiculosService {
             throw new BadRequestException('Já existe um veículo registrado com essa placa');
         }
 
-        const ultima_manutencao_data = new Date(dados.ultima_manutencao_data);
-        const proxima_manutencao_data = new Date(dados.proxima_manutencao_data);
+        // O plano de manutenção é opcional, mas vem completo ou não vem
+        const partesDoPlano = [
+            dados.ultima_manutencao_km,
+            dados.ultima_manutencao_data,
+            dados.proxima_manutencao_km,
+            dados.proxima_manutencao_data,
+        ].filter((parte) => parte !== undefined && parte !== null);
 
-        if (proxima_manutencao_data <= ultima_manutencao_data) {
-            throw new BadRequestException('A data da próxima manutenção deve ser depois da última');
+        if (partesDoPlano.length > 0 && partesDoPlano.length < 4) {
+            throw new BadRequestException(
+                'Informe o plano de manutenção completo: Km e data da última e da próxima manutenção',
+            );
         }
-        if (dados.proxima_manutencao_km <= dados.ultima_manutencao_km) {
-            throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
-        }
-        const calculoIntervaloKm = dados.proxima_manutencao_km - dados.ultima_manutencao_km;
-        const calculoIntervaloMeses =
-            (proxima_manutencao_data.getFullYear() - ultima_manutencao_data.getFullYear()) * 12
-            + proxima_manutencao_data.getMonth() - ultima_manutencao_data.getMonth();
 
-        const status = this.calcularStatus({
-            km_atual: dados.km_atual,
-            ultima_manutencao_km: dados.ultima_manutencao_km,
-            ultima_manutencao_data,
-            proxima_manutencao_km: dados.proxima_manutencao_km,
-            proxima_manutencao_data,
-        });
+        const temPlano = partesDoPlano.length === 4;
+
+        let status: 'em_dia' | 'atencao' | 'vencida' = 'em_dia'; // sem plano, não há o que vencer
+        let intervalo_km: number | null = null;
+        let intervalo_meses: number | null = null;
+        let ultima_manutencao_data: Date | undefined;
+        let proxima_manutencao_data: Date | undefined;
+
+        if (temPlano) {
+            ultima_manutencao_data = new Date(dados.ultima_manutencao_data!);
+            proxima_manutencao_data = new Date(dados.proxima_manutencao_data!);
+            const ultimaKm = dados.ultima_manutencao_km!;
+            const proximaKm = dados.proxima_manutencao_km!;
+
+            if (proxima_manutencao_data <= ultima_manutencao_data) {
+                throw new BadRequestException('A data da próxima manutenção deve ser depois da última');
+            }
+            if (proximaKm <= ultimaKm) {
+                throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
+            }
+
+            intervalo_km = proximaKm - ultimaKm;
+            intervalo_meses =
+                (proxima_manutencao_data.getFullYear() - ultima_manutencao_data.getFullYear()) * 12
+                + proxima_manutencao_data.getMonth() - ultima_manutencao_data.getMonth();
+
+            status = this.calcularStatus({
+                km_atual: dados.km_atual ?? 0,
+                ultima_manutencao_km: ultimaKm,
+                ultima_manutencao_data,
+                proxima_manutencao_km: proximaKm,
+                proxima_manutencao_data,
+            });
+        }
+
+        const {
+            ultima_manutencao_data: _ultimaTexto,
+            proxima_manutencao_data: _proximaTexto,
+            ...resto
+        } = dados;
 
         try {
             return await this.prisma.veiculo.create({
                 data: {
-                    nome_veiculo: dados.nome_veiculo,
-                    placa_veiculo: dados.placa_veiculo,
-                    manutencao: dados.manutencao,
-                    km_atual: dados.km_atual,
-                    ultima_manutencao_km: dados.ultima_manutencao_km,
+                    ...resto, // nome, placa, plano (Km), observações e os dados de cadastro
+                    km_atual: dados.km_atual ?? 0,
                     ultima_manutencao_data,
-                    proxima_manutencao_km: dados.proxima_manutencao_km,
                     proxima_manutencao_data,
-                    intervalo_km: calculoIntervaloKm,
-                    intervalo_meses: calculoIntervaloMeses,
+                    intervalo_km,
+                    intervalo_meses,
                     status,
-                    observacoes: dados.observacoes,
                 },
                 select: { id: true, nome_veiculo: true, placa_veiculo: true, status: true },
             });
@@ -183,6 +211,7 @@ export class VeiculosService {
                 ultima_manutencao_data: true,
                 proxima_manutencao_km: true,
                 proxima_manutencao_data: true,
+                status: true,
             },
         });
         if (!atual) throw new NotFoundException('Veículo não encontrado');
@@ -196,26 +225,44 @@ export class VeiculosService {
         const proximaData = dados.proxima_manutencao_data
             ? new Date(dados.proxima_manutencao_data) : atual.proxima_manutencao_data;
 
-        if (!ultimaData || !proximaData) {
-            throw new BadRequestException('As datas da última e da próxima manutenção são obrigatórias');
-        }
-        if (ultimaKm == null || proximaKm == null) {
-            throw new BadRequestException('Os Km da última e da próxima manutenção são obrigatórios');
-        }
-        if (proximaData <= ultimaData) {
-            throw new BadRequestException('A data da próxima manutenção deve ser depois da última');
-        }
-        if (proximaKm <= ultimaKm) {
-            throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
+        // Veículo cadastrado sem plano de manutenção continua podendo ser editado;
+        // mas se for informar o plano, tem que ser completo
+        const partesDoPlano = [ultimaKm, proximaKm, ultimaData, proximaData]
+            .filter((parte) => parte !== undefined && parte !== null);
+        const temPlano = partesDoPlano.length === 4;
+
+        if (partesDoPlano.length > 0 && !temPlano) {
+            throw new BadRequestException(
+                'Informe o plano de manutenção completo: Km e data da última e da próxima manutenção',
+            );
         }
 
-        const status = this.calcularStatus({
-            km_atual: kmAtual,
-            ultima_manutencao_km: ultimaKm,
-            ultima_manutencao_data: ultimaData,
-            proxima_manutencao_km: proximaKm,
-            proxima_manutencao_data: proximaData,
-        });
+        let status = atual.status;
+        let intervalo: { intervalo_km: number; intervalo_meses: number } | undefined;
+
+        if (temPlano) {
+            if (proximaData! <= ultimaData!) {
+                throw new BadRequestException('A data da próxima manutenção deve ser depois da última');
+            }
+            if (proximaKm! <= ultimaKm!) {
+                throw new BadRequestException('O Km da próxima manutenção deve ser maior que o da última');
+            }
+
+            status = this.calcularStatus({
+                km_atual: kmAtual,
+                ultima_manutencao_km: ultimaKm!,
+                ultima_manutencao_data: ultimaData!,
+                proxima_manutencao_km: proximaKm!,
+                proxima_manutencao_data: proximaData!,
+            });
+
+            intervalo = {
+                intervalo_km: proximaKm! - ultimaKm!,
+                intervalo_meses:
+                    (proximaData!.getFullYear() - ultimaData!.getFullYear()) * 12
+                    + proximaData!.getMonth() - ultimaData!.getMonth(),
+            };
+        }
 
         const {
             ultima_manutencao_data, proxima_manutencao_data,
@@ -223,19 +270,13 @@ export class VeiculosService {
             ...resto
         } = dados;
 
-        const calculoIntervaloKm = proximaKm - ultimaKm;
-        const calculoIntervaloMeses =
-            (proximaData.getFullYear() - ultimaData.getFullYear()) * 12
-            + proximaData.getMonth() - ultimaData.getMonth();
-
         return this.prisma.veiculo.update({
             where: { id },
             data: {
                 ...resto,
                 ultima_manutencao_data: this.toDate(ultima_manutencao_data) ?? undefined,
                 proxima_manutencao_data: this.toDate(proxima_manutencao_data) ?? undefined,
-                intervalo_km: calculoIntervaloKm,
-                intervalo_meses: calculoIntervaloMeses,
+                ...intervalo,
                 data_infracao: this.toDate(data_infracao),
                 data_emissao: this.toDate(data_emissao),
                 vencimento: this.toDate(vencimento),

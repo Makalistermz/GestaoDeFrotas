@@ -4,12 +4,12 @@ import "./css/formEdicaoVeiculo.css";
 
 interface DadosEdicao {
     id: number;
-    tipoManutencao: string;
+    tipoManutencao?: string;
     kmAtual: number;
     kmManutencao?: number;
     dataUltimaManutencao?: string;
-    proximaKm: number;
-    proximaData: string;
+    proximaKm?: number;
+    proximaData?: string;
     observacoes?: string;
     numeroAuto?: string | null;
     dataInfracao?: string;
@@ -120,12 +120,12 @@ const SECOES: [string, Campo[]][] = [
         { nome: "carroceria", rotulo: "Carroceria", tipo: "text", maximo: 50 },
     ]],
     ["Manutenção", [
-        { nome: "manutencao", rotulo: "Tipo de manutenção", tipo: "textarea", obrigatorio: true },
-        { nome: "ultima_manutencao_data", rotulo: "Data da última manutenção", tipo: "date", obrigatorio: true },
-        { nome: "ultima_manutencao_km", rotulo: "Km da manutenção", tipo: "number", obrigatorio: true },
+        { nome: "manutencao", rotulo: "Tipo de manutenção", tipo: "textarea" },
+        { nome: "ultima_manutencao_data", rotulo: "Data da última manutenção", tipo: "date" },
+        { nome: "ultima_manutencao_km", rotulo: "Km da manutenção", tipo: "number" },
         { nome: "km_atual", rotulo: "Km atual", tipo: "number", obrigatorio: true },
-        { nome: "proxima_manutencao_km", rotulo: "Próxima manutenção (Km)", tipo: "number", obrigatorio: true },
-        { nome: "proxima_manutencao_data", rotulo: "Próxima manutenção (data)", tipo: "date", obrigatorio: true },
+        { nome: "proxima_manutencao_km", rotulo: "Próxima manutenção (Km)", tipo: "number" },
+        { nome: "proxima_manutencao_data", rotulo: "Próxima manutenção (data)", tipo: "date" },
         { nome: "observacoes", rotulo: "Observações", tipo: "textarea", maximo: 500 },
     ]],
     ["Infração", [
