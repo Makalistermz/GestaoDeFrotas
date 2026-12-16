@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import Paginacao from "../components/paginacao";
 import "../css/motorista.css";
+import "../css/veiculos.css"; // a cortina lateral (veiculos-fundo, veiculos-cortina...) é a mesma da página de veículos
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
 import ModalCadastrarMotorista from "../components/modalCadastrarMotorista";
+import FormEdicaoMotorista from "../components/formEdicaoMotoristas";
 import { exportarPlanilha, lerPlanilha } from "../utils/planilhaMotoristas";
 import { mascaraCpf } from "../utils/mascaras";
 
@@ -26,6 +28,7 @@ interface Motorista {
 
 type Situacao = "vencida" | "atencao" | "valida" | "sem_data";
 type Filtro = "todas" | Exclude<Situacao, "sem_data">;
+type Item = [rotulo: string, valor: string];
 
 const DIAS_AVISO = 30; // a CNH aparece como "vence em breve" nos últimos 30 dias
 
@@ -71,6 +74,23 @@ function situacaoCnh(validade: string | null): { tipo: Situacao; rotulo: string 
     return { tipo: "valida", rotulo: "Válida" };
 }
 
+const dadosPessoais = (m: Motorista): Item[] => [
+    ["Nome", m.nome],
+    ["CPF", m.cpf ? mascaraCpf(m.cpf) : "—"],
+    ["Data de nascimento", data(m.data_nascimento)],
+    ["Matrícula", m.matricula || "—"],
+    ["Secretaria", m.secretaria || "—"],
+];
+
+const habilitacao = (m: Motorista): Item[] => [
+    ["Nº de registro da CNH", m.n_registro_cnh || "—"],
+    ["Categorias", categorias(m.categoria)],
+    ["Validade", data(m.validade)],
+    ["Situação da CNH", situacaoCnh(m.validade).rotulo],
+    ["Primeira habilitação", data(m.primeira_habilitacao)],
+    ["Data de emissão", data(m.data_emissao)],
+];
+
 export default function Motoristas() {
     const [busca, setBusca] = useState("");
     const [filtro, setFiltro] = useState<Filtro>("todas");
@@ -88,6 +108,12 @@ export default function Motoristas() {
 
     const inputArquivo = useRef<HTMLInputElement>(null);
     const [importando, setImportando] = useState<string | null>(null); // texto de progresso
+
+    // Cortina lateral de detalhes/edição
+    const [aberto, setAberto] = useState<Motorista | null>(null);
+    const [editando, setEditando] = useState(false);
+    const [alterado, setAlterado] = useState(false);
+    const [descarte, setDescarte] = useState<"cancelar" | "fechar" | null>(null);
 
     const [feedback, setFeedBack] = useState({
         aberto: false,
@@ -119,6 +145,11 @@ export default function Motoristas() {
         return () => controle.abort();
     }, [recarregar]);
 
+    // A listagem já traz todos os campos, então depois de recarregar a cortina aberta pega os dados novos
+    useEffect(() => {
+        setAberto((atual) => (atual ? motoristas.find((m) => m.id === atual.id) ?? atual : atual));
+    }, [motoristas]);
+
     // A API devolve a lista inteira, então busca, filtro e paginação são feitos aqui
     const termo = normalizar(busca.trim());
     const filtrados = motoristas.filter(
@@ -132,6 +163,27 @@ export default function Motoristas() {
     const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
     const paginaAtual = Math.min(pagina, totalPaginas); // se a lista encolher, não fica numa página vazia
     const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
+
+    function descartar(destino: "cancelar" | "fechar") {
+        setEditando(false);
+        setAlterado(false);
+        setDescarte(null);
+        if (destino === "fechar") setAberto(null);
+    }
+
+    function sairDaEdicao(destino: "cancelar" | "fechar") {
+        if (alterado) setDescarte(destino);
+        else descartar(destino);
+    }
+
+    useEffect(() => {
+        if (!aberto) return;
+        const aoTeclar = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && descarte === null) sairDaEdicao("fechar");
+        };
+        window.addEventListener("keydown", aoTeclar);
+        return () => window.removeEventListener("keydown", aoTeclar);
+    }, [aberto, alterado, descarte]);
 
     function exportar() {
         // Exporta o que está na tela: respeita a busca e o filtro de situação
@@ -207,6 +259,8 @@ export default function Motoristas() {
                 const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(". ") : corpo?.message;
                 throw new Error(mensagem || corpo?.error || "Não foi possível remover o motorista");
             }
+
+            if (aberto?.id === motorista.id) descartar("fechar");
 
             setRecarregar((n) => n + 1);
             setFeedBack({
@@ -329,8 +383,8 @@ export default function Motoristas() {
 
                             return (
                                 <tr key={m.id}>
-                                    <td data-label="Motorista" className="motoristas-nome">{m.nome}</td>
-                                    <td data-label="CPF">{m.cpf ? mascaraCpf(m.cpf) : "-"}</td>
+                                    <td data-label="Motorista" className="motoristas-nome">{m.nome.toUpperCase()}</td>
+                                    <td data-label="CPF">{m.cpf ? mascaraCpf(m.cpf) : "—"}</td>
                                     <td data-label="Matrícula">{m.matricula ?? "—"}</td>
                                     <td data-label="Registro da CNH">{m.n_registro_cnh ?? "—"}</td>
                                     <td data-label="Categoria">{categorias(m.categoria)}</td>
@@ -345,7 +399,7 @@ export default function Motoristas() {
                                             <button type="button" className="perigo" onClick={() => setRemovendo(m)}>
                                                 Remover
                                             </button>
-                                            <button type="button" className="detalhes">
+                                            <button type="button" className="detalhes" onClick={() => setAberto(m)}>
                                                 Detalhes
                                             </button>
                                         </div>
@@ -356,19 +410,19 @@ export default function Motoristas() {
 
                         {carregando && (
                             <tr>
-                                <td colSpan={7} className="motoristas-vazio">Carregando motoristas...</td>
+                                <td colSpan={8} className="motoristas-vazio">Carregando motoristas...</td>
                             </tr>
                         )}
 
                         {!carregando && erro && (
                             <tr>
-                                <td colSpan={7} className="motoristas-vazio" role="alert">{erro}</td>
+                                <td colSpan={8} className="motoristas-vazio" role="alert">{erro}</td>
                             </tr>
                         )}
 
                         {!carregando && !erro && filtrados.length === 0 && (
                             <tr>
-                                <td colSpan={7} className="motoristas-vazio">
+                                <td colSpan={8} className="motoristas-vazio">
                                     Nenhum motorista encontrado.
                                 </td>
                             </tr>
@@ -390,6 +444,60 @@ export default function Motoristas() {
                     nomePlural="motoristas"
                 />
             </main>
+
+            {aberto && (
+                <>
+                    <div className="veiculos-fundo" onClick={() => sairDaEdicao("fechar")} />
+                    <aside className="veiculos-cortina" role="dialog" aria-modal="true" aria-label={`Detalhes de ${aberto.nome}`}>
+                        <div className="veiculos-cortina-topo display-flex">
+                            <div>
+                                <h2>{aberto.nome}</h2>
+                                <p>{aberto.matricula ?? "Sem matrícula"} · {situacaoCnh(aberto.validade).rotulo}</p>
+                            </div>
+                            <div className="veiculos-cortina-acoes display-flex">
+                                {!editando && (
+                                    <button type="button" className="veiculos-editar" onClick={() => setEditando(true)}>
+                                        Editar
+                                    </button>
+                                )}
+                                <button type="button" onClick={() => sairDaEdicao("fechar")} aria-label="Fechar">
+                                    Fechar
+                                </button>
+                            </div>
+                        </div>
+
+                        {editando ? (
+                            <FormEdicaoMotorista
+                                key={aberto.id}
+                                motorista={aberto}
+                                aoMudarAlteracao={setAlterado}
+                                aoCancelar={() => sairDaEdicao("cancelar")}
+                                aoSalvar={() => {
+                                    descartar("cancelar");
+                                    setRecarregar((n) => n + 1);
+                                    setFeedBack({ aberto: true, tipo: "sucesso", mensagem: "Motorista atualizado com sucesso!" });
+                                }}
+                            />
+                        ) : (
+                            ([["Dados pessoais", dadosPessoais(aberto)], ["Habilitação (CNH)", habilitacao(aberto)]] as [string, Item[]][]).map(
+                                ([titulo, itens]) => (
+                                    <section key={titulo}>
+                                        <h3>{titulo}</h3>
+                                        <dl>
+                                            {itens.map(([rotulo, valor]) => (
+                                                <div key={rotulo} className="display-flex">
+                                                    <dt>{rotulo}</dt>
+                                                    <dd>{valor}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </section>
+                                )
+                            )
+                        )}
+                    </aside>
+                </>
+            )}
 
             <ModalCadastrarMotorista
                 aberto={cadastrando}
@@ -420,6 +528,19 @@ export default function Motoristas() {
                 aoCancelar={() => setRemovendo(null)}
                 aoConfirmar={async () => {
                     if (removendo) await remover(removendo);
+                }}
+            />
+
+            <ModalConfirmacao
+                aberto={descarte !== null}
+                perigo
+                carregando={false}
+                titulo="Descartar alterações?"
+                mensagem="As alterações que você fez não foram salvas."
+                textoConfirmar="Descartar"
+                aoCancelar={() => setDescarte(null)}
+                aoConfirmar={async () => {
+                    if (descarte) descartar(descarte);
                 }}
             />
 
