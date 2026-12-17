@@ -292,6 +292,18 @@ export class VeiculosService {
         return await this.prisma.veiculo.count();
     };
 
+    async contagemDeStatusVeiculo(usuarioAtual: number) {
+        await this.validarUsuarioAtivo(usuarioAtual);
+
+        const [em_dia, atencao, vencida] = await this.prisma.$transaction([
+            this.prisma.veiculo.count({ where: { status: 'em_dia' } }),
+            this.prisma.veiculo.count({ where: { status: 'atencao' } }),
+            this.prisma.veiculo.count({ where: { status: 'vencida' } }),
+        ]);
+
+        return { em_dia, atencao, vencida };
+    }
+
     async contagemDeStatusVencido(usuarioAtual: number) {
         await this.validarUsuarioAtivo(usuarioAtual);
 
