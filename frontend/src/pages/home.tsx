@@ -236,6 +236,7 @@ export default function Home() {
     const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
     const [quantidadeMotoristas, setQuantidadeMotoristas] = useState<number | null>(null);
+    const [quantidadeUsuarios, setQuantidadeUsuarios] = useState<number | null>(null);
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -247,6 +248,7 @@ export default function Home() {
         setModalCadastroVeiculoAberto(true);
     };
 
+    //realiza chamadas a endpoints de contagens
     useEffect(() => {
         async function buscaContagem() {
             try {
@@ -279,8 +281,23 @@ export default function Home() {
                 };
 
                 setQuantidadeMotoristas(resultadoContagemMotoristas);
+
+                //conexão com o endpoint de contagem de motoristas
+                const contagemUsuarios = await apiFetch("/auth/count");
+
+                const resultadoContagemUsuarios = await contagemUsuarios.json();
+
+                if(!contagemUsuarios.ok) {
+                    throw new Error(
+                        resultadoContagemUsuarios.message ||
+                        resultadoContagemUsuarios.error ||
+                        "Não foi possivel buscar a quantidade de usuários."
+                    );
+                };
+
+                setQuantidadeUsuarios(resultadoContagemUsuarios);
             } catch (error) {
-                console.log(error);
+                console.error(error);
             }
         };
 
@@ -288,9 +305,9 @@ export default function Home() {
     }, []);
 
     const indicadores: Indicador[] = [
+        { rotulo: 'Usuários', valor: quantidadeUsuarios == null ? '-' : String(quantidadeUsuarios), detalhe: '', icone: 'usuarios'  },
         { rotulo: 'Motoristas', valor: quantidadeMotoristas == null ? '-' : String(quantidadeMotoristas), detalhe: '', icone: 'motorista' },
-        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos === null ? '—' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
-        { rotulo: 'Usuários', valor: '6', detalhe: '', icone: 'usuarios'  },
+        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos == null ? '-' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
         { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
     ];
 
