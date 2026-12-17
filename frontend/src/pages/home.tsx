@@ -15,6 +15,12 @@ type Indicador = {
     alerta?: boolean;
 };
 
+type Status = {
+    em_dia: number,
+    atencao: number,
+    vencida: number
+};
+
 type Acao = { titulo: string; descricao: string; para: string; icone: NomeIcone };
 
 const acoes: Acao[] = [
@@ -30,12 +36,6 @@ const consumoMensal = [
     { mes: 'Set', nomeMes: 'Setembro', valor: 66.1 },
     { mes: 'Out', nomeMes: 'Outubro', valor: 88.0 },
     { mes: 'Nov', nomeMes: 'Novembro', valor: 84.3 },
-];
-
-const situacao = [
-    { nome: 'Em viagem', total: 17, cor: 'var(--cs-primaria)' },
-    { nome: 'Disponíveis', total: 25, cor: 'var(--cs-sucesso)' },
-    { nome: 'Em manutenção', total: 6, cor: 'var(--cs-alerta)' },
 ];
 
 type Alerta = { titulo: string; detalhe: string; nivel: 'critico' | 'atencao' };
@@ -187,6 +187,37 @@ function GraficoConsumo() {
 /* Situação da frota (barra segmentada + lista com os números) */
 
 function SituacaoFrota() {
+    const [statusVeiculos, setStatusVeiculos] = useState<Status | null>(null);
+
+    useEffect(() => {
+        async function buscarStatusDeTodosVeiculos() {
+            try {
+                const resposta = await apiFetch("/veiculos/contagem/status");
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.message ||
+                        resultado.error ||
+                        "Não foi possível buscar os status dos veículos"
+                    );
+                }
+
+                setStatusVeiculos(resultado);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        void buscarStatusDeTodosVeiculos();
+    }, []);
+
+    const situacao = [
+        { nome: 'Em dia', total: statusVeiculos?.em_dia ?? 0, cor: 'var(--cs-sucesso)' },
+        { nome: 'Em atenção', total: statusVeiculos?.atencao ?? 0, cor: 'var(--cs-alerta)' },
+        { nome: 'Vencida', total: statusVeiculos?.vencida ?? 0, cor: 'var(--cs-destaque)' },
+    ];
+
     const total = situacao.reduce((soma, item) => soma + item.total, 0);
     const resumo = situacao.map((i) => `${i.nome}: ${i.total}`).join(', ');
 
@@ -195,7 +226,7 @@ function SituacaoFrota() {
             <header className="dash-card-cabecalho display-flex">
                 <div>
                     <h2 id="titulo-situacao">Situação da frota</h2>
-                    <p>Veículos por status hoje</p>
+                    <p>Status de manutenção dos veículos</p>
                 </div>
             </header>
 
@@ -205,25 +236,31 @@ function SituacaoFrota() {
             </div>
 
             <div className="barra-segmentada display-flex" role="img" aria-label={`${resumo}, de ${total} veículos`}>
-                {situacao.map((item) => (
-                    <span
-                        key={item.nome}
-                        className="barra-segmento"
-                        title={`${item.nome}: ${item.total} (${percentual.format(item.total / total)})`}
-                        style={{ flex: `${item.total} 1 0`, background: item.cor }}
-                    />
-                ))}
+                {situacao.map((item) => {
+                    const pct = total > 0 ? percentual.format(item.total / total) : '0%';
+                    return (
+                        <span
+                            key={item.nome}
+                            className="barra-segmento"
+                            title={`${item.nome}: ${item.total} (${pct})`}
+                            style={{ flex: `${item.total} 1 0`, background: item.cor }}
+                        />
+                    );
+                })}
             </div>
 
             <ul className="situacao-lista">
-                {situacao.map((item) => (
-                    <li className="display-flex" key={item.nome}>
-                        <span className="situacao-marca" style={{ background: item.cor }} aria-hidden="true" />
-                        <span className="situacao-nome">{item.nome}</span>
-                        <strong>{item.total}</strong>
-                        <span className="situacao-pct">{percentual.format(item.total / total)}</span>
-                    </li>
-                ))}
+                {situacao.map((item) => {
+                    const pct = total > 0 ? percentual.format(item.total / total) : '0%';
+                    return (
+                        <li className="display-flex" key={item.nome}>
+                            <span className="situacao-marca" style={{ background: item.cor }} aria-hidden="true" />
+                            <span className="situacao-nome">{item.nome}</span>
+                            <strong>{item.total}</strong>
+                            <span className="situacao-pct">{pct}</span>
+                        </li>
+                    );
+                })}
             </ul>
 
             <Link to="/veiculos" className="dash-link">
