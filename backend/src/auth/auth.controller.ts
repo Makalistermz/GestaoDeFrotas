@@ -61,6 +61,15 @@ export class AuthController {
         return this.authService.listarUsuarios(usuario.sub);
     }
 
+    @Get('count')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    contagemUsuarios(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.authService.contagemUsuarios(usuario.sub);
+    }
+
     @Patch(':usuarioId/modify-user')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
