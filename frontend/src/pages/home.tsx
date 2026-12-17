@@ -235,6 +235,7 @@ function SituacaoFrota() {
 export default function Home() {
     const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
+    const [quantidadeMotoristas, setQuantidadeMotoristas] = useState<number | null>(null);
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -247,33 +248,49 @@ export default function Home() {
     };
 
     useEffect(() => {
-        async function buscaContagemVeiculos() {
+        async function buscaContagem() {
             try {
-                const resposta = await apiFetch("/veiculos/contagem");
+                //conexão com o endpoint de contagem de veiculos
+                const contagemVeiculos = await apiFetch("/veiculos/contagem");
 
-                const resultado = await resposta.json();
+                const resultadoContagemVeiculos = await contagemVeiculos.json();
 
-                if(!resposta.ok) {
+                if(!contagemVeiculos.ok) {
                     throw new Error(
-                        resultado.message ||
-                        resultado.error ||
+                        resultadoContagemVeiculos.message ||
+                        resultadoContagemVeiculos.error ||
                         "Não foi possivel buscar a quantidade de veículos."
                     );
                 };
 
-                setQuantidadeVeiculos(resultado);
+                setQuantidadeVeiculos(resultadoContagemVeiculos);
+
+                //conexão com o endpoint de contagem de motoristas
+                const contagemMotoristas = await apiFetch("/motorista/contagem");
+
+                const resultadoContagemMotoristas = await contagemMotoristas.json();
+
+                if(!contagemMotoristas.ok) {
+                    throw new Error(
+                        resultadoContagemMotoristas.message ||
+                        resultadoContagemMotoristas.error ||
+                        "Não foi possivel buscar a quantidade de motoristas."
+                    );
+                };
+
+                setQuantidadeMotoristas(resultadoContagemMotoristas);
             } catch (error) {
                 console.log(error);
             }
         };
 
-        void buscaContagemVeiculos();
+        void buscaContagem();
     }, []);
 
     const indicadores: Indicador[] = [
+        { rotulo: 'Motoristas', valor: quantidadeMotoristas == null ? '-' : String(quantidadeMotoristas), detalhe: '', icone: 'motorista' },
         { rotulo: 'Veículos na frota', valor: quantidadeVeiculos === null ? '—' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
-        { rotulo: 'Em viagem agora', valor: '17', detalhe: '35% da frota', icone: 'viagem' },
-        { rotulo: 'Em manutenção', valor: '6', detalhe: '2 com atraso', icone: 'manutencao', alerta: true },
+        { rotulo: 'Usuários', valor: '6', detalhe: '', icone: 'usuarios'  },
         { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
     ];
 
