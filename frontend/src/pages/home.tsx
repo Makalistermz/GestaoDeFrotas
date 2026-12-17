@@ -237,6 +237,7 @@ export default function Home() {
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
     const [quantidadeMotoristas, setQuantidadeMotoristas] = useState<number | null>(null);
     const [quantidadeUsuarios, setQuantidadeUsuarios] = useState<number | null>(null);
+    const [quantidadeManutencoesVencidas, setQuantidadeManutencoesVencidas] = useState<number | null>(null)
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -296,6 +297,21 @@ export default function Home() {
                 };
 
                 setQuantidadeUsuarios(resultadoContagemUsuarios);
+
+                //conexão com o endpoint de contagem de manutenções vencidas
+                const contagemManutencoesVencidas = await apiFetch('/veiculos/contagem/status/vencida');
+
+                const resultadoContagemManutencoesVencidas = await contagemManutencoesVencidas.json();
+
+                if(!contagemManutencoesVencidas.ok) {
+                    throw new Error(
+                        resultadoContagemManutencoesVencidas.message ||
+                        resultadoContagemManutencoesVencidas.error ||
+                        "Não foi possivel buscar a quantidade de manutenções vencidas."
+                    );
+                };
+
+                setQuantidadeManutencoesVencidas(resultadoContagemManutencoesVencidas);
             } catch (error) {
                 console.error(error);
             }
@@ -308,7 +324,7 @@ export default function Home() {
         { rotulo: 'Usuários', valor: quantidadeUsuarios == null ? '-' : String(quantidadeUsuarios), detalhe: '', icone: 'usuarios'  },
         { rotulo: 'Motoristas', valor: quantidadeMotoristas == null ? '-' : String(quantidadeMotoristas), detalhe: '', icone: 'motorista' },
         { rotulo: 'Veículos na frota', valor: quantidadeVeiculos == null ? '-' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
-        { rotulo: 'Combustível no mês', valor: 'R$ 84,3 mil', detalhe: '4,2% menos que em outubro', icone: 'combustivel', seta: 'baixo' },
+        { rotulo: 'Manutenções vencidas', valor: quantidadeManutencoesVencidas == null ? '-' : String(quantidadeManutencoesVencidas), detalhe: '', icone: 'alerta' },
     ];
 
     return (
