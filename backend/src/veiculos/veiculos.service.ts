@@ -290,5 +290,15 @@ export class VeiculosService {
         await this.validarUsuarioAtivo(usuarioAtual);
 
         return await this.prisma.veiculo.count();
-    }
+    };
+
+    async contagemDeStatusVencido(usuarioAtual: number) {
+        await this.validarUsuarioAtivo(usuarioAtual);
+
+        return await this.prisma.veiculo.count({
+            where: {
+                status: 'vencida'
+            },
+        });
+    };
 }
