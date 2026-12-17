@@ -36,7 +36,7 @@ export class MotoristaController {
     contagemUsuarios(
         @UsuarioAtual() usuario: JwtPayload
     ) {
-        return this.motoristaService.contagemUsuarios(usuario);
+        return this.motoristaService.contagemUsuarios(usuario.sub);
     }
 
     @Patch(':id/atualizar')
