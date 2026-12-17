@@ -10,6 +10,7 @@ type Indicador = {
     valor: string;
     detalhe: string;
     icone: NomeIcone;
+    class?: string;
     seta?: 'cima' | 'baixo';
     alerta?: boolean;
 };
@@ -321,10 +322,16 @@ export default function Home() {
     }, []);
 
     const indicadores: Indicador[] = [
-        { rotulo: 'Usuários', valor: quantidadeUsuarios == null ? '-' : String(quantidadeUsuarios), detalhe: '', icone: 'usuarios'  },
-        { rotulo: 'Motoristas', valor: quantidadeMotoristas == null ? '-' : String(quantidadeMotoristas), detalhe: '', icone: 'motorista' },
-        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos == null ? '-' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', seta: undefined },
-        { rotulo: 'Manutenções vencidas', valor: quantidadeManutencoesVencidas == null ? '-' : String(quantidadeManutencoesVencidas), detalhe: '', icone: 'alerta' },
+        { rotulo: 'Usuários', valor: quantidadeUsuarios == null ? '-' : String(quantidadeUsuarios), detalhe: '', icone: 'usuarios', class: ''  },
+        { rotulo: 'Motoristas', valor: quantidadeMotoristas == null ? '-' : String(quantidadeMotoristas), detalhe: '', icone: 'motorista', class: '' },
+        { rotulo: 'Veículos na frota', valor: quantidadeVeiculos == null ? '-' : String(quantidadeVeiculos), detalhe: '', icone: 'caminhao', class: '' },
+        { 
+            rotulo: 'Manutenções vencidas', 
+            valor: quantidadeManutencoesVencidas == null ? '-' : String(quantidadeManutencoesVencidas), 
+            detalhe: '', 
+            icone: 'alerta', 
+            class: (quantidadeManutencoesVencidas != null && quantidadeManutencoesVencidas > 0 ? 'dash-kpi_vencido' : '') 
+        },
     ];
 
     return (
@@ -349,7 +356,7 @@ export default function Home() {
 
             <section className="dash-kpis display-grid" aria-label="Indicadores da frota">
                 {indicadores.map((item) => (
-                    <article className="dash-kpi cs-card display-flex" key={item.rotulo}>
+                    <article className={`dash-kpi cs-card display-flex ${item.class}`} key={item.rotulo}>
                         <div className="dash-kpi-topo display-flex">
                             <span className="dash-kpi-rotulo">{item.rotulo}</span>
                             <span className="dash-kpi-icone display-grid">
