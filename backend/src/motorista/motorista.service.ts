@@ -78,6 +78,12 @@ export class MotoristaService {
         });
     };
 
+    async contagemUsuarios(usuarioLogado: number) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioLogado);
+
+        return this.prisma.motoristas.count();
+    }
+
     async removerMotorista(
         usuarioAtual: number, 
         usuarioSelecionado: number
