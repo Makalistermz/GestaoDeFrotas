@@ -79,6 +79,20 @@
     gap: 6px;
 }
 
+.dash-kpi_vencido {
+    background-color: color-mix(in srgb, var(--cs-destaque) 5%, var(--cs-fundo));
+    border: 1px solid color-mix(in srgb, var(--cs-destaque) 40%, var(--cs-fundo) 60%);
+}
+
+.dash-kpi_vencido div .dash-kpi-icone {
+    background-color: color-mix(in srgb, var(--cs-destaque) 15%, var(--cs-fundo));
+    color: var(--cs-destaque);
+}
+
+.dash-kpi_vencido .dash-kpi-valor {
+    color: color-mix(in srgb, var(--cs-destaque) 100%, var(--cs-fundo));
+}
+
 .dash-kpi-topo {
     align-items: center;
     justify-content: space-between;
