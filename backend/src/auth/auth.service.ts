@@ -243,6 +243,28 @@ export class AuthService {
         });
     }
 
+    async contagemUsuarios(usuarioLogado: number) {
+        const usuarioAtual = await this.prisma.pessoas.findFirst({
+            where: {
+                id: usuarioLogado,
+            },
+            select: { 
+                tipo_usuario: true, 
+                ativo: true 
+            },
+        });
+
+        if (!usuarioAtual || !usuarioAtual.ativo) {
+            throw new UnauthorizedException('Usuário não autenticado ou inativo.');
+        }
+
+        if (usuarioAtual?.tipo_usuario !== "admin") {
+            throw new ForbiddenException("Você não tem permissão de ver os usuários do sistema.");
+        };
+
+        return this.prisma.pessoas.count();
+    }
+
     async alterarUsuario(dados: AlterarUsuarioDto, usuarioAtual: number, usuarioAlterado: number) {
         const usuarioLogado = await this.prisma.pessoas.findFirst({
             where: {
