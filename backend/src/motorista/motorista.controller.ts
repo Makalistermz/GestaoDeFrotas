@@ -30,6 +30,15 @@ export class MotoristaController {
         return this.motoristaService.criarMotorista(usuario.sub, dados);
     }
 
+    @Get('contagem')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    contagemUsuarios(
+        @UsuarioAtual() usuario: JwtPayload
+    ) {
+        return this.motoristaService.contagemUsuarios(usuario);
+    }
+
     @Patch(':id/atualizar')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
