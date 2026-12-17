@@ -36,8 +36,12 @@ export class VeiculosController {
     @Get('contagem')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
-    contarVeiculo() {
-        return this.veiculosService.contarVeiculo();
+    contarVeiculo(
+        @UsuarioAtual() usuario: JwtPayload,
+    ) {
+        return this.veiculosService.contarVeiculo(usuario.sub);
+    }
+
     }
 
     @Get(':id')

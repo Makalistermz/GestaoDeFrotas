@@ -286,7 +286,9 @@ export class VeiculosService {
         });
     }
 
-    async contarVeiculo() {
+    async contarVeiculo(usuarioAtual: number) {
+        await this.validarUsuarioAtivo(usuarioAtual);
+
         return await this.prisma.veiculo.count();
     }
 }
