@@ -42,6 +42,13 @@ export class VeiculosController {
         return this.veiculosService.contarVeiculo(usuario.sub);
     }
 
+    @Get('contagem/status/vencida')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    contagemDeStatusVencido(
+        @UsuarioAtual() usuario: JwtPayload,
+    ) {
+        return this.veiculosService.contagemDeStatusVencido(usuario.sub);
     }
 
     @Get(':id')
