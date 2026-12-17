@@ -24,8 +24,8 @@ type Status = {
 type Acao = { titulo: string; descricao: string; para: string; icone: NomeIcone };
 
 const acoes: Acao[] = [
-    { titulo: 'Agendar manutenção', descricao: 'Marcar revisão ou reparo', para: '/manutencoes/nova', icone: 'manutencao' },
-    { titulo: 'Cadastrar usuário', descricao: 'Adicionar um novo usuário', para: '/usuarios', icone: 'motorista' },
+    { titulo: 'Cadastrar motorista', descricao: 'Adicionar um novo motorista', para: '/motoristas', icone: 'motorista' },
+    { titulo: 'Cadastrar usuário', descricao: 'Adicionar um novo usuário', para: '/usuarios', icone: 'usuarios' },
 ];
 
 // Valores em milhares de reais
