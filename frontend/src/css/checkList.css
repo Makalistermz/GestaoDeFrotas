@@ -184,6 +184,84 @@
     outline-offset: 2px;
 }
 
+.check-imagens {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.check-imagem {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    overflow: hidden;
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 10px;
+}
+
+.check-imagem img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.check-imagem button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cs-texto) 75%, transparent);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Botão de escolher: o input fica dentro do label, escondido, mas ainda focável pelo teclado */
+.check-imagens .check-imagem-adicionar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    border: 1.5px dashed var(--c1-lt);
+    border-radius: 10px;
+    background: var(--c1-xlt);
+    color: var(--c1);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+.check-imagem-adicionar span {
+    font-size: 26px;
+    line-height: 1;
+}
+
+.check-imagens .check-imagem-adicionar input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.check-imagens .check-imagem-adicionar:has(input:focus-visible) {
+    outline: 2px solid var(--cs-primaria);
+    outline-offset: 2px;
+}
+
 @media (min-width: 640px) {
     .cab_check-list {
         padding: 16px 32px;
