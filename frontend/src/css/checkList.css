@@ -262,6 +262,47 @@
     outline-offset: 2px;
 }
 
+.btn-enviar_check-list {
+    justify-content: end;
+    align-items: center;
+}
+
+.btn-enviar_check-list button {
+    height: 42px;
+    padding: 0 18px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+}
+
+.btn-enviar_check-list button:active {
+    transform: scale(.95);
+}
+
+.btn-enviar_check-list button:focus-visible {
+    outline: 3px solid var(--c1-ltt);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .btn-enviar_check-list button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+}
+
 @media (min-width: 640px) {
     .cab_check-list {
         padding: 16px 32px;
