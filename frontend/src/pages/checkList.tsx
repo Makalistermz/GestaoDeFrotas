@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import brasao from '../assets/brasao.webp'
 import iconTransportes from '../assets/sectran.png'
 import '../css/checkList.css'
 import { useSearchParams } from 'react-router';
+
+const MAX_IMAGENS = 3;
 
 const defeitos = [
     'BUZINA',
@@ -59,9 +62,27 @@ const defeitos = [
 
 export default function CheckList() {
     const [defeitoVeiculo, setDefeitoVeiculo] = useState(false);
+    const [imagens, setImagens] = useState<{ arquivo: File; url: string }[]>([]);
 
     const [params] = useSearchParams();
     const placa = params.get('placa');
+
+    // Só entram imagens, até o limite de vagas que sobrou
+    function escolherImagens(evento: ChangeEvent<HTMLInputElement>) {
+        const escolhidas = Array.from(evento.target.files ?? []).filter((arquivo) => arquivo.type.startsWith('image/'));
+        evento.target.value = ''; // permite escolher o mesmo arquivo de novo
+
+        const novas = escolhidas
+            .slice(0, MAX_IMAGENS - imagens.length)
+            .map((arquivo) => ({ arquivo, url: URL.createObjectURL(arquivo) }));
+
+        setImagens([...imagens, ...novas]);
+    }
+
+    function removerImagem(indice: number) {
+        URL.revokeObjectURL(imagens[indice].url);
+        setImagens(imagens.filter((_, i) => i !== indice));
+    }
 
     return (
         <>
@@ -172,6 +193,39 @@ export default function CheckList() {
                     <div className="check-campo display-grid">
                         <label htmlFor="detalhes">Detalhes</label>
                         <textarea name="detalhes" id="detalhes" rows={4} />
+                    </div>
+
+                    <div className="check-campo display-grid">
+                        <span className="check-campo-titulo">Fotos das Avarias ({imagens.length}/{MAX_IMAGENS})</span>
+
+                        <div className="check-imagens display-flex">
+                            {imagens.map(({ url }, indice) => (
+                                <div className="check-imagem" key={url}>
+                                    <img src={url} alt={`Foto ${indice + 1} selecionada`} />
+                                    <button
+                                        type="button"
+                                        onClick={() => removerImagem(indice)}
+                                        aria-label={`Remover foto ${indice + 1}`}
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            ))}
+
+                            {imagens.length < MAX_IMAGENS && (
+                                <label className="check-imagem-adicionar">
+                                    <input
+                                        type="file"
+                                        name="imagens"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={escolherImagens}
+                                    />
+                                    <span aria-hidden="true">+</span>
+                                    Adicionar foto
+                                </label>
+                            )}
+                        </div>
                     </div>
                 </form>
             </main>
