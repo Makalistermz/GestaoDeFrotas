@@ -90,6 +90,30 @@ model motoristas {
   secretaria           String?             @db.VarChar(150)
 }
 
+model checklist {
+  id                      Int                       @id @default(autoincrement())
+  nome_motorista          String                    @db.VarChar(150)
+  matricula               String                    @db.VarChar(10)
+  placa_veiculo           String                    @db.VarChar(10)
+  quilometragem           Int
+  tem_defeito             Boolean                   @default(false)
+  defeito_selecionado     String?                   @db.VarChar(100)
+  detalhes_defeitos       String?                   @db.TinyText
+  checklist_avarias_fotos checklist_avarias_fotos[]
+}
+
+model checklist_avarias_fotos {
+  id           Int       @id @default(autoincrement())
+  checklist_id Int
+  mime_type    String    @default("image/webp") @db.VarChar(50)
+  dados        Bytes     @db.MediumBlob
+  criado_em    DateTime? @default(now()) @db.DateTime(0)
+  checklist    checklist @relation(fields: [checklist_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "checklist_avarias_fotos_ibfk_1")
+
+  @@index([checklist_id], map: "idx_checklist_id")
+  @@index([criado_em], map: "idx_criado_em")
+}
+
 enum pessoas_tipo_usuario {
   user
   admin
