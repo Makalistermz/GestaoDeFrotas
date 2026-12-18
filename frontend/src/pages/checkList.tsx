@@ -192,7 +192,7 @@ export default function CheckList() {
 
                     <div className="check-campo display-grid">
                         <label htmlFor="detalhes">Detalhes</label>
-                        <textarea name="detalhes" id="detalhes" rows={4} />
+                        <textarea name="detalhes" id="detalhes" rows={4} placeholder='Relate detalhes das avarias...' />
                     </div>
 
                     <div className="check-campo display-grid">
