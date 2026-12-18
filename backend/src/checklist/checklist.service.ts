@@ -34,7 +34,7 @@ export class ChecklistService {
         });
     }
 
-    @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+    @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT) //roda todo dia às 00:00 no fuso horário do servidor
     async limpezaAutomatica() {
         const sessentaDiasAtras = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
         const resultado = await this.prisma.checklist_avarias_fotos.deleteMany({
