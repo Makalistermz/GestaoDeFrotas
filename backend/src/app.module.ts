@@ -9,6 +9,7 @@ import { EmailModule } from './email/email.module';
 import { AlterarSenhaModule } from './alterar-senha/alterar-senha.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
 import { MotoristaModule } from './motorista/motorista.module';
+import { ChecklistModule } from './checklist/checklist.module';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { MotoristaModule } from './motorista/motorista.module';
     AuthModule, 
     UsersModule,
     EmailModule, 
-    AlterarSenhaModule, VeiculosModule, MotoristaModule
+    AlterarSenhaModule, VeiculosModule, MotoristaModule, ChecklistModule
   ],
   controllers: [AppController],
   providers: [AppService],
