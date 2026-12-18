@@ -2,6 +2,7 @@ import { useState } from 'react';
 import brasao from '../assets/brasao.webp'
 import iconTransportes from '../assets/sectran.png'
 import '../css/checkList.css'
+import { useSearchParams } from 'react-router';
 
 const defeitos = [
     'BUZINA',
@@ -58,6 +59,9 @@ const defeitos = [
 
 export default function CheckList() {
     const [defeitoVeiculo, setDefeitoVeiculo] = useState(false);
+
+    const [params] = useSearchParams();
+    const placa = params.get('placa');
 
     return (
         <>
@@ -122,7 +126,8 @@ export default function CheckList() {
                             name="placa" 
                             id="placa" 
                             maxLength={7} 
-                            autoCapitalize="characters" 
+                            autoCapitalize="characters"
+                            value={placa ?? ''} 
                             autoComplete="off" 
                             required
                         />
