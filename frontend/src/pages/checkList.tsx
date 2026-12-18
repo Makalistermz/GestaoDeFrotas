@@ -227,6 +227,12 @@ export default function CheckList() {
                             )}
                         </div>
                     </div>
+
+                    <div className='btn-enviar_check-list display-flex'>
+                        <button type="submit" className='btn-cs-primaria-grad'>
+                            Enviar
+                        </button>
+                    </div>
                 </form>
             </main>
         </>
