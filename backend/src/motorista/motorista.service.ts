@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
 import CriarMotorista from './dto/criarMotoristas.dto';
@@ -153,6 +153,24 @@ export class MotoristaService {
                 secretaria: true,
             },
         });
+    }
+
+    async buscarPorMatricula(usuarioAtual: number, matricula: string) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        const motorista = await this.prisma.motoristas.findFirst({
+            where: { matricula: matricula.trim() },
+            select: {
+                matricula: true,
+                nome: true,
+            },
+        });
+
+        if (!motorista) {
+            throw new NotFoundException('Motorista não encontrado.');
+        }
+
+        return motorista;
     }
 
     async listarDetalhesMotorista(usuarioAtual: number, usuarioSelecionado: number) {

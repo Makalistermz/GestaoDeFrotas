@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import type { ChangeEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, SubmitEvent } from 'react';
 import brasao from '../assets/brasao.webp'
 import iconTransportes from '../assets/sectran.png'
 import '../css/checkList.css'
 import { useSearchParams } from 'react-router';
+import ModalFeedback from '../components/modalFeedback';
+import { apiFetch } from '../service/api';
+import { comprimirParaWebP } from '../utils/comprimirImagem';
 
 const MAX_IMAGENS = 3;
 
@@ -63,6 +66,72 @@ const defeitos = [
 export default function CheckList() {
     const [defeitoVeiculo, setDefeitoVeiculo] = useState(false);
     const [imagens, setImagens] = useState<{ arquivo: File; url: string }[]>([]);
+    const [enviando, setEnviando] = useState(false);
+    const [matricula, setMatricula] = useState('');
+    const [nomeMotorista, setNomeMotorista] = useState('');
+    const [buscandoMotorista, setBuscandoMotorista] = useState(false);
+    const [erroMotorista, setErroMotorista] = useState('');
+    const [checklistPendenteFotosId, setChecklistPendenteFotosId] = useState<number | null>(null);
+    const [feedBack, setFeedBack] = useState({
+        aberto: false,
+        tipo: "erro" as "erro" | "sucesso",
+        mensagem: ""
+    });
+    const formRef = useRef<HTMLFormElement>(null);
+
+    useEffect(() => {
+        const matriculaLimpa = matricula.trim();
+
+        if (!matriculaLimpa) {
+            setNomeMotorista('');
+            setErroMotorista('');
+            setBuscandoMotorista(false);
+            return;
+        }
+
+        let cancelado = false;
+        const timer = setTimeout(async () => {
+            setBuscandoMotorista(true);
+            setErroMotorista('');
+
+            try {
+                const resposta = await apiFetch(
+                    `/motorista/matricula/${encodeURIComponent(matriculaLimpa)}`
+                );
+
+                if (cancelado) return;
+
+                if (resposta.status === 404) {
+                    setNomeMotorista('');
+                    setErroMotorista('Motorista não encontrado para esta matrícula.');
+                    return;
+                }
+
+                if (!resposta.ok) {
+                    setNomeMotorista('');
+                    setErroMotorista('Não foi possível buscar o motorista.');
+                    return;
+                }
+
+                const motorista: { nome: string } = await resposta.json();
+                setNomeMotorista(motorista.nome);
+            } catch {
+                if (!cancelado) {
+                    setNomeMotorista('');
+                    setErroMotorista('Erro ao buscar o motorista.');
+                }
+            } finally {
+                if (!cancelado) {
+                    setBuscandoMotorista(false);
+                }
+            }
+        }, 400);
+
+        return () => {
+            cancelado = true;
+            clearTimeout(timer);
+        };
+    }, [matricula]);
 
     const [params] = useSearchParams();
     const placa = params.get('placa');
@@ -82,6 +151,164 @@ export default function CheckList() {
     function removerImagem(indice: number) {
         URL.revokeObjectURL(imagens[indice].url);
         setImagens(imagens.filter((_, i) => i !== indice));
+    }
+
+    function limparFormulario() {
+        imagens.forEach(({ url }) => URL.revokeObjectURL(url));
+        setImagens([]);
+        setDefeitoVeiculo(false);
+        setChecklistPendenteFotosId(null);
+        setMatricula('');
+        setNomeMotorista('');
+        setErroMotorista('');
+        formRef.current?.reset();
+    }
+
+    async function enviarFotos(checklistId: number) {
+        const fotosFormData = new FormData();
+        const comprimidas = await Promise.all(
+            imagens.map(({ arquivo }) => comprimirParaWebP(arquivo))
+        );
+
+        comprimidas.forEach((foto) => {
+            fotosFormData.append("fotos", foto);
+        });
+
+        const respostaFotos = await apiFetch(
+            `/checklist/checklists/${checklistId}/fotos`,
+            {
+                method: "POST",
+                body: fotosFormData,
+            }
+        );
+
+        if (!respostaFotos.ok) {
+            const erroFotos = await respostaFotos.json().catch(() => null);
+            const mensagemFotos = Array.isArray(erroFotos?.message)
+                ? erroFotos.message.join("\n")
+                : erroFotos?.message ?? "Check-list salvo, mas não foi possível enviar as fotos. Tente reenviar.";
+            throw new Error(mensagemFotos);
+        }
+    }
+
+    async function reenviarFotos() {
+        if (enviando || checklistPendenteFotosId === null) return;
+
+        if (imagens.length === 0) {
+            limparFormulario();
+            setFeedBack({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Check-list finalizado sem fotos."
+            });
+            return;
+        }
+
+        setEnviando(true);
+        try {
+            await enviarFotos(checklistPendenteFotosId);
+            limparFormulario();
+            setFeedBack({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Fotos reenviadas e check-list concluído com sucesso!"
+            });
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error
+                    ? error.message
+                    : "Não foi possível reenviar as fotos. Tente novamente."
+            });
+            console.error(error);
+        } finally {
+            setEnviando(false);
+        }
+    }
+
+    async function enviarCheckList(evento: SubmitEvent<HTMLFormElement>) {
+        evento.preventDefault();
+        if (enviando) return;
+
+        // Se o check-list já foi salvo e só as fotos falharam, não duplica o registro
+        if (checklistPendenteFotosId !== null) {
+            await reenviarFotos();
+            return;
+        }
+
+        const formulario = evento.currentTarget;
+        const dadosForm = new FormData(formulario);
+
+        const quilometragemTexto = String(dadosForm.get("quilometragem") ?? "").replace(/\D/g, "");
+        if (!quilometragemTexto) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: "Informe uma quilometragem válida."
+            });
+            return;
+        }
+
+        const payload = {
+            nome_motorista: String(dadosForm.get("nome") ?? "").trim(),
+            matricula: String(dadosForm.get("matricula") ?? "").trim(),
+            placa_veiculo: String(dadosForm.get("placa") ?? "").trim().toLocaleLowerCase(),
+            quilometragem: Number(quilometragemTexto),
+            tem_defeito: defeitoVeiculo,
+            defeito_selecionado: defeitoVeiculo
+                ? String(dadosForm.get("defeitos") ?? "").trim() || undefined
+                : undefined,
+            detalhes_defeitos: defeitoVeiculo
+                ? String(dadosForm.get("detalhes") ?? "").trim() || undefined
+                : undefined,
+        };
+
+        setEnviando(true);
+
+        try {
+            const resposta = await apiFetch("/checklist", {
+                method: "POST",
+                body: JSON.stringify(payload),
+            });
+
+            if (!resposta.ok) {
+                const erro = await resposta.json().catch(() => null);
+                const mensagem = Array.isArray(erro?.message)
+                    ? erro.message.join("\n")
+                    : erro?.message ?? "Não foi possível enviar o check-list.";
+                throw new Error(mensagem);
+            }
+
+            const checklistCriado: { id: number } = await resposta.json();
+
+            if (imagens.length > 0) {
+                try {
+                    await enviarFotos(checklistCriado.id);
+                } catch (erroFotos) {
+                    setChecklistPendenteFotosId(checklistCriado.id);
+                    throw erroFotos;
+                }
+            }
+
+            limparFormulario();
+
+            setFeedBack({
+                aberto: true,
+                tipo: "sucesso",
+                mensagem: "Check-list enviado com sucesso!"
+            });
+        } catch (error) {
+            setFeedBack({
+                aberto: true,
+                tipo: "erro",
+                mensagem: error instanceof Error ? error.message : "Erro ao enviar o check-list."
+            });
+
+            console.error(error);
+        } finally {
+            setEnviando(false);
+        }
     }
 
     return (
@@ -112,20 +339,8 @@ export default function CheckList() {
             </header>
 
             <main className="check-corpo">
-                <form className="check-form display-grid">
+                <form ref={formRef} className="check-form display-grid" onSubmit={enviarCheckList}>
                     <div className="check-duplo">
-                        <div className="check-campo display-grid">
-                            <label htmlFor="nome">Nome do motorista</label>
-                            <input
-                                type="text"
-                                name="nome"
-                                id="nome"
-                                autoComplete="name"
-                                placeholder='Nome completo do motorista'
-                                required
-                            />
-                        </div>
-
                         <div className="check-campo display-grid">
                             <label htmlFor="matricula">Matrícula do motorista</label>
                             <input 
@@ -135,8 +350,25 @@ export default function CheckList() {
                                 id="matricula" 
                                 autoComplete="off" 
                                 placeholder='Matrícula do motorista'
+                                value={matricula}
+                                onChange={(e) => setMatricula(e.target.value)}
                                 required
                             />
+                        </div>
+
+                        <div className="check-campo display-grid">
+                            <label htmlFor="nome">Nome do motorista</label>
+                            <input
+                                type="text"
+                                name="nome"
+                                id="nome"
+                                autoComplete="name"
+                                placeholder={buscandoMotorista ? 'Buscando motorista...' : 'Nome completo do motorista'}
+                                value={nomeMotorista}
+                                onChange={(e) => setNomeMotorista(e.target.value)}
+                                required
+                            />
+                            {erroMotorista && <small>{erroMotorista}</small>}
                         </div>
                     </div>
 
@@ -171,7 +403,8 @@ export default function CheckList() {
                             type="checkbox" 
                             name="defeito" 
                             id="defeito" 
-                            onClick={() => setDefeitoVeiculo((defeito) => !defeito)}
+                            checked={defeitoVeiculo}
+                            onChange={(e) => setDefeitoVeiculo(e.target.checked)}
                         />
                         <span className="check-defeito-texto">
                             <strong>Encontrei algum defeito no veículo</strong>
@@ -229,11 +462,43 @@ export default function CheckList() {
                     </div>
 
                     <div className='btn-enviar_check-list display-flex'>
-                        <button type="submit" className='btn-cs-primaria-grad'>
-                            Enviar
-                        </button>
+                        {checklistPendenteFotosId !== null ? (
+                            <>
+                                <button
+                                    type="button"
+                                    className='btn-cs-primaria-grad'
+                                    onClick={reenviarFotos}
+                                    disabled={enviando}
+                                >
+                                    {enviando ? 'Reenviando...' : 'Reenviar fotos'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={limparFormulario}
+                                    disabled={enviando}
+                                >
+                                    Concluir sem fotos
+                                </button>
+                            </>
+                        ) : (
+                            <button type="submit" className='btn-cs-primaria-grad' disabled={enviando}>
+                                {enviando ? 'Enviando...' : 'Enviar'}
+                            </button>
+                        )}
                     </div>
                 </form>
+
+                <ModalFeedback
+                    aberto={feedBack.aberto}
+                    tipo={feedBack.tipo}
+                    mensagem={feedBack.mensagem}
+                    aoFechar={() => {
+                        setFeedBack((estadoAtual) => ({
+                            ...estadoAtual,
+                            aberto: false
+                        }));
+                    }}
+                />
             </main>
         </>
     );

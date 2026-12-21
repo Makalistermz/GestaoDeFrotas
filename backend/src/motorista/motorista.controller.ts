@@ -60,6 +60,16 @@ export class MotoristaController {
         return this.motoristaService.removerMotorista(usuario.sub, usuarioSelecionado);
     }
 
+    @Get('matricula/:matricula')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    buscarPorMatricula(
+        @UsuarioAtual() usuario: JwtPayload,
+        @Param('matricula') matricula: string,
+    ) {
+        return this.motoristaService.buscarPorMatricula(usuario.sub, matricula);
+    }
+
     @Get(':id/detalhes')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
