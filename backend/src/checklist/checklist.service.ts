@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
@@ -15,20 +15,56 @@ export class ChecklistService {
 
     async envioDeCheckList(dados: CheckListDto) {
 
-        const motoristaExiste = await this.prisma.motoristas.findFirst({
+        const motorista = await this.prisma.motoristas.findFirst({
             where: { matricula: dados.matricula },
+            select: {
+                categoria: true
+            }
         });
 
-        const veiculoExiste = await this.prisma.veiculo.findFirst({
-            where: { placa_veiculo: dados.placa_veiculo }
+        const veiculo = await this.prisma.veiculo.findFirst({
+            where: { placa_veiculo: dados.placa_veiculo },
+            select: {
+                categoria_minima_cnh: true
+            }
         });
 
-        if (!motoristaExiste) {
+        if (!motorista) {
             throw new NotFoundException('Motorista não encontrado para a matrícula informada.');
         }
 
-        if (!veiculoExiste) {
+        if (!veiculo) {
             throw new NotFoundException('Veículo não encontrado para a placa informada.');
+        }
+
+        // Ordem progressiva da CNH para carros/utilitários/ônibus/caminhões (A é tratada à parte)
+        const HIERARQUIA = ['b', 'c', 'd', 'e'];
+
+        // Converte string salva no banco (ex.: "A, B") em array normalizado (['a', 'b'])
+        const categoriasMotorista = motorista.categoria
+            .toLowerCase()
+            .split(',')
+            .map((c) => c.trim());
+
+        // Categoria mínima exigida pelo veículo (pode ser null/undefined se não definida)
+        const minima = veiculo.categoria_minima_cnh?.toLowerCase();
+
+        if (minima === 'a') {
+            // Moto é independente da hierarquia B–E: precisa ter 'a' explicitamente
+            if (!categoriasMotorista.includes('a')) {
+                throw new ForbiddenException('Motorista não possui categoria A para dirigir este veículo.');
+            }
+        } else if (minima) {
+            // Compara o índice da categoria exigida com a maior categoria válida do motorista
+            // (se a categoria não estiver na hierarquia, indexOf retorna -1)
+            const nivelMinimo = HIERARQUIA.indexOf(minima);
+            const maiorNivelMotorista = Math.max(...categoriasMotorista.map((c) => HIERARQUIA.indexOf(c)));
+
+            if (maiorNivelMotorista < nivelMinimo) {
+                throw new ForbiddenException(
+                    `Senhor(a) ${dados.nome_motorista} você não possui categoria mínima (${minima.toUpperCase()}) para dirigir este veículo.`
+                );
+            }
         }
 
         return this.prisma.checklist.create({
