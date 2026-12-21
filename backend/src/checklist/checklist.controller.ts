@@ -10,6 +10,7 @@ import {
     BadRequestException,
     NotFoundException,
     UseGuards,
+    Body,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -20,10 +21,18 @@ import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
+import CheckListDto from './dto/checklist.dto';
 
 @Controller('checklist')
 export class ChecklistController {
     constructor(private readonly checklistsService: ChecklistService) {}
+
+    @Post()
+    async envioDeCheckList(
+        @Body() dados: CheckListDto,
+    ) {
+        return this.checklistsService.envioDeCheckList(dados)
+    }
 
     // Upload (POST /checklist/checklists/:id/fotos)
     @Post('checklists/:id/fotos')
