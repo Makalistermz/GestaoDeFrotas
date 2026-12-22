@@ -80,6 +80,33 @@ export class ChecklistService {
         });
     }
 
+    async buscaDeCheckList(usuarioAtual: number) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        return this.prisma.checklist.findMany({
+            select: {
+                id: true,
+                nome_motorista: true,
+                matricula: true,
+                placa_veiculo: true,
+                quilometragem: true,
+                tem_defeito: true,
+                defeito_selecionado: true,
+                detalhes_defeitos: true,
+                checklist_avarias_fotos: {
+                    select: {
+                        id: true,
+                        mime_type: true,
+                        criado_em: true,
+                    },
+                },
+            },
+            orderBy: {
+                id: 'desc',
+            },
+        });
+    }
+
     async salvarFotosAvaria(checklistId: number, files: Express.Multer.File[]) {
         return this.prisma.checklist_avarias_fotos.createMany({
             data: files.map((file) => ({

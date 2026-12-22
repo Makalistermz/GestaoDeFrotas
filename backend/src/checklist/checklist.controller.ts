@@ -34,6 +34,15 @@ export class ChecklistController {
         return this.checklistsService.envioDeCheckList(dados)
     }
 
+    @Get()
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    async buscaDeCheckList(
+        @UsuarioAtual() usuario: JwtPayload,
+    ) {
+        return this.checklistsService.buscaDeCheckList(usuario.sub)
+    }
+
     // Upload (POST /checklist/checklists/:id/fotos)
     @Post('checklists/:id/fotos')
     @UseInterceptors(
@@ -78,7 +87,7 @@ export class ChecklistController {
         }
 
         res.setHeader('Content-Type', foto.mime_type);
-        res.setHeader('Cache-Control', 'public, max-age=5184000, immutable'); // 60 dias
-        return res.send(foto.dados);
+        res.setHeader('Cache-Control', 'private, max-age=5184000, immutable'); // 60 dias, só no navegador do admin
+        return res.send(Buffer.from(foto.dados));
     }
 }
