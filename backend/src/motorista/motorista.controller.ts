@@ -61,13 +61,10 @@ export class MotoristaController {
     }
 
     @Get('matricula/:matricula')
-    @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles('admin')
     buscarPorMatricula(
-        @UsuarioAtual() usuario: JwtPayload,
         @Param('matricula') matricula: string,
     ) {
-        return this.motoristaService.buscarPorMatricula(usuario.sub, matricula);
+        return this.motoristaService.buscarPorMatricula(matricula);
     }
 
     @Get(':id/detalhes')

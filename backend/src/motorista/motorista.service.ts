@@ -155,9 +155,8 @@ export class MotoristaService {
         });
     }
 
-    async buscarPorMatricula(usuarioAtual: number, matricula: string) {
-        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
-
+    async buscarPorMatricula(matricula: string) {
+        
         const motorista = await this.prisma.motoristas.findFirst({
             where: { matricula: matricula.trim() },
             select: {
