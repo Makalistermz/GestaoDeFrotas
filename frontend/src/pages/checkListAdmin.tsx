@@ -20,6 +20,7 @@ interface CheckList {
     tem_defeito: boolean;
     defeito_selecionado: string | null; // item escolhido na lista de defeitos
     detalhes_defeitos: string | null;
+    criado_em: string | null;
     checklist_avarias_fotos: FotoCheckList[]; // metadados das fotos (até 3)
 }
 
@@ -266,7 +267,7 @@ export default function CheckListAdmin() {
                     <tbody>
                         {!carregando && !erro && exibidos.map((c) => (
                             <tr key={c.id}>
-                                <td data-label="Enviado em">{dataHora(c.checklist_avarias_fotos[0]?.criado_em)}</td>
+                                <td data-label="Enviado em">{dataHora(c.criado_em)}</td>
                                 <td data-label="Motorista" className="motoristas-nome">{c.nome_motorista.toUpperCase()}</td>
                                 <td data-label="Matrícula">{c.matricula || "—"}</td>
                                 <td data-label="Placa">{c.placa_veiculo.toUpperCase()}</td>
