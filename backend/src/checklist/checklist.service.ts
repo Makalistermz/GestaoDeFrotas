@@ -93,6 +93,7 @@ export class ChecklistService {
                 tem_defeito: true,
                 defeito_selecionado: true,
                 detalhes_defeitos: true,
+                criado_em: true,
                 checklist_avarias_fotos: {
                     select: {
                         id: true,
