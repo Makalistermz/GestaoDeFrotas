@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
@@ -25,7 +25,9 @@ export class ChecklistService {
         const veiculo = await this.prisma.veiculo.findFirst({
             where: { placa_veiculo: dados.placa_veiculo },
             select: {
-                categoria_minima_cnh: true
+                id: true,
+                categoria_minima_cnh: true,
+                km_atual: true
             }
         });
 
@@ -67,18 +69,30 @@ export class ChecklistService {
             }
         }
 
-        return this.prisma.checklist.create({
-            data: {
-                nome_motorista: dados.nome_motorista.trim(),
-                matricula: dados.matricula.trim(),
-                placa_veiculo: dados.placa_veiculo.trim().toLocaleLowerCase(),
-                quilometragem: dados.quilometragem,
-                tem_defeito: dados.tem_defeito,
-                defeito_selecionado: dados.tem_defeito ? dados.defeito_selecionado?.trim() || null : null,
-                detalhes_defeitos: dados.tem_defeito ? dados.detalhes_defeitos?.trim() || null : null,
-            },
-        });
-    }
+        if (veiculo.km_atual > dados.quilometragem) {
+            throw new BadRequestException(`Olá, ${dados.nome_motorista}. A quilometragem informada é inferior à quilometragem atual do veículo.`)
+        }
+
+        const [checklist] = await this.prisma.$transaction([
+            this.prisma.checklist.create({
+                data: {
+                    nome_motorista: dados.nome_motorista.trim(),
+                    matricula: dados.matricula.trim(),
+                    placa_veiculo: dados.placa_veiculo.trim().toLocaleLowerCase(),
+                    quilometragem: dados.quilometragem,
+                    tem_defeito: dados.tem_defeito,
+                    defeito_selecionado: dados.tem_defeito ? dados.defeito_selecionado?.trim() || null : null,
+                    detalhes_defeitos: dados.tem_defeito ? dados.detalhes_defeitos?.trim() || null : null,
+                },
+            }),
+            this.prisma.veiculo.update({
+                where: { id: veiculo.id },
+                data: { km_atual: dados.quilometragem }
+            }),
+        ]);
+
+        return checklist;
+    };
 
     async buscaDeCheckList(usuarioAtual: number) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
