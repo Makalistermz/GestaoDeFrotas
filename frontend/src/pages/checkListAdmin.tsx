@@ -38,7 +38,7 @@ const dadosDoEnvio = (c: CheckList): Item[] => [
     ["Matrícula", c.matricula || "—"],
     ["Placa", c.placa_veiculo.toUpperCase()],
     ["Quilometragem", km(c.quilometragem)],
-    ["Enviado em", dataHora(c.checklist_avarias_fotos[0]?.criado_em)],
+    ["Enviado em", dataHora(c.criado_em)],
 ];
 
 const situacao = (c: CheckList): Item[] => [
