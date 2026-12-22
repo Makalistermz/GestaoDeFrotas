@@ -14,6 +14,7 @@ import CheckList from './pages/checkList'
 import Motorista from './pages/motoristas'
 import RotaProtegidaQrCode from './components/rotaProtegidaQrCode'
 import PaginaNaoEncontrada from './pages/paginaNaoEncotrada'
+import CheckListAdmin from '../src/pages/checkListAdmin'
 
 function App() {
   return(
@@ -36,6 +37,7 @@ function App() {
                 <Route path='/usuarios' element={<Usuarios />} />
                 <Route path='/veiculos' element={<Veiculos />} />
                 <Route path='/motoristas' element={<Motorista />} />
+                <Route path='/checkList' element={<CheckListAdmin />}/>
                 <Route path='/acessos' element={<LogAcesso />} />
               </Route>
           </Route>
