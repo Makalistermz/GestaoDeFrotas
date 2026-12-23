@@ -313,29 +313,35 @@ export default function CheckList() {
 
     return (
         <>
-            <header className='cab_check-list display-flex'>
-                <div className='cab_icon_check-list'>
-                    <img 
-                        src={brasao} 
-                        alt="Brasão da prefeitura" 
-                        className='icon_check-list'
-                        height={48}
-                    />
+            <header className='cab_check-list'>
+                <div className='cab_barra'>Santa Maria de Jetibá — Espírito Santo</div>
+
+                <div className='cab_faixa display-flex'>
+                    <div className='cab_icon_check-list'>
+                        <img 
+                            src={brasao} 
+                            alt="Brasão da prefeitura" 
+                            className='icon_check-list'
+                            height={48}
+                        />
+                    </div>
+
+                    <div className='cab_texto_check-list display-flex'>
+                        <h1>Prefeitura de Santa Maria de Jetibá</h1>
+                        <span>Check-List</span>
+                    </div>
+
+                    <div className='cab_icon_check-list'>
+                        <img 
+                            src={iconTransportes} 
+                            alt="Icone da secretaria de transportes" 
+                            className='icon_check-list'
+                            height={48}
+                        />
+                    </div>
                 </div>
 
-                <div className='cab_texto_check-list display-flex'>
-                    <h1>Santa Maria de Jetibá</h1>
-                    <span>Check-List</span>
-                </div>
-
-                <div className='cab_icon_check-list'>
-                    <img 
-                        src={iconTransportes} 
-                        alt="Icone da secretaria de transportes" 
-                        className='icon_check-list'
-                        height={48}
-                    />
-                </div>
+                <div className='filete' aria-hidden="true"><i /><i /><i /><i /></div>
             </header>
 
             <main className="check-corpo">
@@ -414,6 +420,7 @@ export default function CheckList() {
 
                     {defeitoVeiculo && (
                         <div className='check-campo display-grid'>
+                            <label htmlFor="defeitos">Qual defeito?</label>
                             <select name="defeitos" id="defeitos">
                                 <option value="">Selecione</option>
                                 {defeitos.map((defeito) => (
@@ -466,7 +473,7 @@ export default function CheckList() {
                             <>
                                 <button
                                     type="button"
-                                    className='btn-cs-primaria-grad'
+                                    className='btn-cs-destaque'
                                     onClick={reenviarFotos}
                                     disabled={enviando}
                                 >
@@ -474,6 +481,7 @@ export default function CheckList() {
                                 </button>
                                 <button
                                     type="button"
+                                    className='btn-cs-contorno'
                                     onClick={limparFormulario}
                                     disabled={enviando}
                                 >
@@ -481,7 +489,7 @@ export default function CheckList() {
                                 </button>
                             </>
                         ) : (
-                            <button type="submit" className='btn-cs-primaria-grad' disabled={enviando}>
+                            <button type="submit" className='btn-cs-destaque' disabled={enviando}>
                                 {enviando ? 'Enviando...' : 'Enviar'}
                             </button>
                         )}
