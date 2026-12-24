@@ -122,6 +122,29 @@ export class ChecklistService {
         });
     }
 
+    async defeitosPorMes(usuarioAtual: number) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+
+        // Brasília é UTC-3: o mês começa às 03:00 UTC
+        const agora = new Date(Date.now() - 3 * 60 * 60 * 1000);
+        const inicioDoMes = (recuo: number) =>
+            new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - recuo, 1, 3));
+
+        return Promise.all(
+            [5, 4, 3, 2, 1, 0].map(async (recuo) => {
+                const inicio = inicioDoMes(recuo);
+                const criado_em = { gte: inicio, lt: inicioDoMes(recuo - 1) };
+
+                const [total, comDefeito] = await Promise.all([
+                    this.prisma.checklist.count({ where: { criado_em } }),
+                    this.prisma.checklist.count({ where: { criado_em, tem_defeito: true } }),
+                ]);
+
+                return { mes: inicio.toISOString().slice(0, 7), total, comDefeito };
+            }),
+        );
+    }
+
     async salvarFotosAvaria(checklistId: number, files: Express.Multer.File[]) {
         return this.prisma.checklist_avarias_fotos.createMany({
             data: files.map((file) => ({
