@@ -4,12 +4,7 @@ import "../css/checkListAdmin.css";
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
 import ModalFeedback from "../components/modalFeedback";
-
-interface FotoCheckList {
-    id: number;
-    mime_type: string;
-    criado_em: string | null;
-}
+import GaleriaFotos, { type Foto } from "../components/galeriaFotos";
 
 interface CheckList {
     id: number;
@@ -21,7 +16,7 @@ interface CheckList {
     defeito_selecionado: string | null; // item escolhido na lista de defeitos
     detalhes_defeitos: string | null;
     criado_em: string | null;
-    checklist_avarias_fotos: FotoCheckList[]; // metadados das fotos (até 3)
+    checklist_avarias_fotos: Foto[]; // metadados das fotos (até 3)
 }
 
 type Filtro = "todos" | "com_defeito" | "sem_defeito";
@@ -46,54 +41,6 @@ const situacao = (c: CheckList): Item[] => [
     ["Item com defeito", c.tem_defeito ? c.defeito_selecionado || "Não informado" : "—"],
     ["Detalhes", c.detalhes_defeitos || "—"],
 ];
-
-// A rota da foto exige login (admin). Um <img src> direto não leva a autenticação,
-// então a foto é baixada pelo apiFetch e mostrada a partir de um endereço local (blob).
-function FotoAvaria({ id, indice }: { id: number; indice: number }) {
-    const [url, setUrl] = useState<string | null>(null);
-    const [falhou, setFalhou] = useState(false);
-
-    useEffect(() => {
-        const controle = new AbortController();
-        let urlCriada: string | null = null;
-
-        setUrl(null);
-        setFalhou(false);
-
-        apiFetch(`/checklist/avarias/fotos/${id}`, { signal: controle.signal })
-            .then((r) => {
-                if (!r.ok) throw new Error("Foto indisponível");
-                return r.blob();
-            })
-            .then((blob) => {
-                if (controle.signal.aborted) return;
-                urlCriada = URL.createObjectURL(blob);
-                setUrl(urlCriada);
-            })
-            .catch((e: Error) => {
-                if (e.name !== "AbortError") setFalhou(true);
-            });
-
-        return () => {
-            controle.abort();
-            if (urlCriada) URL.revokeObjectURL(urlCriada);
-        };
-    }, [id]);
-
-    if (falhou) {
-        return <span className="checklists-foto-aviso" role="alert">Não foi possível carregar a foto {indice}</span>;
-    }
-
-    if (!url) {
-        return <span className="checklists-foto-aviso" aria-busy="true">Carregando...</span>;
-    }
-
-    return (
-        <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir foto ${indice}`}>
-            <img src={url} alt={`Foto ${indice} do check-list`} />
-        </a>
-    );
-}
 
 export default function CheckListAdmin() {
     const [busca, setBusca] = useState("");
@@ -361,15 +308,7 @@ export default function CheckListAdmin() {
 
                         <section>
                             <h3>Fotos</h3>
-                            {aberto.checklist_avarias_fotos.length === 0 ? (
-                                <p className="checklists-sem-fotos">Nenhuma foto enviada.</p>
-                            ) : (
-                                <div className="checklists-fotos">
-                                    {aberto.checklist_avarias_fotos.map((foto, i) => (
-                                        <FotoAvaria key={foto.id} id={foto.id} indice={i + 1} />
-                                    ))}
-                                </div>
-                            )}
+                            <GaleriaFotos key={aberto.id} fotos={aberto.checklist_avarias_fotos} titulo={aberto.placa_veiculo.toUpperCase()} />
                         </section>
                     </aside>
                 </>
