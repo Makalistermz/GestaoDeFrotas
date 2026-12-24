@@ -313,4 +313,50 @@ export class VeiculosService {
             },
         });
     };
+
+    async manutencoesProximas(usuarioAtual: number) {
+        await this.validarUsuarioAtivo(usuarioAtual);
+
+        const LIMITE_KM = 1000;
+        const LIMITE_DIAS = 30;
+        // Data de hoje em Brasília, à meia-noite UTC (como o Prisma lê um campo DATE)
+        const hoje = Date.parse(new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10));
+
+        const veiculos = await this.prisma.veiculo.findMany();
+
+        return veiculos
+            .map((v) => {
+                const faltamKm = v.proxima_manutencao_km == null ? null : v.proxima_manutencao_km - v.km_atual;
+                const faltamDias = v.proxima_manutencao_data == null
+                    ? null
+                    : Math.round((v.proxima_manutencao_data.getTime() - hoje) / 86_400_000);
+
+                const kmVencido = faltamKm !== null && faltamKm <= 0;
+                const dataVencida = faltamDias !== null && faltamDias < 0;
+                const vencida = kmVencido || dataVencida;
+
+                // Se já venceu, o motivo é o que venceu; senão, o que está perto
+                const porKm = vencida ? kmVencido : faltamKm !== null && faltamKm <= LIMITE_KM;
+                const porData = vencida ? dataVencida : faltamDias !== null && faltamDias <= LIMITE_DIAS;
+                if (!porKm && !porData) return null;
+
+                return {
+                    id: v.id,
+                    nome: v.nome_veiculo,
+                    placa: v.placa_veiculo,
+                    proximaData: v.proxima_manutencao_data?.toISOString() ?? null,
+                    faltamKm,
+                    faltamDias,
+                    motivo: porKm && porData ? 'ambos' : porKm ? 'km' : 'data',
+                    vencida,
+                    urgencia: Math.min(
+                        porKm ? faltamKm! / LIMITE_KM : Infinity,
+                        porData ? faltamDias! / LIMITE_DIAS : Infinity,
+                    ),
+                };
+            })
+            .filter((m) => m !== null)
+            .sort((a, b) => Number(b.vencida) - Number(a.vencida) || a.urgencia - b.urgencia)
+            .slice(0, 5);
+    }
 }
