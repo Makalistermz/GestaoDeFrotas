@@ -27,7 +27,11 @@ export class ChecklistService {
             select: {
                 id: true,
                 categoria_minima_cnh: true,
-                km_atual: true
+                km_atual: true,
+                ultima_manutencao_km: true,
+                ultima_manutencao_data: true,
+                proxima_manutencao_km: true,
+                proxima_manutencao_data: true,
             }
         });
 
@@ -87,7 +91,10 @@ export class ChecklistService {
             }),
             this.prisma.veiculo.update({
                 where: { id: veiculo.id },
-                data: { km_atual: dados.quilometragem }
+                data: {
+                    km_atual: dados.quilometragem,
+                    status: this.veiculosService.calcularStatus({ ...veiculo, km_atual: dados.quilometragem }),
+                },
             }),
         ]);
 

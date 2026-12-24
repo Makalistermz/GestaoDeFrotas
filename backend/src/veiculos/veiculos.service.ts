@@ -1,12 +1,41 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, UnauthorizedException, OnModuleInit } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListaVeiculosDto } from './dto/listarVeiculos.dto';
 import { CriaVeiculosDto } from './dto/criaVeiculos.dto';
 import { AtualizarVeiculoDto } from './dto/atualizaVeiculos.dto';
 
+type Plano = {
+    km_atual: number;
+    ultima_manutencao_km: number | null;
+    ultima_manutencao_data: Date | null;
+    proxima_manutencao_km: number | null;
+    proxima_manutencao_data: Date | null;
+};
+
+// Só o dia, sem hora
+const dia = (d: Date) => Date.parse(d.toISOString().slice(0, 10));
+// Hoje no horário de Brasília
+const hojeBrasilia = () => dia(new Date(Date.now() - 3 * 60 * 60 * 1000));
+
+// Regra única: avisa nos últimos 10% do intervalo
+function avaliarPlano(v: Plano) {
+    const hoje = hojeBrasilia();
+    const { km_atual, ultima_manutencao_km: uk, proxima_manutencao_km: pk } = v;
+    const ud = v.ultima_manutencao_data && dia(v.ultima_manutencao_data);
+    const pd = v.proxima_manutencao_data && dia(v.proxima_manutencao_data);
+
+    const kmVencido = pk != null && km_atual >= pk;
+    const dataVencida = pd != null && hoje >= pd;
+    const kmPerto = pk != null && uk != null && km_atual >= pk - (pk - uk) * 0.1;
+    const dataPerto = pd != null && ud != null && hoje >= pd - (pd - ud) * 0.1;
+
+    return { kmVencido, dataVencida, kmPerto, dataPerto };
+}
+
 @Injectable()
-export class VeiculosService {
+export class VeiculosService implements OnModuleInit {
     constructor(private readonly prisma: PrismaService) {}
 
     async validarUsuarioAtivo(usuarioAtual: number) {
@@ -24,32 +53,29 @@ export class VeiculosService {
         }
     }
 
-    calcularStatus(v: {
-        km_atual: number;
-        ultima_manutencao_km: number;
-        ultima_manutencao_data: Date;
-        proxima_manutencao_km: number;
-        proxima_manutencao_data: Date;
-    }) {
-        const PERCENTUAL_AVISO = 0.1; // avisa nos últimos 10% do intervalo
-
-        const intervaloKm = v.proxima_manutencao_km - v.ultima_manutencao_km;
-        const intervaloMs =
-            v.proxima_manutencao_data.getTime() - v.ultima_manutencao_data.getTime();
-
-        const margemKm = intervaloKm * PERCENTUAL_AVISO;
-        const inicioAviso = new Date(
-            v.proxima_manutencao_data.getTime() - intervaloMs * PERCENTUAL_AVISO,
-        );
-        const hoje = new Date();
-
-        if (v.km_atual >= v.proxima_manutencao_km || hoje >= v.proxima_manutencao_data) {
-            return 'vencida';
-        }
-        if (v.km_atual >= v.proxima_manutencao_km - margemKm || hoje >= inicioAviso) {
-            return 'atencao';
-        }
+    calcularStatus(v: Plano): 'em_dia' | 'atencao' | 'vencida' {
+        const a = avaliarPlano(v);
+        if (a.kmVencido || a.dataVencida) return 'vencida';
+        if (a.kmPerto || a.dataPerto) return 'atencao';
         return 'em_dia';
+    }
+
+    // Roda ao iniciar o servidor
+    async onModuleInit() {
+        await this.atualizarStatusDaFrota();
+    }
+
+    // E todo dia à meia-noite
+    @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT, { timeZone: 'America/Sao_Paulo' })
+    async atualizarStatusDaFrota() {
+        const veiculos = await this.prisma.veiculo.findMany();
+
+        for (const v of veiculos) {
+            const status = this.calcularStatus(v);
+            if (status !== v.status) {
+                await this.prisma.veiculo.update({ where: { id: v.id }, data: { status } });
+            }
+        }
     }
 
     async criaVeiculos(dados: CriaVeiculosDto, usuarioAtual: number) {
@@ -317,41 +343,35 @@ export class VeiculosService {
     async manutencoesProximas(usuarioAtual: number) {
         await this.validarUsuarioAtivo(usuarioAtual);
 
-        const LIMITE_KM = 1000;
-        const LIMITE_DIAS = 30;
-        // Data de hoje em Brasília, à meia-noite UTC (como o Prisma lê um campo DATE)
-        const hoje = Date.parse(new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10));
-
+        const hoje = hojeBrasilia();
         const veiculos = await this.prisma.veiculo.findMany();
 
         return veiculos
             .map((v) => {
+                const a = avaliarPlano(v);
+                const vencida = a.kmVencido || a.dataVencida;
+                const porKm = vencida ? a.kmVencido : a.kmPerto;
+                const porData = vencida ? a.dataVencida : a.dataPerto;
+                if (!porKm && !porData) return null;
+
                 const faltamKm = v.proxima_manutencao_km == null ? null : v.proxima_manutencao_km - v.km_atual;
                 const faltamDias = v.proxima_manutencao_data == null
                     ? null
-                    : Math.round((v.proxima_manutencao_data.getTime() - hoje) / 86_400_000);
-
-                const kmVencido = faltamKm !== null && faltamKm <= 0;
-                const dataVencida = faltamDias !== null && faltamDias < 0;
-                const vencida = kmVencido || dataVencida;
-
-                // Se já venceu, o motivo é o que venceu; senão, o que está perto
-                const porKm = vencida ? kmVencido : faltamKm !== null && faltamKm <= LIMITE_KM;
-                const porData = vencida ? dataVencida : faltamDias !== null && faltamDias <= LIMITE_DIAS;
-                if (!porKm && !porData) return null;
+                    : Math.round((dia(v.proxima_manutencao_data) - hoje) / 86_400_000);
 
                 return {
                     id: v.id,
                     nome: v.nome_veiculo,
                     placa: v.placa_veiculo,
+                    servico: v.manutencao,
                     proximaData: v.proxima_manutencao_data?.toISOString() ?? null,
                     faltamKm,
                     faltamDias,
                     motivo: porKm && porData ? 'ambos' : porKm ? 'km' : 'data',
                     vencida,
                     urgencia: Math.min(
-                        porKm ? faltamKm! / LIMITE_KM : Infinity,
-                        porData ? faltamDias! / LIMITE_DIAS : Infinity,
+                        porKm ? faltamKm! / 1000 : Infinity,
+                        porData ? faltamDias! / 30 : Infinity,
                     ),
                 };
             })
