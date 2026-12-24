@@ -28,15 +28,11 @@ const acoes: Acao[] = [
     { titulo: 'Cadastrar usuário', descricao: 'Adicionar um novo usuário', para: '/usuarios', icone: 'usuarios' },
 ];
 
-// Valores em milhares de reais
-const consumoMensal = [
-    { mes: 'Jun', nomeMes: 'Junho', valor: 61.2 },
-    { mes: 'Jul', nomeMes: 'Julho', valor: 68.9 },
-    { mes: 'Ago', nomeMes: 'Agosto', valor: 72.4 },
-    { mes: 'Set', nomeMes: 'Setembro', valor: 66.1 },
-    { mes: 'Out', nomeMes: 'Outubro', valor: 88.0 },
-    { mes: 'Nov', nomeMes: 'Novembro', valor: 84.3 },
-];
+type MesDefeitos = {
+    mes: string; // "2026-12"
+    total: number;
+    comDefeito: number;
+};
 
 type Alerta = { titulo: string; detalhe: string; nivel: 'critico' | 'atencao' };
 
@@ -65,33 +61,69 @@ const manutencoes: { placa: string; modelo: string; servico: string; data: strin
 
 /* Formatação */
 
-const numero1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
 
 function variacao(atual: number, anterior: number) {
+    if (anterior === 0) return '—';
     const v = ((atual - anterior) / anterior) * 100;
     const sinal = v > 0 ? '+' : v < 0 ? '−' : '';
     return `${sinal}${Math.abs(v).toFixed(1).replace('.', ',')}%`;
 }
 
-/* Gráfico de gasto mensal (com visão em tabela) */
+// "2026-12" -> "Dez" ou "Dezembro"
+function nomeDoMes(mes: string, formato: 'short' | 'long') {
+    const [ano, numero] = mes.split('-').map(Number);
+    const nome = new Intl.DateTimeFormat('pt-BR', { month: formato }).format(new Date(ano, numero - 1, 1)).replace('.', '');
+    return nome.charAt(0).toUpperCase() + nome.slice(1);
+}
 
-function GraficoConsumo() {
+/* Check-lists com defeito por mês (com visão em tabela) */
+
+function GraficoDefeitos() {
     const [modo, setModo] = useState<'grafico' | 'tabela'>('grafico');
 
-    const marcas = [0, 25, 50, 75, 100];
-    const ultimo = consumoMensal.length - 1;
-    const resumo = `Gasto mensal com combustível: ${consumoMensal
-        .map((d) => `${d.nomeMes} ${reais.format(d.valor * 1000)}`)
+    const [meses, setMeses] = useState<MesDefeitos[] | null>(null);
+    const [erro, setErro] = useState<string | null>(null);
+
+    useEffect(() => {
+        const controle = new AbortController();
+
+        async function buscarDefeitos() {
+            try {
+                const resposta = await apiFetch('/checklist/defeitos/mensal', { signal: controle.signal });
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(resultado.message || resultado.error || 'Não foi possível buscar os check-lists com defeito.');
+                }
+
+                setMeses(resultado);
+            } catch (error) {
+                if (controle.signal.aborted) return;
+                console.error(error);
+                setErro('Não foi possível carregar os check-lists com defeito.');
+            }
+        }
+
+        void buscarDefeitos();
+        return () => controle.abort();
+    }, []);
+
+    const dados = meses ?? [];
+    const ultimo = dados.length - 1;
+    // Topo do eixo sempre múltiplo de 4, para as marcas serem números inteiros
+    const topo = Math.max(4, Math.ceil(Math.max(0, ...dados.map((d) => d.comDefeito)) / 4) * 4);
+    const marcas = [0, 1, 2, 3, 4].map((i) => (topo / 4) * i);
+    const resumo = `Check-lists com defeito por mês: ${dados
+        .map((d) => `${nomeDoMes(d.mes, 'long')} ${d.comDefeito}`)
         .join(', ')}`;
 
     return (
-        <section className="dash-card" aria-labelledby="titulo-consumo">
+        <section className="dash-card" aria-labelledby="titulo-defeitos">
             <header className="dash-card-cabecalho display-flex">
                 <div>
-                    <h2 id="titulo-consumo">Gasto com combustível</h2>
-                    <p>Últimos 6 meses, em reais (R$)</p>
+                    <h2 id="titulo-defeitos">Check-lists com defeito</h2>
+                    <p>Últimos 6 meses, incluindo o atual</p>
                 </div>
 
                 <div className="dash-alternar" role="group" aria-label="Forma de exibição">
@@ -104,12 +136,16 @@ function GraficoConsumo() {
                 </div>
             </header>
 
-            {modo === 'grafico' ? (
+            {erro ? (
+                <p role="alert">{erro}</p>
+            ) : !meses ? (
+                <p aria-busy="true">Carregando...</p>
+            ) : modo === 'grafico' ? (
                 <div className="grafico display-grid" role="group" aria-label={resumo}>
                     <div className="grafico-eixo position-relative" aria-hidden="true">
                         {marcas.map((m) => (
-                            <span className="position-absolute" key={m} style={{ bottom: `${m}%` }}>
-                                {m === 0 ? '0' : `${m} mil`}
+                            <span className="position-absolute" key={m} style={{ bottom: `${(m / topo) * 100}%` }}>
+                                {m}
                             </span>
                         ))}
                     </div>
@@ -117,12 +153,13 @@ function GraficoConsumo() {
                     <div className="grafico-area">
                         <div className="grafico-plot position-relative">
                             {marcas.map((m) => (
-                                <i key={m} className="grafico-linha position-absolute" style={{ bottom: `${m}%` }} aria-hidden="true" />
+                                <i key={m} className="grafico-linha position-absolute" style={{ bottom: `${(m / topo) * 100}%` }} aria-hidden="true" />
                             ))}
 
                             <div className="grafico-colunas display-grid position-absolute">
-                                {consumoMensal.map((d, i) => {
+                                {dados.map((d, i) => {
                                     const atual = i === ultimo;
+                                    const altura = (d.comDefeito / topo) * 100;
 
                                     return (
                                         <div
@@ -130,18 +167,18 @@ function GraficoConsumo() {
                                             className={`coluna display-flex position-relative${atual ? ' atual' : ''}`}
                                             tabIndex={0}
                                             role="img"
-                                            aria-label={`${d.nomeMes}: ${reais.format(d.valor * 1000)}`}
+                                            aria-label={`${nomeDoMes(d.mes, 'long')}: ${d.comDefeito} com defeito`}
                                         >
-                                            <div className="coluna-barra position-relative" style={{ height: `${d.valor}%` }}>
-                                                {atual && <span className="coluna-valor position-absolute">{numero1.format(d.valor)} mil</span>}
+                                            <div className="coluna-barra position-relative" style={{ height: `${altura}%` }}>
+                                                {atual && <span className="coluna-valor position-absolute">{d.comDefeito}</span>}
                                             </div>
 
                                             <div
                                                 className="dica display-flex position-absolute"
-                                                style={{ bottom: `calc(${d.valor}% + ${atual ? 38 : 12}px)` }}
+                                                style={{ bottom: `calc(${altura}% + ${atual ? 38 : 12}px)` }}
                                             >
-                                                <strong>{reais.format(d.valor * 1000)}</strong>
-                                                <span>{d.nomeMes}</span>
+                                                <strong>{d.comDefeito} com defeito</strong>
+                                                <span>{nomeDoMes(d.mes, 'long')}</span>
                                             </div>
                                         </div>
                                     );
@@ -150,8 +187,8 @@ function GraficoConsumo() {
                         </div>
 
                         <div className="grafico-meses display-grid" aria-hidden="true">
-                            {consumoMensal.map((d) => (
-                                <span key={d.mes}>{d.mes}</span>
+                            {dados.map((d) => (
+                                <span key={d.mes}>{nomeDoMes(d.mes, 'short')}</span>
                             ))}
                         </div>
                     </div>
@@ -162,17 +199,19 @@ function GraficoConsumo() {
                         <thead>
                             <tr>
                                 <th>Mês</th>
-                                <th className="numerico">Gasto</th>
+                                <th className="numerico">Check-lists</th>
+                                <th className="numerico">Com defeito</th>
                                 <th className="numerico">Variação</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {consumoMensal.map((d, i) => (
+                            {dados.map((d, i) => (
                                 <tr key={d.mes}>
-                                    <td>{d.nomeMes}</td>
-                                    <td className="numerico">{reais.format(d.valor * 1000)}</td>
+                                    <td>{nomeDoMes(d.mes, 'long')}</td>
+                                    <td className="numerico">{d.total}</td>
+                                    <td className="numerico">{d.comDefeito}</td>
                                     <td className="numerico">
-                                        {i === 0 ? '—' : variacao(d.valor, consumoMensal[i - 1].valor)}
+                                        {i === 0 ? '—' : variacao(d.comDefeito, dados[i - 1].comDefeito)}
                                     </td>
                                 </tr>
                             ))}
@@ -434,7 +473,7 @@ export default function Home() {
             </section>
 
             <div className="dash-linha dash-linha-1 display-grid">
-                <GraficoConsumo />
+                <GraficoDefeitos />
                 <SituacaoFrota />
             </div>
 
