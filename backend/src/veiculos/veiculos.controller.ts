@@ -60,6 +60,13 @@ export class VeiculosController {
         return this.veiculosService.contagemDeStatusVencido(usuario.sub);
     }
 
+    @Get('manutencoes/proximas')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    manutencoesProximas(@UsuarioAtual() usuario: JwtPayload) {
+        return this.veiculosService.manutencoesProximas(usuario.sub);
+    }
+
     @Get(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles('admin')
