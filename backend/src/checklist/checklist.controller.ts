@@ -43,6 +43,13 @@ export class ChecklistController {
         return this.checklistsService.buscaDeCheckList(usuario.sub)
     }
 
+    @Get('defeitos/mensal')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    defeitosPorMes(@UsuarioAtual() usuario: JwtPayload) {
+        return this.checklistsService.defeitosPorMes(usuario.sub);
+    }
+
     // Upload (POST /checklist/checklists/:id/fotos)
     @Post('checklists/:id/fotos')
     @UseInterceptors(
