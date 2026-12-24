@@ -43,21 +43,22 @@ const alertas: Alerta[] = [
     { titulo: 'Seguro vence em 20 dias', detalhe: 'Van escolar · RTS-4F56', nivel: 'atencao' },
 ];
 
-type StatusManutencao = 'atrasada' | 'andamento' | 'agendada';
-
-const rotuloStatus: Record<StatusManutencao, string> = {
-    atrasada: 'Atrasada',
-    andamento: 'Em andamento',
-    agendada: 'Agendada',
+type Manutencao = {
+    id: number;
+    nome: string;
+    placa: string;
+    proximaData: string | null; // "2026-12-30"
+    faltamKm: number | null; // negativo = já passou
+    faltamDias: number | null; // negativo = já passou
+    motivo: 'km' | 'data' | 'ambos';
+    vencida: boolean;
 };
 
-const manutencoes: { placa: string; modelo: string; servico: string; data: string; status: StatusManutencao }[] = [
-    { placa: 'ABC-1D23', modelo: 'Caminhão-baú', servico: 'Revisão geral', data: '25/11', status: 'atrasada' },
-    { placa: 'DEF-2G34', modelo: 'Pick-up', servico: 'Troca de óleo', data: '28/11', status: 'atrasada' },
-    { placa: 'JKL-5H67', modelo: 'Ambulância', servico: 'Revisão preventiva', data: '30/11', status: 'andamento' },
-    { placa: 'RTS-4F56', modelo: 'Van escolar', servico: 'Freios', data: '02/12', status: 'agendada' },
-    { placa: 'QWE-7G89', modelo: 'Ônibus', servico: 'Pneus', data: '04/12', status: 'agendada' },
-];
+const rotuloMotivo: Record<Manutencao['motivo'], string> = {
+    km: 'Km',
+    data: 'Data',
+    ambos: 'Km e data',
+};
 
 /* Formatação */
 
@@ -309,6 +310,114 @@ function SituacaoFrota() {
     );
 }
 
+/* Veículos com manutenção vencida ou próxima */
+
+const textoKm = (km: number) =>
+    km <= 0 ? `passou ${Math.abs(km).toLocaleString('pt-BR')} km` : `faltam ${km.toLocaleString('pt-BR')} km`;
+
+function textoDias(dias: number) {
+    if (dias === 0) return 'vence hoje';
+    const n = Math.abs(dias);
+    const unidade = n === 1 ? 'dia' : 'dias';
+    return dias < 0 ? `venceu há ${n} ${unidade}` : `vence em ${n} ${unidade}`;
+}
+
+function detalheDoMotivo(m: Manutencao) {
+    const partes: string[] = [];
+    if (m.motivo !== 'data' && m.faltamKm !== null) partes.push(textoKm(m.faltamKm));
+    if (m.motivo !== 'km' && m.faltamDias !== null) partes.push(textoDias(m.faltamDias));
+    return partes.join(' · ');
+}
+
+// Só a data, sem converter fuso (evita mostrar o dia anterior)
+const dataCurta = (iso: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
+
+function ProximasManutencoes() {
+    const [manutencoes, setManutencoes] = useState<Manutencao[] | null>(null);
+    const [erro, setErro] = useState<string | null>(null);
+
+    useEffect(() => {
+        const controle = new AbortController();
+
+        async function buscarManutencoes() {
+            try {
+                const resposta = await apiFetch('/veiculos/manutencoes/proximas', { signal: controle.signal });
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(resultado.message || resultado.error || 'Não foi possível buscar as manutenções.');
+                }
+
+                setManutencoes(resultado);
+            } catch (error) {
+                if (controle.signal.aborted) return;
+                console.error(error);
+                setErro('Não foi possível carregar as manutenções.');
+            }
+        }
+
+        void buscarManutencoes();
+        return () => controle.abort();
+    }, []);
+
+    return (
+        <section className="dash-card" aria-labelledby="titulo-manutencoes">
+            <header className="dash-card-cabecalho display-flex">
+                <div>
+                    <h2 id="titulo-manutencoes">Manutenções</h2>
+                    <p>Veículos vencidos ou próximos do prazo</p>
+                </div>
+                <Link to="/manutencoes" className="dash-link dash-link-topo">
+                    Ver todas
+                </Link>
+            </header>
+
+            {erro ? (
+                <p role="alert">{erro}</p>
+            ) : !manutencoes ? (
+                <p aria-busy="true">Carregando...</p>
+            ) : manutencoes.length === 0 ? (
+                <p>Nenhum veículo vencido ou próximo da manutenção.</p>
+            ) : (
+                <div className="dash-tabela-rolagem">
+                    <table className="dash-tabela">
+                        <thead>
+                            <tr>
+                                <th>Veículo</th>
+                                <th>Motivo</th>
+                                <th>Data prevista</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {manutencoes.map((item) => (
+                                <tr key={item.id}>
+                                    <td>
+                                        <strong className="celula-titulo display-block">{item.placa.toUpperCase()}</strong>
+                                        <span className="celula-sub display-block">
+                                            {item.nome}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong className="display-block">{rotuloMotivo[item.motivo]}</strong>
+                                        <span className="celula-sub display-block">{detalheDoMotivo(item)}</span>
+                                    </td>
+                                    <td className="numerico-esq">{dataCurta(item.proximaData)}</td>
+                                    <td>
+                                        <span className={`cs-status dash-status ${item.vencida ? 'erro' : 'aviso'}`}>
+                                            {item.vencida ? 'Vencida' : 'Próxima'}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </section>
+    );
+}
+
 export default function Home() {
     const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
@@ -504,58 +613,7 @@ export default function Home() {
                     </ul>
                 </section>
 
-                <section className="dash-card" aria-labelledby="titulo-manutencoes">
-                    <header className="dash-card-cabecalho display-flex">
-                        <div>
-                            <h2 id="titulo-manutencoes">Manutenções programadas</h2>
-                            <p>Próximos serviços da frota</p>
-                        </div>
-                        <Link to="/manutencoes" className="dash-link dash-link-topo">
-                            Ver todas
-                        </Link>
-                    </header>
-
-                    <div className="dash-tabela-rolagem">
-                        <table className="dash-tabela">
-                            <thead>
-                                <tr>
-                                    <th>Veículo</th>
-                                    <th className="coluna-servico">Serviço</th>
-                                    <th>Data</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {manutencoes.map((item) => (
-                                    <tr key={item.placa}>
-                                        <td>
-                                            <strong className="celula-titulo display-block">{item.placa}</strong>
-                                            <span className="celula-sub display-block">
-                                                {item.modelo}
-                                                <span className="so-celular"> · {item.servico}</span>
-                                            </span>
-                                        </td>
-                                        <td className="coluna-servico">{item.servico}</td>
-                                        <td className="numerico-esq">{item.data}</td>
-                                        <td>
-                                            <span
-                                                className={`cs-status dash-status ${
-                                                    item.status === 'atrasada'
-                                                        ? 'erro'
-                                                        : item.status === 'andamento'
-                                                            ? 'info'
-                                                            : 'neutro'
-                                                }`}
-                                            >
-                                                {rotuloStatus[item.status]}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                <ProximasManutencoes />
             </div>
 
             <ModalCadastroVeiculos 
