@@ -32,7 +32,7 @@ export default class CheckListDto {
 
     @IsOptional()
     @IsString({ message: "O defeito selecionado deve ser uma string" })
-    @MaxLength(100, { message: "O defeito selecionado deve conter no máximo 100 caracteres" })
+    @MaxLength(2000, { message: "Os defeitos selecionados devem conter no máximo 2000 caracteres" })
     defeito_selecionado?: string;
 
     @IsOptional()
