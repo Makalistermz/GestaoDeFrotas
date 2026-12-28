@@ -34,14 +34,30 @@ type MesDefeitos = {
     comDefeito: number;
 };
 
-type Alerta = { titulo: string; detalhe: string; nivel: 'critico' | 'atencao' };
+type Alerta = {
+    id: string;
+    titulo: string;
+    detalhe: string;
+    nivel: 'critico' | 'atencao';
+    para: string;
+};
 
-const alertas: Alerta[] = [
-    { titulo: 'Revisão atrasada', detalhe: 'Caminhão-baú · ABC-1D23', nivel: 'critico' },
-    { titulo: 'Troca de óleo atrasada', detalhe: 'Pick-up · DEF-2G34', nivel: 'critico' },
-    { titulo: 'CNH vence em 12 dias', detalhe: 'Carlos Souza', nivel: 'atencao' },
-    { titulo: 'Seguro vence em 20 dias', detalhe: 'Van escolar · RTS-4F56', nivel: 'atencao' },
-];
+type MotoristaAlerta = {
+    id: number;
+    nome: string;
+    situacao: 'valida' | 'atencao' | 'vencida';
+    validade: string;
+};
+
+type ChecklistAlerta = {
+    id: number;
+    nome_motorista: string;
+    placa_veiculo: string;
+    tem_defeito: boolean;
+    defeito_selecionado: string | null;
+};
+
+const MAX_ALERTAS = 5;
 
 type Manutencao = {
     id: number;
@@ -418,6 +434,148 @@ function ProximasManutencoes() {
     );
 }
 
+/* Alertas mais críticos (completa com os de atenção se houver poucos críticos) */
+
+function AlertasCard() {
+    const [alertas, setAlertas] = useState<Alerta[] | null>(null);
+    const [erro, setErro] = useState<string | null>(null);
+
+    useEffect(() => {
+        const controle = new AbortController();
+
+        async function buscarAlertas() {
+            try {
+                const [resManutencoes, resMotoristas, resChecklists] = await Promise.allSettled([
+                    apiFetch('/veiculos/manutencoes/proximas', { signal: controle.signal }),
+                    apiFetch('/motorista', { signal: controle.signal }),
+                    apiFetch('/checklist', { signal: controle.signal }),
+                ]);
+
+                if (controle.signal.aborted) return;
+
+                const criticos: Alerta[] = [];
+                const atencao: Alerta[] = [];
+
+                if (resManutencoes.status === 'fulfilled' && resManutencoes.value.ok) {
+                    const manutencoes = (await resManutencoes.value.json()) as Manutencao[];
+                    manutencoes.forEach((m) => {
+                        const motivo = detalheDoMotivo(m);
+                        const alerta: Alerta = {
+                            id: `veiculo-${m.id}`,
+                            titulo: m.vencida ? 'Manutenção vencida' : 'Manutenção próxima',
+                            detalhe: `${m.nome} · ${m.placa.toUpperCase()}${motivo ? ` (${motivo})` : ''}`,
+                            nivel: m.vencida ? 'critico' : 'atencao',
+                            para: '/veiculos',
+                        };
+                        if (m.vencida) criticos.push(alerta);
+                        else atencao.push(alerta);
+                    });
+                }
+
+                if (resMotoristas.status === 'fulfilled' && resMotoristas.value.ok) {
+                    const motoristas = (await resMotoristas.value.json()) as MotoristaAlerta[];
+                    motoristas.forEach((m) => {
+                        if (m.situacao === 'vencida') {
+                            criticos.push({
+                                id: `motorista-${m.id}`,
+                                titulo: 'CNH vencida',
+                                detalhe: `${m.nome} · Venceu em ${dataCurta(m.validade)}`,
+                                nivel: 'critico',
+                                para: '/motoristas',
+                            });
+                        } else if (m.situacao === 'atencao') {
+                            atencao.push({
+                                id: `motorista-${m.id}`,
+                                titulo: 'CNH próxima do vencimento',
+                                detalhe: `${m.nome} · Vence em ${dataCurta(m.validade)}`,
+                                nivel: 'atencao',
+                                para: '/motoristas',
+                            });
+                        }
+                    });
+                }
+
+                if (resChecklists.status === 'fulfilled' && resChecklists.value.ok) {
+                    const checklists = (await resChecklists.value.json()) as ChecklistAlerta[];
+                    checklists
+                        .filter((c) => c.tem_defeito)
+                        .forEach((c) => {
+                            criticos.push({
+                                id: `checklist-${c.id}`,
+                                titulo: `Check-list com defeito · ${c.placa_veiculo.toUpperCase()}`,
+                                detalhe: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
+                                nivel: 'critico',
+                                para: '/checkList',
+                            });
+                        });
+                }
+
+                // Se todas as chamadas falharem, avisa o usuário
+                const algumaRespondeu = [resManutencoes, resMotoristas, resChecklists].some(
+                    (r) => r.status === 'fulfilled' && r.value.ok
+                );
+                if (!algumaRespondeu) {
+                    setErro('Não foi possível carregar os alertas.');
+                    return;
+                }
+
+                // Mostra os críticos primeiro; se houver poucos, completa com os de atenção
+                const selecionados = [
+                    ...criticos.slice(0, MAX_ALERTAS),
+                    ...atencao.slice(0, Math.max(0, MAX_ALERTAS - criticos.length)),
+                ];
+
+                setAlertas(selecionados);
+            } catch (error) {
+                if (controle.signal.aborted) return;
+                console.error(error);
+                setErro('Não foi possível carregar os alertas.');
+            }
+        }
+
+        void buscarAlertas();
+        return () => controle.abort();
+    }, []);
+
+    return (
+        <section className="dash-card" aria-labelledby="titulo-alertas">
+            <header className="dash-card-cabecalho display-flex">
+                <div>
+                    <h2 id="titulo-alertas">Alertas</h2>
+                    <p>Prioridade para pendências críticas</p>
+                </div>
+            </header>
+
+            {erro ? (
+                <p role="alert">{erro}</p>
+            ) : !alertas ? (
+                <p aria-busy="true">Carregando...</p>
+            ) : alertas.length === 0 ? (
+                <p>Nenhum alerta pendente no momento.</p>
+            ) : (
+                <ul className="alertas">
+                    {alertas.map((alerta) => (
+                        <li className="display-flex" key={alerta.id}>
+                            <span className={`alerta-icone display-grid ${alerta.nivel}`}>
+                                <Icone nome="alerta" tamanho={18} />
+                            </span>
+                            <span className="alerta-texto">
+                                <Link to={alerta.para} style={{ color: 'inherit', textDecoration: 'none' }}>
+                                    <strong className="display-block">{alerta.titulo}</strong>
+                                    <small className="display-block">{alerta.detalhe}</small>
+                                </Link>
+                            </span>
+                            <span className={`cs-status dash-status ${alerta.nivel === 'critico' ? 'erro' : 'aviso'}`}>
+                                {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
 export default function Home() {
     const [modalCadastroVeiculoAberto, setModalCadastroVeiculoAberto] = useState(false);
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
@@ -587,31 +745,7 @@ export default function Home() {
             </div>
 
             <div className="dash-linha dash-linha-2 display-grid">
-                <section className="dash-card" aria-labelledby="titulo-alertas">
-                    <header className="dash-card-cabecalho display-flex">
-                        <div>
-                            <h2 id="titulo-alertas">Alertas</h2>
-                            <p>O que precisa de atenção</p>
-                        </div>
-                    </header>
-
-                    <ul className="alertas">
-                        {alertas.map((alerta) => (
-                            <li className="display-flex" key={alerta.titulo + alerta.detalhe}>
-                                <span className={`alerta-icone display-grid ${alerta.nivel}`}>
-                                    <Icone nome="alerta" tamanho={18} />
-                                </span>
-                                <span className="alerta-texto">
-                                    <strong className="display-block">{alerta.titulo}</strong>
-                                    <small className="display-block">{alerta.detalhe}</small>
-                                </span>
-                                <span className={`cs-status dash-status ${alerta.nivel === 'critico' ? 'erro' : 'aviso'}`}>
-                                    {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                <AlertasCard />
 
                 <ProximasManutencoes />
             </div>
