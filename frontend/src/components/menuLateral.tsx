@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import brasao from '../assets/brasao.webp';
 import Icone, { type NomeIcone } from './icone';
-import Notificacoes from './notificacoes';
 import './css/menuLateral.css';
 import { apiFetch } from '../service/api';
 
@@ -214,7 +213,10 @@ export default function MenuLateral() {
                     </label>
 
                     <div className="adm-topo-acoes display-flex">
-                        {usuarioLogado?.tipo_usuario === 'admin' && <Notificacoes />}
+                        <button type="button" className="adm-icone-botao adm-sino display-grid position-relative" aria-label="Notificações: 4 novas">
+                            <Icone nome="sino" tamanho={20} />
+                            <span className="adm-sino-ponto position-absolute" aria-hidden="true" />
+                        </button>
                     </div>
                 </header>
 
