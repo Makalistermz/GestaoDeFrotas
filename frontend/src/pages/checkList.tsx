@@ -65,6 +65,8 @@ const defeitos = [
 
 export default function CheckList() {
     const [defeitoVeiculo, setDefeitoVeiculo] = useState(false);
+    const [defeitosSelecionados, setDefeitosSelecionados] = useState<string[]>([]);
+    const [buscaDefeito, setBuscaDefeito] = useState('');
     const [imagens, setImagens] = useState<{ arquivo: File; url: string }[]>([]);
     const [enviando, setEnviando] = useState(false);
     const [matricula, setMatricula] = useState('');
@@ -153,10 +155,24 @@ export default function CheckList() {
         setImagens(imagens.filter((_, i) => i !== indice));
     }
 
+    function alternarDefeito(defeito: string) {
+        setDefeitosSelecionados((atuais) =>
+            atuais.includes(defeito)
+                ? atuais.filter((item) => item !== defeito)
+                : [...atuais, defeito]
+        );
+    }
+
+    const defeitosFiltrados = defeitos.filter((defeito) =>
+        defeito.toLowerCase().includes(buscaDefeito.trim().toLowerCase())
+    );
+
     function limparFormulario() {
         imagens.forEach(({ url }) => URL.revokeObjectURL(url));
         setImagens([]);
         setDefeitoVeiculo(false);
+        setDefeitosSelecionados([]);
+        setBuscaDefeito('');
         setChecklistPendenteFotosId(null);
         setMatricula('');
         setNomeMotorista('');
@@ -256,8 +272,8 @@ export default function CheckList() {
             placa_veiculo: String(dadosForm.get("placa") ?? "").trim().toLocaleLowerCase(),
             quilometragem: Number(quilometragemTexto),
             tem_defeito: defeitoVeiculo,
-            defeito_selecionado: defeitoVeiculo
-                ? String(dadosForm.get("defeitos") ?? "").trim() || undefined
+            defeito_selecionado: defeitoVeiculo && defeitosSelecionados.length > 0
+                ? defeitosSelecionados.join(', ')
                 : undefined,
             detalhes_defeitos: defeitoVeiculo
                 ? String(dadosForm.get("detalhes") ?? "").trim() || undefined
@@ -410,7 +426,14 @@ export default function CheckList() {
                             name="defeito" 
                             id="defeito" 
                             checked={defeitoVeiculo}
-                            onChange={(e) => setDefeitoVeiculo(e.target.checked)}
+                            onChange={(e) => {
+                                const marcado = e.target.checked;
+                                setDefeitoVeiculo(marcado);
+                                if (!marcado) {
+                                    setDefeitosSelecionados([]);
+                                    setBuscaDefeito('');
+                                }
+                            }}
                         />
                         <span className="check-defeito-texto">
                             <strong>Encontrei algum defeito no veículo</strong>
@@ -420,13 +443,53 @@ export default function CheckList() {
 
                     {defeitoVeiculo && (
                         <div className='check-campo display-grid'>
-                            <label htmlFor="defeitos">Qual defeito?</label>
-                            <select name="defeitos" id="defeitos">
-                                <option value="">Selecione</option>
-                                {defeitos.map((defeito) => (
-                                    <option key={defeito} value={defeito}>{defeito}</option>
-                                ))}
-                            </select>
+                            <div className="check-defeitos-topo display-flex">
+                                <label htmlFor="busca-defeito">
+                                    Quais defeitos? ({defeitosSelecionados.length} {defeitosSelecionados.length === 1 ? 'selecionado' : 'selecionados'})
+                                </label>
+                                {defeitosSelecionados.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="check-defeitos-limpar"
+                                        onClick={() => setDefeitosSelecionados([])}
+                                    >
+                                        Limpar seleção
+                                    </button>
+                                )}
+                            </div>
+
+                            <input
+                                type="search"
+                                id="busca-defeito"
+                                placeholder="Filtrar defeito..."
+                                value={buscaDefeito}
+                                onChange={(e) => setBuscaDefeito(e.target.value)}
+                            />
+
+                            <div className="check-defeitos-lista" role="group" aria-label="Lista de defeitos">
+                                {defeitosFiltrados.map((defeito) => {
+                                    const selecionado = defeitosSelecionados.includes(defeito);
+                                    return (
+                                        <label
+                                            key={defeito}
+                                            className={`check-defeito-item${selecionado ? ' selecionado' : ''}`}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                name="defeitos"
+                                                value={defeito}
+                                                checked={selecionado}
+                                                onChange={() => alternarDefeito(defeito)}
+                                            />
+                                            <span>{defeito}</span>
+                                        </label>
+                                    );
+                                })}
+
+                                {defeitosFiltrados.length === 0 && (
+                                    <p className="check-defeitos-vazio">Nenhum defeito encontrado.</p>
+                                )}
+                            </div>
                         </div>
                     )}
 
