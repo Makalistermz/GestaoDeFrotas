@@ -38,7 +38,7 @@ const dadosDoEnvio = (c: CheckList): Item[] => [
 
 const situacao = (c: CheckList): Item[] => [
     ["Defeito no veículo", c.tem_defeito ? "Sim" : "Não"],
-    ["Item com defeito", c.tem_defeito ? c.defeito_selecionado || "Não informado" : "—"],
+    ["Itens com defeito", c.tem_defeito ? c.defeito_selecionado || "Não informado" : "—"],
     ["Detalhes", c.detalhes_defeitos || "—"],
 ];
 
