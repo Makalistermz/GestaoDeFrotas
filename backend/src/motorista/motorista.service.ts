@@ -4,6 +4,8 @@ import { VeiculosService } from '../veiculos/veiculos.service';
 import CriarMotorista from './dto/criarMotoristas.dto';
 import AtualizarMotoristaDto from './dto/atualizarMotorista.dto';
 
+const DIAS_ATENCAO_CNH = 60;
+
 @Injectable()
 export class MotoristaService {
     constructor(
@@ -11,10 +13,22 @@ export class MotoristaService {
         private readonly veiculosService: VeiculosService,
     ) {}
 
+    private calcularSituacaoCnh(validade: Date): 'valida' | 'atencao' | 'vencida' {
+        const dataValidade = validade.toISOString().slice(0, 10);
+        const hoje = new Date();
+        const dataHoje = hoje.toISOString().slice(0, 10);
+
+        if (dataValidade < dataHoje) return 'vencida';
+
+        const limite = new Date(hoje);
+        limite.setDate(limite.getDate() + DIAS_ATENCAO_CNH);
+        return dataValidade <= limite.toISOString().slice(0, 10) ? 'atencao' : 'valida';
+    }
+
     async listarMotoristas(usuarioAtual: number) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        return this.prisma.motoristas.findMany({
+        const motoristas = await this.prisma.motoristas.findMany({
             select: {
                 id: true,
                 nome: true,
@@ -33,6 +47,11 @@ export class MotoristaService {
                 nome: "asc"
             }
         });
+
+        return motoristas.map((m) => ({
+            ...m,
+            situacao: this.calcularSituacaoCnh(m.validade),
+        }));
     };
 
     async criarMotorista(
@@ -47,6 +66,8 @@ export class MotoristaService {
 
         console.log(typeof categoria_da_cnh_string, categoria_da_cnh_string);
 
+        const dataValidade = new Date(dados.validade);
+
         return await this.prisma.motoristas.create({
             data: {
                 nome: dados.nome,
@@ -55,8 +76,8 @@ export class MotoristaService {
                 matricula: dados.matricula,
                 n_registro_cnh: dados.n_registro_cnh,
                 categoria: categoria_da_cnh_string,
-                validade: new Date(dados.validade),
-                situacao: dados.situacao,
+                validade: dataValidade,
+                situacao: this.calcularSituacaoCnh(dataValidade),
                 primeira_habilitacao: new Date(dados.primeira_habilitacao),
                 data_emissao: new Date(dados.data_emissao),
                 secretaria: dados.secretaria,
@@ -122,6 +143,11 @@ export class MotoristaService {
             throw new BadRequestException("Motorista não encontrado");
         }
 
+        const novaValidade = dados.validade ? new Date(dados.validade) : undefined;
+        const situacaoCalculada = novaValidade
+            ? this.calcularSituacaoCnh(novaValidade)
+            : dados.situacao;
+
         return this.prisma.motoristas.update({
             where: { id: usuarioSelecionado },
             // o Prisma ignora campos undefined, então só muda o que foi enviado
@@ -132,8 +158,8 @@ export class MotoristaService {
                 matricula: dados.matricula,
                 n_registro_cnh: dados.n_registro_cnh,
                 categoria: Array.isArray(dados.categoria) ? dados.categoria.join(",") : undefined,
-                validade: dados.validade ? new Date(dados.validade) : undefined,
-                situacao: dados.situacao,
+                validade: novaValidade,
+                situacao: situacaoCalculada,
                 primeira_habilitacao: dados.primeira_habilitacao ? new Date(dados.primeira_habilitacao) : undefined,
                 data_emissao: dados.data_emissao ? new Date(dados.data_emissao) : undefined,
                 secretaria: dados.secretaria,
