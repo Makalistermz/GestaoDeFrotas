@@ -97,7 +97,7 @@ model checklist {
   placa_veiculo           String                    @db.VarChar(10)
   quilometragem           Int
   tem_defeito             Boolean                   @default(false)
-  defeito_selecionado     String?                   @db.VarChar(100)
+  defeito_selecionado     String?                   @db.Text
   detalhes_defeitos       String?                   @db.TinyText
   checklist_avarias_fotos checklist_avarias_fotos[]
 }
