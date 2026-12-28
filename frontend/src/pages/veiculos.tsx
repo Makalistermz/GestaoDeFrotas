@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useSearchParams } from "react-router";
 import Paginacao from "../components/paginacao";
 import "../css/veiculos.css";
 import { apiFetch } from "../service/api";
@@ -161,11 +162,22 @@ const km = (n?: number) => (n === undefined ? "—" : `${n.toLocaleString("pt-BR
 type Item = [rotulo: string, valor: string];
 
 export default function Veiculos() {
-    const [busca, setBusca] = useState("");
-    const [buscaAplicada, setBuscaAplicada] = useState("");
+    const [searchParams] = useSearchParams();
+    const buscaUrl = searchParams.get("busca") ?? "";
+
+    const [busca, setBusca] = useState(buscaUrl);
+    const [buscaAplicada, setBuscaAplicada] = useState(buscaUrl.trim());
     const [status, setStatus] = useState<"Todos" | Status>("Todos");
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
+
+    useEffect(() => {
+        if (!buscaUrl) return;
+        setBusca(buscaUrl);
+        setBuscaAplicada(buscaUrl.trim());
+        setStatus("Todos");
+        setPagina(1);
+    }, [buscaUrl]);
 
     const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
     const [carregandoDetalhes, setCarregandoDetalhes] = useState(false);

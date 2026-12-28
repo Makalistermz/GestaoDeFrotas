@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { useSearchParams } from "react-router";
 import Paginacao from "../components/paginacao";
 import "../css/motorista.css";
 import "../css/veiculos.css"; // a cortina lateral (veiculos-fundo, veiculos-cortina...) é a mesma da página de veículos
@@ -92,10 +93,20 @@ const habilitacao = (m: Motorista): Item[] => [
 ];
 
 export default function Motoristas() {
-    const [busca, setBusca] = useState("");
+    const [searchParams] = useSearchParams();
+    const buscaUrl = searchParams.get("busca") ?? "";
+
+    const [busca, setBusca] = useState(buscaUrl);
     const [filtro, setFiltro] = useState<Filtro>("todas");
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
+
+    useEffect(() => {
+        if (!buscaUrl) return;
+        setBusca(buscaUrl);
+        setFiltro("todas");
+        setPagina(1);
+    }, [buscaUrl]);
 
     const [motoristas, setMotoristas] = useState<Motorista[]>([]);
     const [carregando, setCarregando] = useState(true);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import brasao from '../assets/brasao.webp';
 import Icone, { type NomeIcone } from './icone';
+import BuscaGlobal from './buscaGlobal';
 import Notificacoes from './notificacoes';
 import './css/menuLateral.css';
 import { apiFetch } from '../service/api';
@@ -204,14 +205,7 @@ export default function MenuLateral() {
                         <Icone nome="menu" tamanho={22} />
                     </button>
 
-                    <label className="adm-busca position-relative">
-                        <Icone nome="busca" />
-                        <input
-                            type="search"
-                            placeholder={telaPequena ? 'Buscar…' : 'Buscar veículo, placa ou motorista'}
-                            aria-label="Buscar veículo, placa ou motorista"
-                        />
-                    </label>
+                    <BuscaGlobal telaPequena={telaPequena} />
 
                     <div className="adm-topo-acoes display-flex">
                         {usuarioLogado?.tipo_usuario === 'admin' && <Notificacoes />}
