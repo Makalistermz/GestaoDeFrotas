@@ -201,6 +201,82 @@ body:has(.check-corpo) {
     outline-offset: 2px;
 }
 
+.check-defeitos-topo {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.check-defeitos-limpar {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cs-destaque);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.check-defeitos-limpar:hover {
+    text-decoration: underline;
+}
+
+.check-defeitos-lista {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 10px;
+    background: var(--c1-xlt);
+}
+
+.check-defeito-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cs-texto);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+}
+
+.check-defeito-item input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--cs-destaque);
+    cursor: pointer;
+}
+
+.check-defeito-item.selecionado {
+    border-color: var(--cs-destaque);
+    background: color-mix(in srgb, var(--cs-destaque) 8%, white);
+    color: var(--c1-dkk);
+}
+
+.check-defeitos-vazio {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: color-mix(in srgb, var(--cs-texto) 70%, white);
+}
+
+@media (min-width: 480px) {
+    .check-defeitos-lista {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .check-imagens {
     flex-wrap: wrap;
     gap: 10px;
