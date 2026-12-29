@@ -40,9 +40,6 @@ const CLASSE_SITUACAO: Record<Situacao, string> = {
     sem_data: "neutro",
 };
 
-const normalizar = (texto: string) =>
-    texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 // Usa só AAAA-MM-DD para evitar erro de fuso
 const data = (iso: string | null) =>
     iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
@@ -52,9 +49,6 @@ const categorias = (texto: string | null) =>
     texto
         ? texto.split(",").map((c) => c.trim().toUpperCase()).filter(Boolean).join(", ")
         : "—";
-
-// O CPF vem como número, então devolve os zeros à esquerda que se perderam
-const cpfTexto = (cpf: string | null) => (cpf ? `${cpf} ${mascaraCpf(cpf)}` : "");
 
 function diasParaVencer(validade: string) {
     const alvo = new Date(`${validade.slice(0, 10)}T12:00:00`);
@@ -97,6 +91,7 @@ export default function Motoristas() {
     const buscaUrl = searchParams.get("busca") ?? "";
 
     const [busca, setBusca] = useState(buscaUrl);
+    const [buscaAplicada, setBuscaAplicada] = useState(buscaUrl.trim());
     const [filtro, setFiltro] = useState<Filtro>("todas");
     const [pagina, setPagina] = useState(1);
     const [porPagina, setPorPagina] = useState(10);
@@ -104,11 +99,21 @@ export default function Motoristas() {
     useEffect(() => {
         if (!buscaUrl) return;
         setBusca(buscaUrl);
+        setBuscaAplicada(buscaUrl.trim());
         setFiltro("todas");
         setPagina(1);
     }, [buscaUrl]);
 
+    useEffect(() => {
+        const t = setTimeout(() => {
+            setBuscaAplicada(busca.trim());
+            setPagina(1);
+        }, 400);
+        return () => clearTimeout(t);
+    }, [busca]);
+
     const [motoristas, setMotoristas] = useState<Motorista[]>([]);
+    const [total, setTotal] = useState(0);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
     const [recarregar, setRecarregar] = useState(0); // muda para refazer a busca depois de uma ação
@@ -137,15 +142,25 @@ export default function Motoristas() {
         setCarregando(true);
         setErro(null);
 
-        apiFetch("/motorista", { signal: controle.signal })
+        const params = new URLSearchParams({
+            pagina: String(pagina),
+            limite: String(porPagina),
+        });
+        if (buscaAplicada) params.set("busca", buscaAplicada);
+        if (filtro !== "todas") params.set("situacao", filtro);
+
+        apiFetch(`/motorista?${params}`, { signal: controle.signal })
             .then(async (r) => {
                 if (!r.ok) {
                     const corpo = await r.json().catch(() => null);
                     throw new Error(corpo?.message ?? "Não foi possível carregar os motoristas.");
                 }
-                return r.json() as Promise<Motorista[]>;
+                return r.json() as Promise<{ itens: Motorista[]; total: number }>;
             })
-            .then(setMotoristas)
+            .then((dados) => {
+                setMotoristas(dados.itens);
+                setTotal(dados.total);
+            })
             .catch((e: Error) => {
                 if (e.name !== "AbortError") setErro(e.message);
             })
@@ -154,26 +169,17 @@ export default function Motoristas() {
             });
 
         return () => controle.abort();
-    }, [recarregar]);
+    }, [pagina, porPagina, buscaAplicada, filtro, recarregar]);
 
     // A listagem já traz todos os campos, então depois de recarregar a cortina aberta pega os dados novos
     useEffect(() => {
         setAberto((atual) => (atual ? motoristas.find((m) => m.id === atual.id) ?? atual : atual));
     }, [motoristas]);
 
-    // A API devolve a lista inteira, então busca, filtro e paginação são feitos aqui
-    const termo = normalizar(busca.trim());
-    const filtrados = motoristas.filter(
-        (m) =>
-            (filtro === "todas" || situacaoCnh(m.validade).tipo === filtro) &&
-            normalizar(
-                `${m.nome} ${m.matricula ?? ""} ${m.n_registro_cnh ?? ""} ${cpfTexto(m.cpf)} ${m.categoria ?? ""}`
-            ).includes(termo)
-    );
-
-    const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
-    const paginaAtual = Math.min(pagina, totalPaginas); // se a lista encolher, não fica numa página vazia
-    const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
+    const filtrados = motoristas;
+    const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+    const paginaAtual = Math.min(pagina, totalPaginas);
+    const visiveis = motoristas;
 
     function descartar(destino: "cancelar" | "fechar") {
         setEditando(false);
@@ -444,7 +450,7 @@ export default function Motoristas() {
                 <Paginacao
                     paginaAtual={paginaAtual}
                     totalPaginas={totalPaginas}
-                    totalItens={filtrados.length}
+                    totalItens={total}
                     porPagina={porPagina}
                     aoMudarPagina={setPagina}
                     aoMudarPorPagina={(quantidade) => {

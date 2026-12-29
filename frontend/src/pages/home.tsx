@@ -445,10 +445,11 @@ function AlertasCard() {
 
         async function buscarAlertas() {
             try {
-                const [resManutencoes, resMotoristas, resChecklists] = await Promise.allSettled([
+                const [resManutencoes, resMotVencida, resMotAtencao, resChecklists] = await Promise.allSettled([
                     apiFetch('/veiculos/manutencoes/proximas', { signal: controle.signal }),
-                    apiFetch('/motorista', { signal: controle.signal }),
-                    apiFetch('/checklist', { signal: controle.signal }),
+                    apiFetch(`/motorista?situacao=vencida&limite=${MAX_ALERTAS}`, { signal: controle.signal }),
+                    apiFetch(`/motorista?situacao=atencao&limite=${MAX_ALERTAS}`, { signal: controle.signal }),
+                    apiFetch(`/checklist?defeito=true&limite=${MAX_ALERTAS}`, { signal: controle.signal }),
                 ]);
 
                 if (controle.signal.aborted) return;
@@ -472,46 +473,47 @@ function AlertasCard() {
                     });
                 }
 
-                if (resMotoristas.status === 'fulfilled' && resMotoristas.value.ok) {
-                    const motoristas = (await resMotoristas.value.json()) as MotoristaAlerta[];
-                    motoristas.forEach((m) => {
-                        if (m.situacao === 'vencida') {
-                            criticos.push({
-                                id: `motorista-${m.id}`,
-                                titulo: 'CNH vencida',
-                                detalhe: `${m.nome} · Venceu em ${dataCurta(m.validade)}`,
-                                nivel: 'critico',
-                                para: '/motoristas',
-                            });
-                        } else if (m.situacao === 'atencao') {
-                            atencao.push({
-                                id: `motorista-${m.id}`,
-                                titulo: 'CNH próxima do vencimento',
-                                detalhe: `${m.nome} · Vence em ${dataCurta(m.validade)}`,
-                                nivel: 'atencao',
-                                para: '/motoristas',
-                            });
-                        }
+                if (resMotVencida.status === 'fulfilled' && resMotVencida.value.ok) {
+                    const corpo = (await resMotVencida.value.json()) as { itens?: MotoristaAlerta[] };
+                    (corpo.itens ?? []).forEach((m) => {
+                        criticos.push({
+                            id: `motorista-${m.id}`,
+                            titulo: 'CNH vencida',
+                            detalhe: `${m.nome} · Venceu em ${dataCurta(m.validade)}`,
+                            nivel: 'critico',
+                            para: '/motoristas',
+                        });
+                    });
+                }
+
+                if (resMotAtencao.status === 'fulfilled' && resMotAtencao.value.ok) {
+                    const corpo = (await resMotAtencao.value.json()) as { itens?: MotoristaAlerta[] };
+                    (corpo.itens ?? []).forEach((m) => {
+                        atencao.push({
+                            id: `motorista-${m.id}`,
+                            titulo: 'CNH próxima do vencimento',
+                            detalhe: `${m.nome} · Vence em ${dataCurta(m.validade)}`,
+                            nivel: 'atencao',
+                            para: '/motoristas',
+                        });
                     });
                 }
 
                 if (resChecklists.status === 'fulfilled' && resChecklists.value.ok) {
-                    const checklists = (await resChecklists.value.json()) as ChecklistAlerta[];
-                    checklists
-                        .filter((c) => c.tem_defeito)
-                        .forEach((c) => {
-                            criticos.push({
-                                id: `checklist-${c.id}`,
-                                titulo: `Check-list com defeito · ${c.placa_veiculo.toUpperCase()}`,
-                                detalhe: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
-                                nivel: 'critico',
-                                para: '/checkList',
-                            });
+                    const corpo = (await resChecklists.value.json()) as { itens?: ChecklistAlerta[] };
+                    (corpo.itens ?? []).forEach((c) => {
+                        criticos.push({
+                            id: `checklist-${c.id}`,
+                            titulo: `Check-list com defeito · ${c.placa_veiculo.toUpperCase()}`,
+                            detalhe: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
+                            nivel: 'critico',
+                            para: '/checkList',
                         });
+                    });
                 }
 
                 // Se todas as chamadas falharem, avisa o usuário
-                const algumaRespondeu = [resManutencoes, resMotoristas, resChecklists].some(
+                const algumaRespondeu = [resManutencoes, resMotVencida, resMotAtencao, resChecklists].some(
                     (r) => r.status === 'fulfilled' && r.value.ok
                 );
                 if (!algumaRespondeu) {

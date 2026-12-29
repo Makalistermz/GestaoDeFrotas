@@ -69,7 +69,10 @@ export default function BuscaGlobal({ telaPequena }: BuscaGlobalProps) {
                         `/veiculos?busca=${encodeURIComponent(termoLimpo)}&limite=${MAX_POR_GRUPO}`,
                         { signal: controle.signal }
                     ),
-                    apiFetch('/motorista', { signal: controle.signal }),
+                    apiFetch(
+                        `/motorista?busca=${encodeURIComponent(termoLimpo)}&limite=${MAX_POR_GRUPO}`,
+                        { signal: controle.signal }
+                    ),
                 ]);
 
                 if (controle.signal.aborted) return;
@@ -86,17 +89,8 @@ export default function BuscaGlobal({ telaPequena }: BuscaGlobalProps) {
 
                 if (resMotoristas.status === 'fulfilled' && resMotoristas.value.ok) {
                     encontrouResposta = true;
-                    const lista = (await resMotoristas.value.json()) as MotoristaResultado[];
-                    const filtro = termoLimpo.toLowerCase();
-                    setMotoristas(
-                        lista
-                            .filter(
-                                (m) =>
-                                    m.nome.toLowerCase().includes(filtro) ||
-                                    m.matricula.toLowerCase().includes(filtro)
-                            )
-                            .slice(0, MAX_POR_GRUPO)
-                    );
+                    const corpo = (await resMotoristas.value.json()) as { itens?: MotoristaResultado[] };
+                    setMotoristas(corpo.itens ?? []);
                 } else {
                     setMotoristas([]);
                 }

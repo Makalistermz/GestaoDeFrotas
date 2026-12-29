@@ -50,6 +50,7 @@ export default function CheckListAdmin() {
     const [porPagina, setPorPagina] = useState(10);
 
     const [checkLists, setCheckLists] = useState<CheckList[]>([]);
+    const [total, setTotal] = useState(0);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState<string | null>(null);
     const [recarregar, setRecarregar] = useState(0); // muda para refazer a busca depois de uma ação
@@ -78,16 +79,24 @@ export default function CheckListAdmin() {
         setCarregando(true);
         setErro(null);
 
-        apiFetch("/checklist", { signal: controle.signal })
+        const params = new URLSearchParams({
+            pagina: String(pagina),
+            limite: String(porPagina),
+        });
+        if (buscaAplicada) params.set("busca", buscaAplicada);
+        if (filtro !== "todos") params.set("defeito", String(filtro === "com_defeito"));
+
+        apiFetch(`/checklist?${params}`, { signal: controle.signal })
             .then(async (r) => {
                 if (!r.ok) {
                     const corpo = await r.json().catch(() => null);
                     throw new Error(corpo?.message ?? "Não foi possível carregar os check-lists.");
                 }
-                return r.json() as Promise<CheckList[]>;
+                return r.json() as Promise<{ itens: CheckList[]; total: number }>;
             })
             .then((dados) => {
-                setCheckLists(dados);
+                setCheckLists(dados.itens);
+                setTotal(dados.total);
             })
             .catch((e: Error) => {
                 if (e.name !== "AbortError") setErro(e.message);
@@ -97,24 +106,11 @@ export default function CheckListAdmin() {
             });
 
         return () => controle.abort();
-    }, [recarregar]);
+    }, [pagina, porPagina, buscaAplicada, filtro, recarregar]);
 
-    const filtrados = checkLists.filter((c) => {
-        if (filtro === "com_defeito" && !c.tem_defeito) return false;
-        if (filtro === "sem_defeito" && c.tem_defeito) return false;
-
-        if (!buscaAplicada) return true;
-        return (
-            c.nome_motorista.toLowerCase().includes(buscaAplicada) ||
-            c.matricula.toLowerCase().includes(buscaAplicada) ||
-            c.placa_veiculo.toLowerCase().includes(buscaAplicada)
-        );
-    });
-
-    const total = filtrados.length;
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
     const paginaSegura = Math.min(pagina, totalPaginas);
-    const exibidos = filtrados.slice((paginaSegura - 1) * porPagina, paginaSegura * porPagina);
+    const exibidos = checkLists;
 
     useEffect(() => {
         if (!aberto) return;

@@ -140,9 +140,10 @@ export default function Notificacoes() {
     }, [marcarComoLida, navegar]);
 
     const buscarNotificacoes = useCallback(async (signal?: AbortSignal) => {
-        const [resChecklists, resMotoristas, resVeicAtencao, resVeicVencida] = await Promise.allSettled([
-            apiFetch('/checklist', { signal }),
-            apiFetch('/motorista', { signal }),
+        const [resChecklists, resMotVencida, resMotAtencao, resVeicAtencao, resVeicVencida] = await Promise.allSettled([
+            apiFetch('/checklist?defeito=true&limite=50', { signal }),
+            apiFetch('/motorista?situacao=vencida&limite=50', { signal }),
+            apiFetch('/motorista?situacao=atencao&limite=50', { signal }),
             apiFetch('/veiculos?status=atencao&limite=50', { signal }),
             apiFetch('/veiculos?status=vencida&limite=50', { signal }),
         ]);
@@ -152,37 +153,40 @@ export default function Notificacoes() {
         const lista: Notificacao[] = [];
 
         if (resChecklists.status === 'fulfilled' && resChecklists.value.ok) {
-            const checklists = (await resChecklists.value.json()) as ChecklistApi[];
-            checklists
-                .filter((c) => c.tem_defeito)
-                .forEach((c) => {
-                    lista.push({
-                        id: `checklist-${c.id}`,
-                        titulo: `Check-list com defeito · ${c.placa_veiculo.toUpperCase()}`,
-                        descricao: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
-                        severidade: 'erro',
-                        icone: 'lista',
-                        rota: '/checkList',
-                    });
+            const corpo = (await resChecklists.value.json()) as { itens?: ChecklistApi[] };
+            (corpo.itens ?? []).forEach((c) => {
+                lista.push({
+                    id: `checklist-${c.id}`,
+                    titulo: `Check-list com defeito · ${c.placa_veiculo.toUpperCase()}`,
+                    descricao: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
+                    severidade: 'erro',
+                    icone: 'lista',
+                    rota: '/checkList',
                 });
+            });
         }
 
-        if (resMotoristas.status === 'fulfilled' && resMotoristas.value.ok) {
-            const motoristas = (await resMotoristas.value.json()) as MotoristaApi[];
-            motoristas
-                .filter((m) => m.situacao === 'vencida' || m.situacao === 'atencao')
-                .forEach((m) => {
-                    const vencida = m.situacao === 'vencida';
-                    lista.push({
-                        id: `motorista-${m.id}-${m.situacao}`,
-                        titulo: vencida ? 'CNH vencida' : 'CNH próxima do vencimento',
-                        descricao: `${m.nome} · Validade: ${formatarData(m.validade)}`,
-                        severidade: vencida ? 'erro' : 'alerta',
-                        icone: 'motorista',
-                        rota: '/motoristas',
-                    });
-                });
+        const motoristasAlerta: MotoristaApi[] = [];
+        if (resMotVencida.status === 'fulfilled' && resMotVencida.value.ok) {
+            const corpo = (await resMotVencida.value.json()) as { itens?: MotoristaApi[] };
+            motoristasAlerta.push(...(corpo.itens ?? []));
         }
+        if (resMotAtencao.status === 'fulfilled' && resMotAtencao.value.ok) {
+            const corpo = (await resMotAtencao.value.json()) as { itens?: MotoristaApi[] };
+            motoristasAlerta.push(...(corpo.itens ?? []));
+        }
+
+        motoristasAlerta.forEach((m) => {
+            const vencida = m.situacao === 'vencida';
+            lista.push({
+                id: `motorista-${m.id}-${m.situacao}`,
+                titulo: vencida ? 'CNH vencida' : 'CNH próxima do vencimento',
+                descricao: `${m.nome} · Validade: ${formatarData(m.validade)}`,
+                severidade: vencida ? 'erro' : 'alerta',
+                icone: 'motorista',
+                rota: '/motoristas',
+            });
+        });
 
         const veiculosAlerta: VeiculoApi[] = [];
         if (resVeicVencida.status === 'fulfilled' && resVeicVencida.value.ok) {
