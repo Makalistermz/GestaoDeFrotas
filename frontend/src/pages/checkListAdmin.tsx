@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Paginacao from "../components/paginacao";
+import "../css/motorista.css";
+import "../css/veiculos.css"; // a cortina lateral (veiculos-fundo, veiculos-cortina...) é a mesma da página de veículos
 import "../css/checkListAdmin.css";
 import { apiFetch } from "../service/api";
 import ModalConfirmacao from "../components/modalConfirmacao";
