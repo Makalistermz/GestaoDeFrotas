@@ -11,6 +11,7 @@ import {
     NotFoundException,
     UseGuards,
     Body,
+    Query,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -22,6 +23,7 @@ import { RolesGuard } from '../auth/roles/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
 import CheckListDto from './dto/checklist.dto';
+import { ListarChecklistDto } from './dto/listarChecklist.dto';
 
 @Controller('checklist')
 export class ChecklistController {
@@ -39,8 +41,9 @@ export class ChecklistController {
     @Roles('admin')
     async buscaDeCheckList(
         @UsuarioAtual() usuario: JwtPayload,
+        @Query() filtros: ListarChecklistDto,
     ) {
-        return this.checklistsService.buscaDeCheckList(usuario.sub)
+        return this.checklistsService.buscaDeCheckList(usuario.sub, filtros);
     }
 
     @Get('defeitos/mensal')

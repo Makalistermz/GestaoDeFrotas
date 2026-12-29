@@ -1,8 +1,10 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
 import CheckListDto from './dto/checklist.dto';
+import { ListarChecklistDto } from './dto/listarChecklist.dto';
 
 @Injectable()
 export class ChecklistService {
@@ -101,32 +103,58 @@ export class ChecklistService {
         return checklist;
     };
 
-    async buscaDeCheckList(usuarioAtual: number) {
+    async buscaDeCheckList(
+        usuarioAtual: number,
+        { pagina = 1, limite = 20, busca, defeito }: ListarChecklistDto = {},
+    ) {
         await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
 
-        return this.prisma.checklist.findMany({
-            select: {
-                id: true,
-                nome_motorista: true,
-                matricula: true,
-                placa_veiculo: true,
-                quilometragem: true,
-                tem_defeito: true,
-                defeito_selecionado: true,
-                detalhes_defeitos: true,
-                criado_em: true,
-                checklist_avarias_fotos: {
-                    select: {
-                        id: true,
-                        mime_type: true,
-                        criado_em: true,
+        const take = Math.min(Math.max(limite, 1), 100);
+        const page = Math.max(pagina, 1);
+        const termo = busca?.trim();
+
+        const where: Prisma.checklistWhereInput = {
+            ...(defeito !== undefined && { tem_defeito: defeito }),
+            ...(termo && {
+                OR: [
+                    { nome_motorista: { contains: termo } },
+                    { matricula: { contains: termo } },
+                    { placa_veiculo: { contains: termo } },
+                ],
+            }),
+        };
+
+        const [itens, total] = await this.prisma.$transaction([
+            this.prisma.checklist.findMany({
+                where,
+                select: {
+                    id: true,
+                    nome_motorista: true,
+                    matricula: true,
+                    placa_veiculo: true,
+                    quilometragem: true,
+                    tem_defeito: true,
+                    defeito_selecionado: true,
+                    detalhes_defeitos: true,
+                    criado_em: true,
+                    checklist_avarias_fotos: {
+                        select: {
+                            id: true,
+                            mime_type: true,
+                            criado_em: true,
+                        },
                     },
                 },
-            },
-            orderBy: {
-                id: 'desc',
-            },
-        });
+                orderBy: {
+                    id: 'desc',
+                },
+                skip: (page - 1) * take,
+                take,
+            }),
+            this.prisma.checklist.count({ where }),
+        ]);
+
+        return { itens, total, pagina: page, limite: take };
     }
 
     async defeitosPorMes(usuarioAtual: number) {
@@ -137,19 +165,33 @@ export class ChecklistService {
         const inicioDoMes = (recuo: number) =>
             new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - recuo, 1, 3));
 
-        return Promise.all(
-            [5, 4, 3, 2, 1, 0].map(async (recuo) => {
-                const inicio = inicioDoMes(recuo);
-                const criado_em = { gte: inicio, lt: inicioDoMes(recuo - 1) };
+        const inicio = inicioDoMes(5);
+        const fim = inicioDoMes(-1);
 
-                const [total, comDefeito] = await Promise.all([
-                    this.prisma.checklist.count({ where: { criado_em } }),
-                    this.prisma.checklist.count({ where: { criado_em, tem_defeito: true } }),
-                ]);
+        const linhas = await this.prisma.$queryRaw<
+            { mes: string; total: bigint | number; comDefeito: bigint | number }[]
+        >`
+            SELECT
+                DATE_FORMAT(DATE_SUB(criado_em, INTERVAL 3 HOUR), '%Y-%m') AS mes,
+                COUNT(*) AS total,
+                SUM(CASE WHEN tem_defeito = 1 THEN 1 ELSE 0 END) AS comDefeito
+            FROM checklist
+            WHERE criado_em >= ${inicio} AND criado_em < ${fim}
+            GROUP BY mes
+        `;
 
-                return { mes: inicio.toISOString().slice(0, 7), total, comDefeito };
-            }),
+        const mapa = new Map(
+            linhas.map((l) => [
+                l.mes,
+                { total: Number(l.total), comDefeito: Number(l.comDefeito) },
+            ]),
         );
+
+        return [5, 4, 3, 2, 1, 0].map((recuo) => {
+            const mes = inicioDoMes(recuo).toISOString().slice(0, 7);
+            const valores = mapa.get(mes) ?? { total: 0, comDefeito: 0 };
+            return { mes, total: valores.total, comDefeito: valores.comDefeito };
+        });
     }
 
     async salvarFotosAvaria(checklistId: number, files: Express.Multer.File[]) {

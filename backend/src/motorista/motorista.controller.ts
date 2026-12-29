@@ -1,4 +1,4 @@
-import { Controller, Param, Post, UseGuards, ParseIntPipe, Body, Patch, Get, Delete } from '@nestjs/common';
+import { Controller, Param, Post, UseGuards, ParseIntPipe, Body, Patch, Get, Delete, Query } from '@nestjs/common';
 import { MotoristaService } from './motorista.service';
 import { JwtAuthGuard, type JwtPayload } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles/roles.guard';
@@ -6,6 +6,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
 import CriarMotorista from './dto/criarMotoristas.dto';
 import AtualizarMotoristaDto from './dto/atualizarMotorista.dto';
+import { ListarMotoristasDto } from './dto/listarMotoristas.dto';
 
 @Controller('motorista')
 export class MotoristaController {
@@ -16,8 +17,9 @@ export class MotoristaController {
     @Roles('admin')
     listarMotoristas(
         @UsuarioAtual() usuario: JwtPayload,
+        @Query() filtros: ListarMotoristasDto,
     ) {
-        return this.motoristaService.listarMotoristas(usuario.sub)
+        return this.motoristaService.listarMotoristas(usuario.sub, filtros);
     }
 
     @Post()
