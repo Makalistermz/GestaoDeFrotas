@@ -5,12 +5,13 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
 import { EmailModule } from '../email/email.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   imports: [
     EmailModule,
     UsersModule,
+    PrismaModule,
     JwtModule.registerAsync({
       global: true,
       useFactory: () => {
@@ -26,7 +27,7 @@ import { PrismaService } from '../prisma/prisma.service';
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 5 }]), //bloquio de login após 5 tentativas
   ],
   controllers: [AuthController],
-  providers: [AuthService, PrismaService],
+  providers: [AuthService],
   exports: [AuthService],
 })
 export class AuthModule {}
