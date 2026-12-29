@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import brasao from '../assets/brasao.webp'
-import iconTransportes from '../assets/sectran.png'
+import iconTransportes from '../assets/sectran.webp'
 import '../css/checkList.css'
 import { useSearchParams } from 'react-router';
 import ModalFeedback from '../components/modalFeedback';
