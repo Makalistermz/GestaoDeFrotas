@@ -73,6 +73,9 @@ model veiculo {
   carroceria              String?                       @db.VarChar(50)
   exercicio               Int?                          @db.Year
   secretaria              String?                       @db.VarChar(40)
+
+  @@index([placa_veiculo], map: "idx_veiculo_placa")
+  @@index([status], map: "idx_veiculo_status")
 }
 
 model motoristas {
@@ -88,6 +91,10 @@ model motoristas {
   primeira_habilitacao DateTime            @db.Date
   data_emissao         DateTime            @db.Date
   secretaria           String?             @db.VarChar(150)
+
+  @@index([matricula], map: "idx_motoristas_matricula")
+  @@index([situacao], map: "idx_motoristas_situacao")
+  @@index([validade], map: "idx_motoristas_validade")
 }
 
 model checklist {
@@ -99,7 +106,12 @@ model checklist {
   tem_defeito             Boolean                   @default(false)
   defeito_selecionado     String?                   @db.Text
   detalhes_defeitos       String?                   @db.TinyText
+  criado_em               DateTime?                 @default(now()) @db.DateTime(0)
   checklist_avarias_fotos checklist_avarias_fotos[]
+
+  @@index([criado_em], map: "idx_checklist_criado_em")
+  @@index([tem_defeito], map: "idx_checklist_tem_defeito")
+  @@index([placa_veiculo], map: "idx_checklist_placa")
 }
 
 model checklist_avarias_fotos {
