@@ -78,7 +78,7 @@ const rotuloMotivo: Record<Manutencao['motivo'], string> = {
 
 /* Formatação */
 
-const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
+const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
 
 function variacao(atual: number, anterior: number) {
     if (anterior === 0) return '—';
@@ -292,17 +292,16 @@ function SituacaoFrota() {
             </div>
 
             <div className="barra-segmentada display-flex" role="img" aria-label={`${resumo}, de ${total} veículos`}>
-                {situacao.map((item) => {
-                    const pct = total > 0 ? percentual.format(item.total / total) : '0%';
-                    return (
+                {situacao
+                    .filter((item) => item.total > 0)
+                    .map((item) => (
                         <span
                             key={item.nome}
                             className="barra-segmento"
-                            title={`${item.nome}: ${item.total} (${pct})`}
-                            style={{ flex: `${item.total} 1 0`, background: item.cor }}
+                            title={`${item.nome}: ${item.total} (${percentual.format(item.total / total)})`}
+                            style={{ flex: `${item.total} 1 0`, minWidth: 8, background: item.cor }}
                         />
-                    );
-                })}
+                    ))}
             </div>
 
             <ul className="situacao-lista">
