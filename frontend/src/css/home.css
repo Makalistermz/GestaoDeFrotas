@@ -672,6 +672,30 @@ body:has(.modal-resolver) {
     outline-offset: 2px;
 }
 
+.modal-resolver-problema {
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+.modal-resolver-problema label {
+    color: var(--cs-secundaria);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.modal-resolver-problema select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+
+    border: 1.5px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #FAFCFF;
+    color: var(--cs-texto);
+    font: inherit;
+    font-size: 14px;
+}
+
 /* ---------- Etiquetas de status ---------- */
 .dash-status {
     flex: none;
