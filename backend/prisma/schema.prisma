@@ -106,8 +106,9 @@ model checklist {
   tem_defeito             Boolean                   @default(false)
   defeito_selecionado     String?                   @db.Text
   detalhes_defeitos       String?                   @db.TinyText
-  criado_em               DateTime?                 @default(now()) @db.DateTime(0)
+  criado_em               DateTime                  @default(now()) @db.DateTime(0)
   checklist_avarias_fotos checklist_avarias_fotos[]
+  checklist_defeitos      checklist_defeitos[]
 
   @@index([criado_em], map: "idx_checklist_criado_em")
   @@index([tem_defeito], map: "idx_checklist_tem_defeito")
@@ -124,6 +125,18 @@ model checklist_avarias_fotos {
 
   @@index([checklist_id], map: "idx_checklist_id")
   @@index([criado_em], map: "idx_criado_em")
+}
+
+model checklist_defeitos {
+  id            Int                       @id @default(autoincrement())
+  checklist_id  Int
+  item_defeito  String                    @db.VarChar(150)
+  status        checklist_defeitos_status @default(nao_resolvido)
+  atualizado_em DateTime                  @default(now()) @db.DateTime(0)
+  checklist     checklist                 @relation(fields: [checklist_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "checklist_defeitos_ibfk_1")
+
+  @@index([checklist_id], map: "idx_defeitos_checklist_id")
+  @@index([status], map: "idx_defeitos_status")
 }
 
 enum pessoas_tipo_usuario {
@@ -160,4 +173,10 @@ enum veiculo_categoria_minima_cnh {
   c
   d
   e
+}
+
+enum checklist_defeitos_status {
+  nao_resolvido
+  para_futuro
+  resolvido
 }
