@@ -90,6 +90,15 @@ export class ChecklistService {
                     tem_defeito: dados.tem_defeito,
                     defeito_selecionado: dados.tem_defeito ? dados.defeito_selecionado?.trim() || null : null,
                     detalhes_defeitos: dados.tem_defeito ? dados.detalhes_defeitos?.trim() || null : null,
+                    checklist_defeitos: dados.tem_defeito
+                        ? {
+                            create: (dados.defeito_selecionado ?? '')
+                                .split(',')
+                                .map((item_defeito) => item_defeito.trim())
+                                .filter(Boolean)
+                                .map((item_defeito) => ({ item_defeito })),
+                        }
+                        : undefined,
                 },
             }),
             this.prisma.veiculo.update({
