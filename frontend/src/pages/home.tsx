@@ -435,7 +435,7 @@ function ProximasManutencoes() {
 
 /* Alertas mais críticos (completa com os de atenção se houver poucos críticos) */
 
-function AlertasCard() {
+function AlertasCard({ aoResolver }: { aoResolver: () => void }) {
     const [alertas, setAlertas] = useState<Alerta[] | null>(null);
     const [erro, setErro] = useState<string | null>(null);
 
@@ -574,7 +574,11 @@ function AlertasCard() {
                                 </span>
 
                                 {alerta.id.startsWith('checklist-') && (
-                                    <button type="button" className="alerta-resolver">
+                                    <button 
+                                        type="button" 
+                                        className="alerta-resolver"
+                                        onClick={aoResolver}
+                                    >
                                         Resolver
                                     </button>
                                 )}
@@ -592,7 +596,8 @@ export default function Home() {
     const [quantidadeVeiculos, setQuantidadeVeiculos] = useState<number | null>(null);
     const [quantidadeMotoristas, setQuantidadeMotoristas] = useState<number | null>(null);
     const [quantidadeUsuarios, setQuantidadeUsuarios] = useState<number | null>(null);
-    const [quantidadeManutencoesVencidas, setQuantidadeManutencoesVencidas] = useState<number | null>(null)
+    const [quantidadeManutencoesVencidas, setQuantidadeManutencoesVencidas] = useState<number | null>(null);
+    const [modalResolverCheckList, setModalResolverCheckList] = useState(false);
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -756,7 +761,7 @@ export default function Home() {
             </div>
 
             <div className="dash-linha dash-linha-2 display-grid">
-                <AlertasCard />
+                <AlertasCard aoResolver={() => setModalResolverCheckList(true)} />
 
                 <ProximasManutencoes />
             </div>
@@ -765,6 +770,40 @@ export default function Home() {
                 aberto={modalCadastroVeiculoAberto}
                 aoFechar={() => setModalCadastroVeiculoAberto(false)}
             />
+
+            {modalResolverCheckList && (
+                <div
+                    className="modal-resolver display-flex cs-fade-in"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="titulo-modal-resolver"
+                >
+                    <header className="modal-resolver-cabecalho display-flex">
+                        <div>
+                            <h1 id="titulo-modal-resolver">Resolver check-list</h1>
+                            <span className="modal-resolver-descricao">
+                                Registre a solução do defeito informado.
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            className="modal-resolver-fechar"
+                            onClick={() => setModalResolverCheckList(false)}
+                            aria-label="Fechar"
+                        >
+                            <Icone nome="fechar" />
+                        </button>
+                    </header>
+
+                    <main className="modal-resolver-corpo" />
+
+                    <footer className="modal-resolver-rodape display-flex">
+                        <button type="button" className="modal-resolver-confirmar btn-cs-primaria-grad">
+                            Enviar
+                        </button>
+                    </footer>
+                </div>
+            )}
         </div>
     );
 }
