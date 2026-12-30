@@ -521,6 +521,40 @@
     font-size: 12px;
 }
 
+.alerta-acoes {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.alerta-resolver {
+    padding: 5px 12px;
+
+    border: 1px solid var(--c1-ltt);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cs-primaria);
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.alerta-resolver:hover {
+    border-color: var(--cs-primaria);
+    background: var(--cs-primaria);
+    color: #fff;
+}
+
+.alerta-resolver:focus-visible {
+    outline: 2px solid var(--cs-primaria);
+    outline-offset: 2px;
+}
+
 /* ---------- Etiquetas de status ---------- */
 .dash-status {
     flex: none;
