@@ -56,6 +56,10 @@ type ChecklistAlerta = {
     placa_veiculo: string;
     tem_defeito: boolean;
     defeito_selecionado: string | null;
+    checklist_defeitos: {
+        item_defeito: string;
+        status: 'nao_resolvido' | 'para_futuro' | 'resolvido';
+    }[];
 };
 
 const MAX_ALERTAS = 5;
@@ -600,11 +604,45 @@ export default function Home() {
     const [quantidadeUsuarios, setQuantidadeUsuarios] = useState<number | null>(null);
     const [quantidadeManutencoesVencidas, setQuantidadeManutencoesVencidas] = useState<number | null>(null);
     const [checklistAberto, setChecklistAberto] = useState<ChecklistAlerta | null>(null);
+    const [salvandoDefeitos, setSalvandoDefeitos] = useState(false);
+    const [erroDefeitos, setErroDefeitos] = useState('');
 
     const problemas = checklistAberto?.defeito_selecionado
         ?.split(',')
         .map((problema) => problema.trim())
         .filter(Boolean) ?? [];
+
+    async function salvarDefeitos(evento: React.FormEvent<HTMLFormElement>) {
+        evento.preventDefault();
+        if (!checklistAberto || salvandoDefeitos) return;
+        const formulario = new FormData(evento.currentTarget);
+        const defeitos = problemas.map((item, i) => ({
+            item_defeito: item,
+            status: String(formulario.get(`problema-${i}`) ?? ''),
+        }));
+        if (defeitos.some(({ status }) => !['resolvido', 'para_futuro', 'nao_resolvido'].includes(status))) {
+            setErroDefeitos('Selecione uma situação para cada defeito.');
+            return;
+        }
+        setSalvandoDefeitos(true);
+        setErroDefeitos('');
+        try {
+            const resposta = await apiFetch(`/checklist/${checklistAberto.id}/defeitos`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ defeitos }),
+            });
+            if (!resposta.ok) {
+                const corpo = await resposta.json().catch(() => ({}));
+                throw new Error(corpo.message || 'Não foi possível salvar os defeitos.');
+            }
+            setChecklistAberto(null);
+        } catch (error) {
+            setErroDefeitos(error instanceof Error ? error.message : 'Não foi possível salvar os defeitos.');
+        } finally {
+            setSalvandoDefeitos(false);
+        }
+    }
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -802,6 +840,7 @@ export default function Home() {
                         </button>
                     </header>
 
+                    <form onSubmit={salvarDefeitos}>
                     <main className="modal-resolver-corpo">
                         {problemas.length === 0 ? (
                             <p>Nenhum problema informado.</p>
@@ -809,22 +848,29 @@ export default function Home() {
                             problemas.map((problema, i) => (
                                 <div className="modal-resolver-problema display-grid" key={`${checklistAberto.id}-${i}`}>
                                     <label htmlFor={`problema-${i}`}>{problema}</label>
-                                    <select id={`problema-${i}`} name={`problema-${i}`} defaultValue="">
+                                    <select
+                                        id={`problema-${i}`}
+                                        name={`problema-${i}`}
+                                        defaultValue={checklistAberto.checklist_defeitos?.find((defeito) => defeito.item_defeito === problema)?.status ?? 'nao_resolvido'}
+                                    >
                                         <option value="" disabled>Selecione</option>
-                                        <option value="resolvido">Resolvido</option>
-                                        <option value="em_manutencao">Para o futuro</option>
                                         <option value="nao_resolvido">Não resolvido</option>
+                                        <option value="para_futuro">Para o futuro</option>
+                                        <option value="resolvido">Resolvido</option>
                                     </select>
                                 </div>
                             ))
                         )}
                     </main>
 
+                    {erroDefeitos && <p role="alert">{erroDefeitos}</p>}
+
                     <footer className="modal-resolver-rodape display-flex">
-                        <button type="button" className="modal-resolver-confirmar btn-cs-primaria-grad">
-                            Enviar
+                        <button type="submit" disabled={salvandoDefeitos} className="modal-resolver-confirmar btn-cs-primaria-grad">
+                            {salvandoDefeitos ? 'Salvando...' : 'Enviar'}
                         </button>
                     </footer>
+                    </form>
                 </div>
             )}
         </div>
