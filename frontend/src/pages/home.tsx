@@ -560,15 +560,25 @@ function AlertasCard() {
                             <span className={`alerta-icone display-grid ${alerta.nivel}`}>
                                 <Icone nome="alerta" tamanho={18} />
                             </span>
+
                             <span className="alerta-texto">
                                 <Link to={alerta.para} style={{ color: 'inherit', textDecoration: 'none' }}>
                                     <strong className="display-block">{alerta.titulo}</strong>
                                     <small className="display-block">{alerta.detalhe}</small>
                                 </Link>
                             </span>
-                            <span className={`cs-status dash-status ${alerta.nivel === 'critico' ? 'erro' : 'aviso'}`}>
-                                {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
-                            </span>
+
+                            <div className="alerta-acoes display-flex">
+                                <span className={`cs-status dash-status ${alerta.nivel === 'critico' ? 'erro' : 'aviso'}`}>
+                                    {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
+                                </span>
+
+                                {alerta.id.startsWith('checklist-') && (
+                                    <button type="button" className="alerta-resolver">
+                                        Resolver
+                                    </button>
+                                )}
+                            </div>
                         </li>
                     ))}
                 </ul>
