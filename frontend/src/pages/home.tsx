@@ -40,6 +40,7 @@ type Alerta = {
     detalhe: string;
     nivel: 'critico' | 'atencao';
     para: string;
+    checklist?: ChecklistAlerta;
 };
 
 type MotoristaAlerta = {
@@ -435,7 +436,7 @@ function ProximasManutencoes() {
 
 /* Alertas mais críticos (completa com os de atenção se houver poucos críticos) */
 
-function AlertasCard({ aoResolver }: { aoResolver: () => void }) {
+function AlertasCard({ aoResolver }: { aoResolver: (checklist: ChecklistAlerta) => void }) {
     const [alertas, setAlertas] = useState<Alerta[] | null>(null);
     const [erro, setErro] = useState<string | null>(null);
 
@@ -507,6 +508,7 @@ function AlertasCard({ aoResolver }: { aoResolver: () => void }) {
                             detalhe: `${c.nome_motorista}${c.defeito_selecionado ? ` — ${c.defeito_selecionado}` : ''}`,
                             nivel: 'critico',
                             para: '/checkList',
+                            checklist: c,
                         });
                     });
                 }
@@ -573,11 +575,11 @@ function AlertasCard({ aoResolver }: { aoResolver: () => void }) {
                                     {alerta.nivel === 'critico' ? 'Crítico' : 'Atenção'}
                                 </span>
 
-                                {alerta.id.startsWith('checklist-') && (
-                                    <button 
-                                        type="button" 
+                                {alerta.checklist && (
+                                    <button
+                                        type="button"
                                         className="alerta-resolver"
-                                        onClick={aoResolver}
+                                        onClick={() => aoResolver(alerta.checklist!)}
                                     >
                                         Resolver
                                     </button>
@@ -597,7 +599,12 @@ export default function Home() {
     const [quantidadeMotoristas, setQuantidadeMotoristas] = useState<number | null>(null);
     const [quantidadeUsuarios, setQuantidadeUsuarios] = useState<number | null>(null);
     const [quantidadeManutencoesVencidas, setQuantidadeManutencoesVencidas] = useState<number | null>(null);
-    const [modalResolverCheckList, setModalResolverCheckList] = useState(false);
+    const [checklistAberto, setChecklistAberto] = useState<ChecklistAlerta | null>(null);
+
+    const problemas = checklistAberto?.defeito_selecionado
+        ?.split(',')
+        .map((problema) => problema.trim())
+        .filter(Boolean) ?? [];
 
     const hoje = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'long',
@@ -761,7 +768,7 @@ export default function Home() {
             </div>
 
             <div className="dash-linha dash-linha-2 display-grid">
-                <AlertasCard aoResolver={() => setModalResolverCheckList(true)} />
+                <AlertasCard aoResolver={setChecklistAberto} />
 
                 <ProximasManutencoes />
             </div>
@@ -771,7 +778,7 @@ export default function Home() {
                 aoFechar={() => setModalCadastroVeiculoAberto(false)}
             />
 
-            {modalResolverCheckList && (
+            {checklistAberto && (
                 <div
                     className="modal-resolver display-flex cs-fade-in"
                     role="dialog"
@@ -782,20 +789,36 @@ export default function Home() {
                         <div>
                             <h1 id="titulo-modal-resolver">Resolver check-list</h1>
                             <span className="modal-resolver-descricao">
-                                Registre a solução do defeito informado.
+                                {checklistAberto.placa_veiculo.toUpperCase()} · {checklistAberto.nome_motorista}
                             </span>
                         </div>
                         <button
                             type="button"
                             className="modal-resolver-fechar"
-                            onClick={() => setModalResolverCheckList(false)}
+                            onClick={() => setChecklistAberto(null)}
                             aria-label="Fechar"
                         >
                             <Icone nome="fechar" />
                         </button>
                     </header>
 
-                    <main className="modal-resolver-corpo" />
+                    <main className="modal-resolver-corpo">
+                        {problemas.length === 0 ? (
+                            <p>Nenhum problema informado.</p>
+                        ) : (
+                            problemas.map((problema, i) => (
+                                <div className="modal-resolver-problema display-grid" key={`${checklistAberto.id}-${i}`}>
+                                    <label htmlFor={`problema-${i}`}>{problema}</label>
+                                    <select id={`problema-${i}`} name={`problema-${i}`} defaultValue="">
+                                        <option value="" disabled>Selecione</option>
+                                        <option value="resolvido">Resolvido</option>
+                                        <option value="em_manutencao">Em manutenção</option>
+                                        <option value="nao_resolvido">Não resolvido</option>
+                                    </select>
+                                </div>
+                            ))
+                        )}
+                    </main>
 
                     <footer className="modal-resolver-rodape display-flex">
                         <button type="button" className="modal-resolver-confirmar btn-cs-primaria-grad">
