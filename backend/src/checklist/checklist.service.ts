@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { VeiculosService } from '../veiculos/veiculos.service';
 import CheckListDto from './dto/checklist.dto';
 import { ListarChecklistDto } from './dto/listarChecklist.dto';
+import { DefeitoChecklistDto } from './dto/atualizar-defeitos.dto';
 
 @Injectable()
 export class ChecklistService {
@@ -137,6 +138,13 @@ export class ChecklistService {
                     defeito_selecionado: true,
                     detalhes_defeitos: true,
                     criado_em: true,
+                    checklist_defeitos: {
+                        select: {
+                            item_defeito: true,
+                            status: true,
+                        },
+                        orderBy: { id: 'asc' },
+                    },
                     checklist_avarias_fotos: {
                         select: {
                             id: true,
@@ -191,6 +199,37 @@ export class ChecklistService {
             const mes = inicioDoMes(recuo).toISOString().slice(0, 7);
             const valores = mapa.get(mes) ?? { total: 0, comDefeito: 0 };
             return { mes, total: valores.total, comDefeito: valores.comDefeito };
+        });
+    }
+
+    async atualizarDefeitos(checklistId: number, defeitos: DefeitoChecklistDto[], usuarioAtual: number) {
+        await this.veiculosService.validarUsuarioAtivo(usuarioAtual);
+        const checklist = await this.prisma.checklist.findUnique({
+            where: { id: checklistId },
+            select: { defeito_selecionado: true, tem_defeito: true },
+        });
+        if (!checklist) throw new NotFoundException('Checklist não encontrado.');
+        if (!checklist.tem_defeito) throw new BadRequestException('Este checklist não possui defeitos.');
+
+        const itensDoChecklist = (checklist.defeito_selecionado ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+        const nomesEnviados = defeitos.map((defeito) => defeito.item_defeito.trim());
+        if (new Set(nomesEnviados).size !== nomesEnviados.length ||
+            itensDoChecklist.length !== nomesEnviados.length ||
+            itensDoChecklist.some((item) => !nomesEnviados.includes(item))) {
+            throw new BadRequestException('Os defeitos enviados não correspondem ao checklist.');
+        }
+
+        return this.prisma.$transaction(async (tx) => {
+            await tx.checklist_defeitos.deleteMany({ where: { checklist_id: checklistId } });
+            await tx.checklist_defeitos.createMany({
+                data: defeitos.map((defeito) => ({
+                    checklist_id: checklistId,
+                    item_defeito: defeito.item_defeito.trim(),
+                    status: defeito.status,
+                    atualizado_em: new Date(),
+                })),
+            });
+            return tx.checklist_defeitos.findMany({ where: { checklist_id: checklistId }, orderBy: { id: 'asc' } });
         });
     }
 
