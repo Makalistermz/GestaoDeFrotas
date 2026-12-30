@@ -12,6 +12,7 @@ import {
     UseGuards,
     Body,
     Query,
+    Put,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -24,6 +25,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UsuarioAtual } from '../auth/decorators/usuario-atual.decorator';
 import CheckListDto from './dto/checklist.dto';
 import { ListarChecklistDto } from './dto/listarChecklist.dto';
+import { AtualizarDefeitosChecklistDto } from './dto/atualizar-defeitos.dto';
 
 @Controller('checklist')
 export class ChecklistController {
@@ -51,6 +53,17 @@ export class ChecklistController {
     @Roles('admin')
     defeitosPorMes(@UsuarioAtual() usuario: JwtPayload) {
         return this.checklistsService.defeitosPorMes(usuario.sub);
+    }
+
+    @Put(':id/defeitos')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('admin')
+    atualizarDefeitos(
+        @Param('id', ParseIntPipe) checklistId: number,
+        @Body() dados: AtualizarDefeitosChecklistDto,
+        @UsuarioAtual() usuario: JwtPayload,
+    ) {
+        return this.checklistsService.atualizarDefeitos(checklistId, dados.defeitos, usuario.sub);
     }
 
     // Upload (POST /checklist/checklists/:id/fotos)
