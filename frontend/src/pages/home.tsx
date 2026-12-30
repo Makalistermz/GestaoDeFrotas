@@ -812,7 +812,7 @@ export default function Home() {
                                     <select id={`problema-${i}`} name={`problema-${i}`} defaultValue="">
                                         <option value="" disabled>Selecione</option>
                                         <option value="resolvido">Resolvido</option>
-                                        <option value="em_manutencao">Em manutenção</option>
+                                        <option value="em_manutencao">Para o futuro</option>
                                         <option value="nao_resolvido">Não resolvido</option>
                                     </select>
                                 </div>
